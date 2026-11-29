@@ -779,6 +779,8 @@
 
   /* phone control */
   .phonecard{padding:12px 14px 14px;scroll-margin-top:66px}
+  .phpick{font:inherit;font-size:12.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;margin:0 6px;max-width:190px}
+  .phonecard.phmax .phpick{border-color:#2e2e3d;color:#f5f5fa;background:#14141c}
   .phonebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
   .phbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .phacc{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:12px}
@@ -3920,14 +3922,20 @@ async function shopView(){
 async function phoneView(){
   const v = $('#view');
   let notes = ''; try { notes = localStorage.getItem('unreal-phone-notes') || ''; } catch(e){}
+  // which phones this person can open: Mac phones (phone.unrealagency.ai) and/or the Montréal phone (mtl.unrealagency.ai)
+  let mtlOk = me?.role === 'admin', macOk = me?.role === 'admin';
+  if (!mtlOk) { try { const { data } = await sb.from('phone_devices').select('serial,allow'); (data||[]).forEach(d => { if ((d.allow||[]).includes(me.id)) { if (d.serial === 'mtl') mtlOk = true; else macOk = true; } }); } catch(e){} }
+  let pick = 'mac'; try { pick = localStorage.getItem('unreal-phone-pick') || 'mac'; } catch(e){}
+  if (pick === 'mtl' && !mtlOk) pick = 'mac'; if (pick === 'mac' && !macOk && mtlOk) pick = 'mtl';
+  const pickSel = id => (mtlOk && macOk) ? `<select id="${id}" class="phpick" aria-label="Which phone"><option value="mac"${pick==='mac'?' selected':''}>📱 Mac phones</option><option value="mtl"${pick==='mtl'?' selected':''}>🇨🇦 Téléphone Montréal</option></select>` : '';
   v.innerHTML = `<div class="card phonecard">
-    <div class="phonebar"><div><b>Model phone</b> <span class="muted" style="font-size:12px" id="phSt">Getting your access…</span></div>
+    <div class="phonebar"><div><b>Model phone</b> ${pickSel('phPick')} <span class="muted" style="font-size:12px" id="phSt">Getting your access…</span></div>
     <div class="phbtns"><button class="btn ghost sm" id="phMax" type="button">⛶ Max size</button><button class="btn ghost sm" id="phReload" type="button">Reload</button>${me?.role==='admin'?'<button class="btn ghost sm" id="phAcc" type="button">🔐 Access</button>':''}<a class="btn sm" id="phOpen" target="_blank" rel="noopener" hidden>New tab ↗</a></div></div>
     <div class="phwrap">
       <div class="phscreen"><div class="phfloat"><button type="button" id="phX" aria-label="Exit">✕</button><button type="button" id="phR" aria-label="Reload">⟳</button></div><iframe id="phFrame" title="Phone" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer" hidden></iframe>
         <div class="phmsg" id="phMsg"><div class="phspin"></div></div></div>
       <div class="phnote">
-        <div class="phnote-top"><button class="btn ghost sm" id="phMax2" type="button">✕ Exit max</button><button class="btn ghost sm" id="phReload2" type="button">⟳ Reload</button>${me?.role==='admin'?'<button class="btn ghost sm" id="phAcc2" type="button">🔐 Access</button>':''}<span class="phst" id="phSt2"></span></div>
+        <div class="phnote-top">${pickSel('phPick2')}<button class="btn ghost sm" id="phMax2" type="button">✕ Exit max</button><button class="btn ghost sm" id="phReload2" type="button">⟳ Reload</button>${me?.role==='admin'?'<button class="btn ghost sm" id="phAcc2" type="button">🔐 Access</button>':''}<span class="phst" id="phSt2"></span></div>
         <div class="phnote-h"><b>📝 Text box</b><span id="phNSaved"></span></div>
         <textarea id="phNote" placeholder="Type or paste text here…">${esc(notes)}</textarea>
       </div>
@@ -3976,7 +3984,7 @@ async function phoneView(){
   const load = async () => {
     ready = false;
     $('#phSt').textContent = 'Getting your access…'; $('#phMsg').hidden = false; $('#phMsg').innerHTML = '<div class="phspin"></div>'; frame.hidden = true;
-    if (await tryLocal()){
+    if (pick !== 'mtl' && await tryLocal()){
       if (tab !== 'phone') return;
       $('#phSt').textContent = '⚡ Direct (this Mac)'; $('#phSt2').textContent = '⚡ Direct';
       $('#phOpen').href = 'http://localhost:8100/'; $('#phOpen').hidden = false;
@@ -3984,7 +3992,7 @@ async function phoneView(){
     }
     $('#phSt2').textContent = '';
     let r;
-    try { r = await sb.functions.invoke('phone-pass', { method:'POST', body:{} }); } catch(e){ r = { error:e }; }
+    try { r = await sb.functions.invoke('phone-pass', { method:'POST', body: pick === 'mtl' ? { host:'mtl.unrealagency.ai' } : {} }); } catch(e){ r = { error:e }; }
     if (tab !== 'phone') return;
     const url = r?.data?.url;
     if (!url){
@@ -4004,6 +4012,8 @@ async function phoneView(){
   const note = $('#phNote');
   let saveT; note.oninput = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('unreal-phone-notes', note.value); $('#phNSaved').textContent = 'saved'; setTimeout(() => $('#phNSaved').textContent = '', 1200); } catch(e){} }, 400); };
   $('#phReload').onclick = load; $('#phReload2').onclick = load; $('#phR').onclick = load;
+  const setPick = val => { pick = val; try { localStorage.setItem('unreal-phone-pick', val); } catch(e){} ['#phPick','#phPick2'].forEach(q => { const el = $(q); if (el) el.value = val; }); load(); };
+  ['#phPick','#phPick2'].forEach(q => { const el = $(q); if (el) el.onchange = () => setPick(el.value); });
   const card = v.querySelector('.phonecard');
   const setMax = on => { card.classList.toggle('phmax', on); document.body.classList.toggle('phmax-on', on); $('#phMax').textContent = on ? '✕ Exit max' : '⛶ Max size'; $('#phMax2').hidden = !on; const tc = document.querySelector('meta[name=theme-color]'); if (tc) { tc.dataset.def = tc.dataset.def || tc.content; tc.content = on ? '#000000' : tc.dataset.def; } };
   $('#phMax').onclick = () => setMax(!card.classList.contains('phmax')); $('#phMax2').onclick = () => setMax(false); $('#phX').onclick = () => setMax(false);

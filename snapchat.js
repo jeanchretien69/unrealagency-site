@@ -10,6 +10,7 @@ export const WANT = [
   ['🚛', 'Camionneurs / truckers', ''],
   ['🛻', 'Country boys', 'pick-up, Cummins, Ram, chars modifiés, racing, motoneige, chasse, pêche'],
   ['👷', 'Profil mature, région du Québec', 'une vraie job'],
+  ['➕', 'Etc.', ''],
 ];
 export const NOPE = [
   ['👕', 'Gars en chest', 'photos torse nu'],

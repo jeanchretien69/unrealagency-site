@@ -848,6 +848,8 @@
   .nt-row .tw.o svg{transform:rotate(90deg)}
   .nt-row .ic{width:20px;flex:none;text-align:center;font-size:15px;line-height:1}
   .nt-row .ic svg{width:16px;height:16px;opacity:.6;vertical-align:-3px}
+  /* sidebar page names are drawn by CSS so the browser's Cmd+F only finds text on the page itself */
+  .nt-row .nm[data-label]::before{content:attr(data-label)}
   .nt-row .nm{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:4px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit}
   .nt-row .ad{opacity:0;border:0;background:none;color:var(--n-mute);cursor:pointer;width:22px;height:22px;border-radius:4px;font-size:16px;line-height:1;padding:0}
   .nt-row:hover .ad{opacity:1}.nt-row .ad:hover{background:var(--n-hov)}
@@ -1688,7 +1690,7 @@ const ntInTrash = n => ntPath(n).some(p => p.id === NT_TRASH);
 function ntSaveOpen(){ try { localStorage.setItem('unreal-nt-open', JSON.stringify([...NT.open])); } catch(e){} }
 function ntDrawTree(){
   const row = (n, d) => { const k = ntKids(n.id), o = NT.open.has(n.id);
-    return `<li><div class="nt-row${NT.cur === n.id && NT.mode !== 'review' ? ' on' : ''}" draggable="true" data-id="${n.id}" style="padding-left:${d * 12}px"><button class="tw${o ? ' o' : ''}" data-t="${n.id}" ${k.length ? '' : 'style="visibility:hidden"'}>${NT_CHEV}</button><span class="ic">${ntIc(n)}</span><button class="nm" data-o="${n.id}" title="${esc(n.title)}">${esc(n.title || 'Untitled')}</button><button class="ad" data-m="${n.id}" title="Rename, duplicate, delete…">⋯</button><button class="ad" data-a="${n.id}" title="Add a page inside">+</button></div>${k.length && o ? '<ul>' + k.slice(0, 400).map(c => row(c, d + 1)).join('') + (k.length > 400 ? `<li class="nt-lab" style="padding-left:${d*12+30}px">+ ${k.length - 400} more…</li>` : '') + '</ul>' : ''}</li>`; };
+    return `<li><div class="nt-row${NT.cur === n.id && NT.mode !== 'review' ? ' on' : ''}" draggable="true" data-id="${n.id}" style="padding-left:${d * 12}px"><button class="tw${o ? ' o' : ''}" data-t="${n.id}" ${k.length ? '' : 'style="visibility:hidden"'}>${NT_CHEV}</button><span class="ic">${ntIc(n)}</span><button class="nm" data-o="${n.id}" title="${esc(n.title)}" aria-label="${esc(n.title || 'Untitled')}" data-label="${esc(n.title || 'Untitled')}"></button><button class="ad" data-m="${n.id}" title="Rename, duplicate, delete…">⋯</button><button class="ad" data-a="${n.id}" title="Add a page inside">+</button></div>${k.length && o ? '<ul>' + k.slice(0, 400).map(c => row(c, d + 1)).join('') + (k.length > 400 ? `<li class="nt-lab" style="padding-left:${d*12+30}px">+ ${k.length - 400} more…</li>` : '') + '</ul>' : ''}</li>`; };
   const t = $('#ntTree'); if (!t) return;
   t.innerHTML = ntRoot().map(n => row(n, 0)).join('');
   t.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const id = b.dataset.t; NT.open.has(id) ? NT.open.delete(id) : NT.open.add(id); ntSaveOpen(); ntDrawTree(); });
@@ -1696,7 +1698,7 @@ function ntDrawTree(){
   t.querySelectorAll('[data-a]').forEach(b => b.onclick = e => { e.stopPropagation(); ntCreate(b.dataset.a); });
   t.querySelectorAll('[data-m]').forEach(b => b.onclick = e => { e.stopPropagation(); ntRowMenu(b.dataset.m, b); });
   const fv = $('#ntFavs'); if (fv) { const favs = NT.all.filter(x => x.pinned && x.id !== NT_TRASH && !ntInTrash(x));
-    fv.innerHTML = favs.length ? '<div class="nt-lab">Favorites</div><ul class="nt-tree">' + favs.map(n => `<li><div class="nt-row${NT.cur === n.id ? ' on' : ''}" style="padding-left:22px"><span class="ic">${ntIc(n)}</span><button class="nm" data-o="${n.id}">${esc(n.title || 'Untitled')}</button></div></li>`).join('') + '</ul>' : '';
+    fv.innerHTML = favs.length ? '<div class="nt-lab">Favorites</div><ul class="nt-tree">' + favs.map(n => `<li><div class="nt-row${NT.cur === n.id ? ' on' : ''}" style="padding-left:22px"><span class="ic">${ntIc(n)}</span><button class="nm" data-o="${n.id}" aria-label="${esc(n.title || 'Untitled')}" data-label="${esc(n.title || 'Untitled')}"></button></div></li>`).join('') + '</ul>' : '';
     fv.querySelectorAll('[data-o]').forEach(b => b.onclick = () => ntOpen(b.dataset.o, true)); }
   const tn = ntKids(NT_TRASH).length, el = $('#ntTrN'); if (el) el.textContent = tn || '';
 }

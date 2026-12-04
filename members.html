@@ -1851,7 +1851,7 @@ async function ntOpen(id, show, focusTitle){
     <h1 class="nt-title" id="ntTitle" ${trashed ? '' : 'contenteditable="plaintext-only"'} data-ph="Untitled">${esc(n.title === 'Untitled' ? '' : n.title)}</h1>
     <div class="nt-meta">${inside ? inside + ' pages inside' : ''}</div>
     <div class="nt-body" id="ntBody"></div><div id="ntKidsBox"></div>`;
-  ntWire($('#ntTop'));
+  ntWire($('#ntTop')); noFind($('#ntTop .nt-crumb'));
   $('#ntBack').onclick = () => $('#nt').classList.remove('open');
   $('#ntMore').onclick = () => ntMore(n);
   if (trashed) {

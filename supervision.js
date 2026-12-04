@@ -36,6 +36,9 @@ const CSS = `
 .sx-job:hover{border-color:var(--pk)}.sx-job .sx-row{border:0;border-radius:0;background:transparent}.sx-job .sx-row:hover{transform:none}
 .sx-job.open{border-color:var(--pk);box-shadow:0 8px 24px -16px var(--pink)}.sx-job.open .go{transform:rotate(180deg)}
 .sx-dt{padding:0 16px}.sx-job.open .sx-dt{padding:2px 16px 16px;border-top:1px solid var(--line)}
+.sx-guide{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.sx-guide summary{cursor:pointer;font-weight:800;font-size:13.5px}.sx-guide .g{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-top:8px}
+.sx-tab{border:1px solid var(--pink);background:var(--pink-soft);color:var(--pink-deep);border-radius:9px;padding:2px 9px;font-size:12.5px;font-weight:700;cursor:pointer;margin:0 2px}
+.sx-ta{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
 .sx-dt .what{color:var(--muted);font-size:13.5px;margin:10px 0 0}
 .sx-dt h4{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .sx-dt ul{margin:0;padding-left:18px;line-height:1.6;font-size:14.5px}.sx-dt .you{border:2px solid var(--pink);border-radius:14px;padding:10px 14px;background:var(--surface)}.sx-dt .you li{font-weight:700}
@@ -134,7 +137,7 @@ let svTimer = null, svDay = null, svTd = (() => { try { return JSON.parse(localS
 
 export async function supervisionView(sb, isOn = () => true) {
   const v = document.getElementById('view');
-  if (!document.getElementById('svCss6')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); document.getElementById('svCss5')?.remove(); const st = document.createElement('style'); st.id = 'svCss6'; st.textContent = CSS; document.head.appendChild(st); }
+  if (!document.getElementById('svCss7')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); document.getElementById('svCss5')?.remove(); document.getElementById('svCss6')?.remove(); const st = document.createElement('style'); st.id = 'svCss7'; st.textContent = CSS; document.head.appendChild(st); }
   clearInterval(svTimer);
   const today = workday(), from = shift(today, -6), to = shift(today, 7);
   if (!svDay || svDay < from || svDay > to) svDay = today;
@@ -156,7 +159,7 @@ export async function supervisionView(sb, isOn = () => true) {
   const items = (D, d) => {
     const now = Date.now(), out = [];
     const rows = D.tasks.filter(x => x.day === d);
-    const list = rows.length ? rows : d > today ? D.tpl.filter(x => x.lane !== 'x').map(x => ({ lane: x.lane, title: x.title, detail: x.detail, at_time: x.at_time, status: 'plan', prog_goal: x.auto_need })) : [];
+    const list = rows.length ? rows : d > today ? D.tpl.filter(x => x.lane !== 'x').map(x => ({ template_id: x.id, lane: x.lane, title: x.title, detail: x.detail, at_time: x.at_time, status: 'plan', prog_goal: x.auto_need })) : [];
     list.forEach(x => {
       const ts = x.at_time ? at(d, x.at_time.slice(0, 5)) : at(d, '23:00');
       let s = x.status;
@@ -164,7 +167,8 @@ export async function supervisionView(sb, isOn = () => true) {
       else if (s === 'todo') s = d < today ? 'missed' : now > ts + 2 * 3600e3 ? 'late' : now >= ts - 15 * 60e3 ? 'now' : 'later';
       if (x.need && !x.need_done_at && s !== 'done') s = 'blocked';
       const bars = x.prog_goal > 1 ? [['Progress', x.prog_have || 0, x.prog_goal]] : [];
-      out.push({ k: 't' + (x.id || x.title), id: x.id, report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
+      const tp = D.tpl.find(t => t.id === x.template_id);
+      out.push({ k: 't' + (x.id || x.title), id: x.id, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
     });
     // all X sessions of the day → one grouped row
     const xr = D.xs.filter(r => r.day === d);
@@ -185,9 +189,12 @@ export async function supervisionView(sb, isOn = () => true) {
   const bar = ([l, h, n]) => `<div class="sx-bar${h >= n ? ' f' : ''}"><small><span>${l}</span><b>${h}/${n}</b></small><i><em style="width:${pct(h, n)}%"></em></i></div>`;
   const clean = t => String(t || '').split('\n').map(l => l.replace(/^\s*\d{1,2}:\d{2}\s*(am|pm)?\s*[·:-]?\s*/i, '').trim()).filter(Boolean);
   const summaryOf = it => it.report?.summary || (it.need && it.s === 'blocked' ? '🙋 ' + it.need : clean(it.note).pop() || it.detail || '');
+  const TABN = { phone: '🕹 Phone control', tinder: '🔥 Tinder page', snap: '👻 Snapchat page', photos: '📸 Photos', plan: '📋 My plan', notes: '📓 Notes', todo: '🎯 To-do', twitter: '🐦 Twitter', shop: '👕 Shop' };
+  const guideHtml = g => link(g).replace(/\{tab:([a-z]+)\}/g, (m, t) => `<button class="sx-tab" data-go="${t}">${TABN[t] || t} ›</button>`);
   const detail = it => {
     const r = it.report || {}, log = clean(it.note).filter(l => l !== r.summary);
     return `${it.detail ? `<p class="what">${esc(it.detail)}</p>` : ''}
+      ${it.tid ? `<details class="sx-guide"${it.guide ? '' : ' open'}><summary>📘 How to do this job</summary><div class="g">${it.guide ? guideHtml(it.guide) : '<span class="what">No guide yet.</span>'}</div><button class="sx-lk" data-edit="${it.tid}">✏️ Edit guide</button></details>` : ''}
       ${(r.you || []).length || it.need ? `<h4>🙋 For you</h4><div class="you"><ul>${[...(r.you || []), ...(it.need && !(r.you || []).length ? [it.need] : [])].map(x => `<li>${link(x)}</li>`).join('')}</ul></div>` : ''}
       ${(r.people || []).length ? `<h4>👥 People</h4><div class="sx-pp">${r.people.map(p => `<div class="sx-p"><b>${esc(p.n)}${p.ig ? ` · <a href="https://instagram.com/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">@${esc(p.ig)}</a>` : ''}</b><span class="w">${esc(p.w || '')}</span><small>${esc(p.s || '')}</small></div>`).join('')}</div>` : ''}
       ${(r.done || []).length ? `<h4>✅ What I did</h4><ul>${r.done.map(x => `<li>${link(x)}</li>`).join('')}</ul>` : ''}
@@ -257,6 +264,15 @@ export async function supervisionView(sb, isOn = () => true) {
       const it = byDay[d]?.find(x => x.k === k); if (!it) return;
       if (svOpen.has(k)) { svOpen.delete(k); job.classList.remove('open'); job.querySelector('.sx-dt').innerHTML = ''; }
       else { svOpen.add(k); job.classList.add('open'); job.querySelector('.sx-dt').innerHTML = detail(it); } };
+    v.onclick = async e => {
+      const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); document.querySelector(`#side button[data-tab="${g.dataset.go}"]`)?.click(); return; }
+      const ed = e.target.closest('[data-edit]'); if (!ed) return;
+      const box = ed.closest('.sx-guide'), tp = D.tpl.find(t => t.id == ed.dataset.edit); if (!box || !tp) return;
+      box.querySelector('.g').innerHTML = `<textarea class="sx-ta" rows="10">${esc(tp.guide || '')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="sx-btn pk" data-save>Save</button><button class="sx-btn" data-cancel>Cancel</button></div><small class="what">Tip: {tab:snap} makes a button to the Snapchat page (also phone, tinder, photos, plan, notes, todo, twitter, shop).</small>`;
+      ed.hidden = true;
+      box.querySelector('[data-cancel]').onclick = () => refresh();
+      box.querySelector('[data-save]').onclick = async () => { const val = box.querySelector('textarea').value; await sb.from('ai_templates').update({ guide: val }).eq('id', tp.id); tp.guide = val; refresh(); };
+    };
     v.querySelectorAll('.sx-row').forEach(r => r.onclick = () => toggle(r.dataset.k, r.closest('.sx-day').dataset.d));
     v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const k = 't' + b.dataset.open, d = b.dataset.day; if (svStat) { svStat = ''; draw(D); } if (!svOpen.has(k)) toggle(k, d); const el = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 16, behavior: 'smooth' }); });
     v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); goDay(svDay, false); };

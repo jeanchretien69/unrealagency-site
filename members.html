@@ -1028,6 +1028,15 @@
   @media (max-width:1100px){.nt-page{padding:32px 40px 100px}}
   @media (max-width:820px){.rv-card{top:58px;margin:0 0 14px;padding:12px}.rv-title{font-size:19px}.nt.rv.open .nt-main{display:block}.nt-rv-bar{top:58px;margin:0 0 14px}.nt-rv{min-width:calc(50% - 4px);padding:14px 6px}.nt-rv kbd{display:none}.nt{grid-template-columns:1fr;min-height:0}.nt-side{position:static;height:auto;border-right:0}.nt.open .nt-side{display:none}.nt:not(.open) .nt-main{display:none}.nt-page{padding:20px 18px 80px}.nt-title{font-size:30px}.nt-icon{font-size:56px;height:56px}.nt-ed-at{display:none}}
   @media (min-width:821px){.nt-back{display:none}}
+  .nt-fullb{display:inline-grid;place-items:center;padding:6px 7px}.nt-fullb svg{width:16px;height:16px;display:block}.nt-fullb .i2,html.nt-full .nt-fullb .i1{display:none}html.nt-full .nt-fullb .i2{display:block}
+  .nt-ws .nt-fullb{margin-left:auto;display:inline-flex;gap:6px;font-size:12.5px;font-weight:500;border:1px solid var(--n-line)}
+  html.nt-full .nav,html.nt-full #app>.top,html.nt-full .mnav,html.nt-full .mback,html.nt-full #side,html.nt-full #aisub,html.nt-full .askbtn{display:none!important}
+  html.nt-full main.wrap{max-width:none!important;padding:0!important}html.nt-full .app{display:block}
+  html.nt-full .nt{border:0;border-radius:0;min-height:100vh;min-height:100dvh}
+  html.nt-full .nt-side{top:0;height:100vh;height:100dvh;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+  html.nt-full .nt-top{position:sticky;top:0;z-index:6;border-bottom-color:var(--n-line);padding-top:env(safe-area-inset-top,0px)}
+  html.nt-full .nt-rv-bar,html.nt-full .rv-card{top:calc(52px + env(safe-area-inset-top,0px))}
+  @media (max-width:820px){html.nt-full .nt-side{height:auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}}
 </style>
 <style id="pwEyeCss">.pwWrap{position:relative}.pwWrap input{padding-right:44px!important;width:100%}.pwEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:18px;line-height:1;padding:6px;opacity:.55}.pwEye:hover,.pwEye.on{opacity:1}</style>
 <script id="pwEyeJs">document.addEventListener('click',e=>{const b=e.target.closest('.pwEye');if(!b)return;const i=b.parentElement.querySelector('input');const show=i.type==='password';i.type=show?'text':'password';b.classList.toggle('on',show);b.setAttribute('aria-label',show?'Hide password':'Show password');b.title=show?'Hide password':'Show password';b.textContent=show?'🙈':'👁';});</script>
@@ -1383,7 +1392,7 @@ function show(t){
   if (t === 'aistudio') t = (() => { try { const l = localStorage.getItem('unreal-ai-sub'); if (AI_SUBS.some(x => x[0] === l && x[2]())) return l; } catch(e){} return AI_SUBS.find(x => x[2]())[0]; })();
   if (t !== 'core') document.body.classList.remove('core-open');
   if (t !== 'time') timeStop();
-  if (t !== 'notes') ntEdClose();
+  if (t !== 'notes') { ntEdClose(); document.documentElement.classList.remove('nt-full'); }
   tab = t; history.replaceState(null, '', '#' + t); badges();
   document.querySelector('main.wrap').classList.toggle('wide', t === 'notes' || t === 'aimsgs' || t === 'sms' || t === 'phone' || t === 'dropp' || t === 'brains' || t === 'twitter' || t === 'growth' || t === 'gym' || t === 'snap' || t === 'core' || t === 'train' || t === 'prompts');
   const inAi = AI_SUBS.some(x => x[0] === t);
@@ -1623,7 +1632,7 @@ async function notesView(){
   ntDirty();
   try { NT.open = new Set(JSON.parse(localStorage.getItem('unreal-nt-open') || '[]')); } catch(e){}
   v.innerHTML = `<div class="nt" id="nt"><aside class="nt-side">
-      <div class="nt-ws"><i>G</i>Gael's workspace</div>
+      <div class="nt-ws"><i>G</i>Gael's workspace${NT_FULLB(1)}</div>
       <button class="nt-it" id="ntS">${NT_SVG.search}Search</button>
       <input id="ntQ" class="nt-q" type="search" placeholder="Search all pages…" value="${esc(NT.q)}"${NT.q ? '' : ' hidden'}>
       <button class="nt-it" id="ntBig">${NT_SVG.trash}Big clean <span style="margin-left:auto;font-size:11px;color:var(--n-mute)">fast</span></button>
@@ -1633,6 +1642,8 @@ async function notesView(){
       <div id="ntTreeWrap"><div id="ntFavs"></div><div class="nt-lab">Private</div><ul class="nt-tree" id="ntTree"></ul>
       <button class="nt-it" id="ntTr" style="margin-top:12px">${NT_SVG.trash}Trash <span id="ntTrN" style="margin-left:auto;font-size:12px;color:var(--n-mute)"></span></button></div>
     </aside><section class="nt-main"><div class="nt-top" id="ntTop"></div><article class="nt-page" id="ntPage"></article></section></div>`;
+  $('#nt').addEventListener('click', e => { if (e.target.closest('[data-full]')) { e.preventDefault(); ntFull(); } });
+  { let f = ''; try { f = localStorage.getItem('unreal-nt-full'); } catch(e){} ntFull(!!f, true); }
   $('#ntS').onclick = () => { const q = $('#ntQ'); q.hidden = false; q.focus(); };
   $('#ntQ').oninput = e => { NT.q = e.target.value; ntDrawHits(); };
   $('#ntNew').onclick = () => ntCreate(null);
@@ -1640,7 +1651,8 @@ async function notesView(){
   $('#ntBig').onclick = () => ntBig();
   $('#ntTr').onclick = () => ntTrashView();
   ntTreeDnD($('#ntTree'));
-  if (!NT.keys) { NT.keys = true; document.addEventListener('keydown', e => { if (tab === 'notes' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && $('#ntQ')) { e.preventDefault(); const q = $('#ntQ'); q.hidden = false; q.focus(); q.select(); } }); }
+  if (!NT.keys) { NT.keys = true; document.addEventListener('keydown', e => { if (tab === 'notes' && e.key === 'Escape' && !e.defaultPrevented && e.target.tagName !== 'INPUT' && document.documentElement.classList.contains('nt-full') && ![...document.querySelectorAll('.nt-pop,.nt-rowm,.nt-mtb')].some(x => !x.hidden && x.offsetParent !== null)) { ntFull(false); return; }
+    if (tab === 'notes' && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && $('#ntQ')) { e.preventDefault(); const q = $('#ntQ'); q.hidden = false; q.focus(); q.select(); } }); }
   ntDrawTree(); ntDrawHits();
   let start = null; try { start = localStorage.getItem('unreal-nt-cur'); } catch(e){}
   const s = ntGet(start), first = (s && !ntInTrash(s)) ? s : ntRoot()[0];
@@ -1745,6 +1757,8 @@ async function ntDelFile(n, key, el){
 function ntCrumbs(n){
   return ntPath(n).map(p => `<a data-o="${p.id}">${p.icon ? esc(p.icon) + ' ' : ''}${esc(p.title || 'Untitled')}</a>`).join('<span>/</span>');
 }
+const NT_FULLB = (txt) => `<button type="button" class="nt-tb nt-fullb" data-full title="Full screen on / off (Esc to exit)" aria-label="Full screen"><svg class="i1" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2H14v4.5M6.5 14H2V9.5M14 2 9.2 6.8M2 14l4.8-4.8"/></svg><svg class="i2" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 6.5H9.5V2.5M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/></svg>${txt ? '<span class="i1">Full screen</span><span class="i2">Exit</span>' : ''}</button>`;
+function ntFull(on, keep){ const h = document.documentElement; if (on === undefined) on = !h.classList.contains('nt-full'); h.classList.toggle('nt-full', !!on); if (!keep) { try { localStorage.setItem('unreal-nt-full', on ? '1' : ''); } catch(e){} } }
 function ntEdClose(){ if (!NT.ed) return Promise.resolve(); const e = NT.ed; NT.ed = null; document.querySelectorAll('.nt-emo,.nt-rowm').forEach(x => x.remove()); return e.destroy(); }
 const ntCtx = { note: id => ntGet(id) };
 async function ntAuthH(){ const { data: { session } } = await sb.auth.getSession(); return { Authorization: 'Bearer ' + (session?.access_token || '') }; }
@@ -1797,7 +1811,7 @@ async function ntOpen(id, show, focusTitle){
   if (show) $('#nt').classList.add('open');
   await ntLibs(); await ntLoadBody(n); if (NT.cur !== id || NT.mode !== 'page') return;
   const trashed = ntInTrash(n), inside = ntKids(id).length ? ntSub(id).length - 1 : 0;
-  $('#ntTop').innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb">${ntCrumbs(n)}</div><span class="nt-ed-at" id="ntSt">${trashed ? '' : 'Edited ' + date(n.updated_at)}</span>${trashed ? '<button class="nt-tb" id="ntRes">Restore</button>' : `<button class="nt-tb" id="ntFav" title="Favorite">${n.pinned ? '★' : '☆'}</button>`}<button class="nt-tb" id="ntMore" title="More">•••</button>`;
+  $('#ntTop').innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb">${ntCrumbs(n)}</div><span class="nt-ed-at" id="ntSt">${trashed ? '' : 'Edited ' + date(n.updated_at)}</span>${trashed ? '<button class="nt-tb" id="ntRes">Restore</button>' : `<button class="nt-tb" id="ntFav" title="Favorite">${n.pinned ? '★' : '☆'}</button>`}${NT_FULLB()}<button class="nt-tb" id="ntMore" title="More">•••</button>`;
   const pg = $('#ntPage');
   pg.innerHTML = `${trashed ? '<div class="nt-box" style="background:rgba(235,87,87,.1);border-color:rgba(235,87,87,.3)">This page is in Trash.</div>' : ''}
     <div class="nt-icon-row" id="ntIconRow">${n.icon ? `<button type="button" class="nt-icon" id="ntIcon" title="Change icon">${esc(n.icon)}</button>` : (trashed ? '' : '<button type="button" class="nt-addic" id="ntIcon">🙂 Add icon</button>')}</div>
@@ -1937,7 +1951,7 @@ function ntTrashView(){
   ntReviewKeys(false); NT.mode = 'trash'; NT.cur = NT_TRASH; ntDrawTree();
   $('#nt').classList.add('open');
   const items = ntKids(NT_TRASH);
-  $('#ntTop').innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb"><a>🗑 Trash</a></div>${items.length ? '<button class="nt-tb" id="ntEmpty" style="color:var(--n-red)">Empty trash</button>' : ''}`;
+  $('#ntTop').innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb"><a>🗑 Trash</a></div>${items.length ? '<button class="nt-tb" id="ntEmpty" style="color:var(--n-red)">Empty trash</button>' : ''}${NT_FULLB()}`;
   $('#ntPage').innerHTML = `<div class="nt-icon">🗑</div><h1 class="nt-title">Trash</h1><div class="nt-meta">${items.length} page(s) · pages here are hidden from your notes. Restore them or empty the trash to delete forever.</div>
     ${items.length ? items.map(k => `<div class="nt-row" style="padding:2px 4px"><span class="ic">${ntIc(k)}</span><button class="nm" data-o="${k.id}">${esc(k.title || 'Untitled')} <small style="color:var(--n-mute)">${ntKids(k.id).length ? '· ' + (ntSub(k.id).length - 1) + ' inside' : ''}</small></button><button class="nt-tb" data-r="${k.id}">Restore</button></div>`).join('') : '<p class="nt-empty">Trash is empty.</p>'}`;
   ntWire($('#ntPage'));
@@ -1980,7 +1994,7 @@ async function ntBig(rootId, keepScroll){
   const top = $('#ntTop'), pg = $('#ntPage'), rn = root && ntGet(root);
   const up = rn ? rn.parent_id : undefined;
   top.innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb"><a id="bgHome">🗑 Big clean</a>${rn ? ntPath(rn).map(p => `<span>/</span><a data-b="${p.id}">${esc(p.title || 'Untitled')}</a>`).join('') : ''}</div>
-    <button class="nt-tb" id="bgUndo"${NT.bigUndo.length ? '' : ' disabled'}>↩ Undo</button><button class="nt-tb" id="bgX">Done</button>`;
+    <button class="nt-tb" id="bgUndo"${NT.bigUndo.length ? '' : ' disabled'}>↩ Undo</button><button class="nt-tb" id="bgX">Done</button>${NT_FULLB()}`;
   $('#bgX').onclick = $('#ntBack').onclick = () => { if (up !== undefined && rn && rn.parent_id) ntBig(rn.parent_id); else { $('#nt').classList.remove('rv'); NT.mode = 'page'; const f = ntRoot()[0]; f && ntOpen(f.id, true); } };
   $('#bgX').onclick = () => { $('#nt').classList.remove('rv'); NT.mode = 'page'; ntOpen(root || ntRoot()[0]?.id, true); };
   $('#bgHome').onclick = () => ntBig();
@@ -2057,7 +2071,7 @@ async function ntReviewShow(){
   while (R.stack.length && (!ntGet(R.stack[R.stack.length - 1]) || ntInTrash(ntGet(R.stack[R.stack.length - 1])))) R.stack.pop();
   $('#nt').classList.add('open', 'rv');
   const top = $('#ntTop'), pg = $('#ntPage');
-  top.innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb"><a>🧹 Review</a><span>·</span><span style="color:var(--n-soft)">${R.seen} done · ${R.del} deleted · ${R.stack.length} left</span></div><button class="nt-tb" id="ntRvX">Done</button>`;
+  top.innerHTML = `<button class="nt-tb nt-back" id="ntBack">←</button><div class="nt-crumb"><a>🧹 Review</a><span>·</span><span style="color:var(--n-soft)">${R.seen} done · ${R.del} deleted · ${R.stack.length} left</span></div><button class="nt-tb" id="ntRvX">Done</button>${NT_FULLB()}`;
   $('#ntRvX').onclick = ntReviewExit; $('#ntBack').onclick = ntReviewExit;
   if (!R.stack.length) { pg.innerHTML = `<div class="nt-icon">✨</div><h1 class="nt-title">All reviewed</h1><div class="nt-meta">${R.seen} pages reviewed, ${R.del} moved to Trash. Your quick notes are in 📝 Review notes.</div>`; try { localStorage.removeItem('unreal-nt-rv'); } catch(e){} return; }
   const n = ntGet(R.stack[R.stack.length - 1]); NT.cur = n.id;

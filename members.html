@@ -1071,6 +1071,8 @@
   <form id="askF"><button type="button" class="btn ghost" id="askAtt" title="Add a screenshot" aria-label="Add a screenshot">📎</button><input type="file" id="askFile" accept="image/*" multiple hidden><textarea id="askQ" rows="1" placeholder="Ask, or paste a screenshot (Ctrl+V)…"></textarea><button class="btn" id="askGo">Send</button></form></div>
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+// old reset links that still land here → send them to the reset page with the token
+if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace('/reset-password.html' + location.hash);
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
@@ -1139,7 +1141,7 @@ $('#authForm').onsubmit = async e => {
 $('#forgot').onclick = async () => {
   const email = $('#fEmail').value.trim();
   if (!email) return authMsg('Type your email first.', 'err');
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/members.html' });
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset-password.html' });
   authMsg(error ? error.message : 'Password reset email sent.', error ? 'err' : 'ok');
 };
 document.querySelectorAll('[data-signout]').forEach(b => b.onclick = () => sb.auth.signOut());
@@ -1290,7 +1292,8 @@ function lockScreen(){
 
 let lastSession;
 sb.auth.onAuthStateChange((ev, session) => {
-  if (ev === 'PASSWORD_RECOVERY'){ const p = prompt('New password (8+ characters):'); if (p) sb.auth.updateUser({ password:p }).then(({error}) => toast(error ? error.message : 'Password updated')); }
+  if (ev === 'PASSWORD_RECOVERY'){ location.replace('/reset-password.html#type=recovery'); return; }
+  if (session) { try { if (sessionStorage.getItem('unreal-pw-changed')) { sessionStorage.removeItem('unreal-pw-changed'); setTimeout(() => toast('✅ Password changed, you are signed in'), 600); } } catch(_) {} }
   const id = session?.user?.id || null;
   // Supabase says SIGNED_IN again each time you come back to the tab/app: same person = do nothing (no page reload)
   if (id === lastSession) return;

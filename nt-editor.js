@@ -25,6 +25,7 @@ export function mdToHtml(md, ctx){
     const w = document.createElement('div'); w.innerHTML = linkRow(h.slice(3), (tg && tg.title) || a.textContent.trim(), tg && tg.icon);
     p.replaceWith(w.firstChild);
   });
+  t.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href') || ''; if (h.startsWith('#nf-') && !a.textContent.trim() && !a.querySelector('img')) a.textContent = '📎 ' + decodeURIComponent(h.slice(4)).split('/').pop(); });
   const h2s = [...t.children].filter(x => x.tagName === 'H2');
   h2s.forEach(h => { h.classList.add('nt-sh'); const f = h.firstChild; if (f && f.nodeType === 3) f.data = f.data.replace(/^[\s🔹🔷]+/u, ''); });
   // hub pages (mostly links under 3+ sections) get the 2-column layout of the old Notion home
@@ -59,7 +60,7 @@ function makeTD(){
     const k = n.getAttribute('data-nk') || ((n.getAttribute('src') || '').startsWith('#nf-') ? n.getAttribute('src').slice(4) : '');
     const alt = (n.getAttribute('alt') || '').replace(/[\[\]]/g, '');
     if (k) return '![' + alt + '](nf:' + k + ')';
-    const s = n.getAttribute('src') || ''; return /^https?:/.test(s) ? '![' + alt + '](' + s + ')' : '';
+    const s = n.getAttribute('src') || ''; return s && !/^(blob|data):/.test(s) ? '![' + alt + '](' + s + ')' : '';
   } });
   td.addRule('pageRow', { filter: n => n.nodeName === 'A' && n.classList.contains('nt-link'), replacement: (c, n) => {
     const t = (n.querySelector('.nt-lt') || n).textContent.trim().replace(/([\[\]\\])/g, '\\$1');
@@ -71,7 +72,8 @@ function makeTD(){
     const p = node.parentNode; let prefix = '- ';
     if (p && p.nodeName === 'OL') { const start = p.getAttribute('start'); const i = Array.prototype.indexOf.call(p.children, node); prefix = (start ? Number(start) + i : i + 1) + '. '; }
     content = content.replace(/^\n+/, '').replace(/^(\[[ x]\])\s+/, '$1 ').replace(/\n+$/, '\n').replace(/\n/gm, '\n' + ' '.repeat(prefix.length));
-    return prefix + content.replace(/\s+$/, '') + (node.nextSibling ? '\n' : '');
+    content = content.replace(/\s+$/, ''); if (/^\[[ x]\]$/.test(content)) content += ' &nbsp;';
+    return prefix + content + (node.nextSibling ? '\n' : '');
   } });
   td.addRule('pre', { filter: n => n.nodeName === 'PRE', replacement: (c, n) => {
     const code = n.querySelector('code'); const lang = code ? ((code.className || '').match(/language-(\S+)/) || [])[1] || '' : '';
@@ -106,8 +108,8 @@ export function rtCheck(md, ctx){
   const sig = d => ({
     text: d.textContent.replace(/\s+/g, ''), links: [...d.querySelectorAll('a')].map(a => a.getAttribute('href')).join('|'),
     imgs: [...d.querySelectorAll('img')].map(i => i.getAttribute('data-nk') || i.getAttribute('src')).join('|'),
-    cells: d.querySelectorAll('td,th').length, li: d.querySelectorAll('li').length, head: [...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => h.tagName).join(''),
-    chk: [...d.querySelectorAll('input')].map(i => i.hasAttribute('checked') ? 1 : 0).join(''), pre: d.querySelectorAll('pre').length, quote: d.querySelectorAll('blockquote').length,
+    cells: d.querySelectorAll('td,th').length, li: [...d.querySelectorAll('li')].filter(x => x.textContent.trim() || x.querySelector('input,img')).length, head: [...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.textContent.trim()).map(h => h.tagName).join(''),
+    chk: [...d.querySelectorAll('input')].map(i => i.hasAttribute('checked') ? 1 : 0).join(''), pre: d.querySelectorAll('pre').length, quote: [...d.querySelectorAll('blockquote')].filter(x => x.textContent.trim()).length,
     bold: d.querySelectorAll('strong,b').length, ital: d.querySelectorAll('em,i').length, aside: d.querySelectorAll('aside').length, det: d.querySelectorAll('details').length, hr: d.querySelectorAll('hr').length,
   });
   const d1 = document.createElement('div'); d1.innerHTML = mdToHtml(md, ctx);

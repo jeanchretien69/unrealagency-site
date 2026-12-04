@@ -361,12 +361,29 @@ export function mountEditor(o){
     if (op === 'delrow') { if (rows.length > 1 && tr.parentNode.nodeName !== 'THEAD') tr.remove(); }
     if (op === 'delcol') { if (tr.children.length > 1) rows.forEach(r => r.children[idx] && r.children[idx].remove()); }
   };
+  // a table -> one toggle per row (first column = toggle title, other columns inside as "Header: value")
+  const tableToToggles = t => {
+    const rows = [...t.querySelectorAll('tr')]; if (!rows.length) return null;
+    const head = [...rows[0].children].map(c => c.textContent.trim());
+    const out = document.createDocumentFragment(); let first = null;
+    rows.slice(1).forEach(r => {
+      const cells = [...r.children]; if (!cells.some(c => c.textContent.trim())) return;
+      const d = document.createElement('details'), sm = document.createElement('summary');
+      sm.innerHTML = cells[0] ? cells[0].innerHTML.replace(/<br\s*\/?>/gi, ' ') : ''; if (!sm.textContent.trim()) sm.textContent = 'Untitled';
+      d.appendChild(sm);
+      cells.slice(1).forEach((c, i) => { const v = c.textContent.trim(); if (!v || v === '—' || v === '-') return; const p = el('p'); const h = head[i + 1]; if (h) { const b = el('b'); b.textContent = h + ':'; p.append(b, ' '); } p.insertAdjacentHTML('beforeend', c.innerHTML); d.appendChild(p); });
+      if (d.children.length === 1) d.appendChild(newP());
+      out.appendChild(d); first = first || d;
+    });
+    t.replaceWith(out); return first;
+  };
+  const allToToggles = () => { const ts = [...body.querySelectorAll('table')]; if (!ts.length) { o.toast('No table on this page'); return 0; } snap(); ts.forEach(tableToToggles); mark(); snap(); save(); return ts.length; };
   const openBm = b => {
     if (!b) return; const isLink = b.matches('a.nt-link'), isTable = b.nodeName === 'TABLE';
     const cell = isTable && lastCell && b.contains(lastCell) ? lastCell : isTable ? b.querySelector('td,th') : null;
     bm.innerHTML = '<button type="button" data-a="below">＋ Add text below</button>' + (isLink ? '<button type="button" data-a="open">↗ Open page</button><button type="button" data-a="unlink">Remove from this page</button><button type="button" data-a="trash" class="red">🗑 Delete page</button>' : '<button type="button" data-a="del" class="red">🗑 Delete</button><button type="button" data-a="dup">⧉ Duplicate</button>')
       + '<button type="button" data-a="up">↑ Move up</button><button type="button" data-a="down">↓ Move down</button>'
-      + (isTable ? '<div class="nt-pop-h">Table</div><button type="button" data-a="row">+ Row below</button><button type="button" data-a="col">+ Column right</button><button type="button" data-a="delrow">− Delete row</button><button type="button" data-a="delcol">− Delete column</button>' : '')
+      + (isTable ? '<div class="nt-pop-h">Table</div><button type="button" data-a="tog">▸ Turn into toggles</button><button type="button" data-a="row">+ Row below</button><button type="button" data-a="col">+ Column right</button><button type="button" data-a="delrow">− Delete row</button><button type="button" data-a="delcol">− Delete column</button>' : '')
       + (!isLink && !isTable && b.nodeName !== 'HR' ? '<div class="nt-pop-h">Turn into</div>' + TURN.map(t => `<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('') : '');
     if (hd.hidden || coarse()) fit(bm, 8, innerHeight); else { const r = hd.getBoundingClientRect(); fit(bm, r.left, r.bottom + 4); }
     bm.querySelectorAll('button').forEach(x => x.onclick = async () => {
@@ -376,6 +393,7 @@ export function mountEditor(o){
       else if (a === 'open') return o.openPage(b.getAttribute('href').slice(3));
       else if (a === 'trash') { if (!(await o.trashPage(b.getAttribute('href').slice(3)))) return; b.remove(); }
       else if (a === 'del' || a === 'unlink') { const n = b.nextElementSibling || b.previousElementSibling; b.remove(); if (!body.firstElementChild) body.appendChild(newP()); if (n && n.isConnected && !n.matches('a.nt-link,hr,table')) caretStart(n); }
+      else if (a === 'tog') tableToToggles(b);
       else if (a === 'dup') b.after(b.cloneNode(true));
       else if (a === 'up') { if (b.previousElementSibling) b.previousElementSibling.before(b); }
       else if (a === 'down') { if (b.nextElementSibling) b.nextElementSibling.after(b); }
@@ -554,7 +572,7 @@ export function mountEditor(o){
   on(window, 'beforeunload', () => { save(); });
 
   return {
-    save, undo, redo,
+    save, undo, redo, toToggles: allToToggles,
     focus: () => { const f = body.firstElementChild; body.focus(); if (f && !f.matches('a.nt-link,hr,table,.nt-board')) caretStart(f); },
     dirty: () => dirty,
     destroy: () => { const p = save(); dead = true; clearTimeout(hist.t); off.forEach(f => f()); [menu, bar, bm, tb, hd, line, cp].forEach(x => x.remove()); body.contentEditable = 'false'; return p; },

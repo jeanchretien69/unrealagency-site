@@ -1146,7 +1146,7 @@ if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 import { tinderView } from './tinder.js?v=1';
-import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=4';
+import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=5';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
 const $ = s => document.querySelector(s);
@@ -1972,9 +1972,10 @@ function ntMore(n){
   const box = document.createElement('div'); box.className = 'nt-box nt-opts';
   box.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <label>Move into <select id="ntMv" style="max-width:260px"><option value="">— Top level —</option>${others.map(x => `<option value="${x.id}"${x.id === n.parent_id ? ' selected' : ''}>${esc(ntPath(x).map(p => p.title).join(' / '))}</option>`).join('')}</select></label>
-    <button class="nt-tb" id="ntMvGo">Move</button><button class="nt-tb" id="ntHi">History</button><button class="nt-tb" id="ntDu">Duplicate</button><button class="nt-tb" id="ntMd">Edit as Markdown</button><button class="nt-tb" id="ntRv">Review this section</button><button class="nt-tb" id="ntDel" style="color:var(--n-red)">Move to Trash</button></div>`;
+    <button class="nt-tb" id="ntMvGo">Move</button><button class="nt-tb" id="ntTg">▸ Tables → toggles</button><button class="nt-tb" id="ntHi">History</button><button class="nt-tb" id="ntDu">Duplicate</button><button class="nt-tb" id="ntMd">Edit as Markdown</button><button class="nt-tb" id="ntRv">Review this section</button><button class="nt-tb" id="ntDel" style="color:var(--n-red)">Move to Trash</button></div>`;
   pg.prepend(box);
   $('#ntMvGo').onclick = async () => { const parent_id = $('#ntMv').value || null; if (NT.ed) await NT.ed.save(); const { error } = await sb.from('notes').update({ parent_id }).eq('id', n.id); if (error) return toast(error.message); n.parent_id = parent_id; ntDirty(); toast('Moved'); ntOpen(n.id); };
+  $('#ntTg').onclick = () => { if (!NT.ed || NT.cur !== n.id) return toast('Open the page first'); const c = NT.ed.toToggles(); if (c) { box.remove(); toast(c + (c > 1 ? ' tables' : ' table') + ' turned into toggles · ↶ Cmd+Z to undo'); } };
   $('#ntHi').onclick = () => ntHistory(n); $('#ntDu').onclick = () => ntDup(n); $('#ntMd').onclick = () => ntEdit(n);
   $('#ntRv').onclick = () => ntReviewStart(n.id);
   $('#ntDel').onclick = async () => { const up = n.parent_id; await ntEdClose(); if (!(await ntTrash(n))) return; toast('Moved to Trash'); ntDrawTree(); const p = up && ntGet(up); if (p) ntOpen(p.id, true); else { const f = ntRoot()[0]; f ? ntOpen(f.id, innerWidth > 820) : ($('#ntPage').innerHTML = ''); } };

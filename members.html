@@ -889,6 +889,8 @@
   .nt-body summary:hover::before{opacity:1}
   .nt-body > details{margin:4px 0}
   .nt-body > details > summary{background:rgba(55,53,47,.075);border-radius:5px;padding:4px 8px}
+  .nt-body > details.nt-tg-gray > summary{background:rgba(241,241,239,1)}.nt-body > details.nt-tg-blue > summary{background:rgba(231,243,248,1)}
+  html[data-mode="dark"] .nt-body > details.nt-tg-gray > summary{background:rgba(255,255,255,.06)}html[data-mode="dark"] .nt-body > details.nt-tg-blue > summary{background:rgba(45,85,110,.45)}
   html[data-mode="dark"] .nt-body > details > summary{background:rgba(255,255,255,.07)}
   .nt-body > details[open]{padding-bottom:4px}
   .nt-body h3{background:rgba(68,131,97,.13);border-radius:5px;padding:3px 8px;margin-top:22px}
@@ -1156,7 +1158,7 @@ import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 import { tinderView } from './tinder.js?v=1';
 import { supervisionView } from './supervision.js?v=3';
-import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=5';
+import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=6';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
 const $ = s => document.querySelector(s);

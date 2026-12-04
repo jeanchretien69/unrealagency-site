@@ -26,6 +26,8 @@ export function mdToHtml(md, ctx){
     p.replaceWith(w.firstChild);
   });
   t.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href') || ''; if (h.startsWith('#nf-') && !a.textContent.trim() && !a.querySelector('img')) a.textContent = '📎 ' + decodeURIComponent(h.slice(4)).split('/').pop(); });
+  // toggle colors like the old Notion: gray under Team / Specific / Archive sections, blue under the others
+  { let col = ''; for (const x of t.children) { if (/^H[23]$/.test(x.tagName)) col = /team|specific|archive|personal/i.test(x.textContent) ? 'nt-tg-gray' : 'nt-tg-blue'; else if (x.tagName === 'DETAILS' && col) x.classList.add(col); } }
   const h2s = [...t.children].filter(x => x.tagName === 'H2');
   h2s.forEach(h => { h.classList.add('nt-sh'); const f = h.firstChild; if (f && f.nodeType === 3) f.data = f.data.replace(/^[\s🔹🔷]+/u, ''); });
   // hub pages (mostly links under 3+ sections) get the 2-column layout of the old Notion home

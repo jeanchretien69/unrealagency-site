@@ -89,6 +89,7 @@ const CSS = `
 .sx-td{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;font-size:13.5px;line-height:1.4;cursor:pointer;border-radius:8px}.sx-td:hover{background:var(--blush)}
 .sx-td input{margin-top:2px;width:17px;height:17px;accent-color:var(--pink);flex:none}.sx-td small{display:block;color:var(--muted);font-size:12px}
 .sx-td.dn span{text-decoration:line-through;opacity:.5}
+.sx-out{opacity:0;transform:translateX(12px);overflow:hidden;transition:opacity .35s ease,transform .35s ease,height .4s ease,padding .4s ease,margin .4s ease;padding-top:0!important;padding-bottom:0!important;margin:0!important}
 .sx-lk{border:0;background:none;color:var(--pink-deep);font-weight:700;font-size:12.5px;cursor:pointer;padding:6px 0 0}
 .sx-go{display:flex;flex-wrap:wrap;gap:6px}.sx-go button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer}.sx-go button:hover{border-color:var(--pink)}
 .sx-box{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px}
@@ -137,7 +138,7 @@ let svTimer = null, svDay = null, svTd = (() => { try { return JSON.parse(localS
 
 export async function supervisionView(sb, isOn = () => true) {
   const v = document.getElementById('view');
-  if (!document.getElementById('svCss7')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); document.getElementById('svCss5')?.remove(); document.getElementById('svCss6')?.remove(); const st = document.createElement('style'); st.id = 'svCss7'; st.textContent = CSS; document.head.appendChild(st); }
+  if (!document.getElementById('svCss8')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); document.getElementById('svCss5')?.remove(); document.getElementById('svCss6')?.remove(); document.getElementById('svCss7')?.remove(); const st = document.createElement('style'); st.id = 'svCss8'; st.textContent = CSS; document.head.appendChild(st); }
   clearInterval(svTimer);
   const today = workday(), from = shift(today, -6), to = shift(today, 7);
   if (!svDay || svDay < from || svDay > to) svDay = today;
@@ -230,7 +231,7 @@ export async function supervisionView(sb, isOn = () => true) {
         <i class="sx-dp"><i style="width:${real && d <= today ? pct(dn, real) : 0}%"></i></i></div>
         <div class="sx-list">${list.map(row).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : 'Nothing on this day.'}</div>`}</div></section>`;
     };
-    const keepY = scrollY, first = !v.querySelector('.sx');
+    const keepY = scrollY, first = !v.querySelector('.sx'), keepSide = v.querySelector('.sx-side')?.scrollTop || 0;
     v.innerHTML = `<div class="sx">
       <div class="sx-sticky"><div class="sx-week">${days.map(d => { const its = byDay[d], r = its.filter(x => x.s !== 'skip').length, dn = its.filter(x => x.s === 'done').length;
         return `<button class="sx-d${d === svDay ? ' on' : ''}${d === today ? ' tod' : ''}" data-day="${d}"><small>${D_(d, { weekday: 'short' })}</small><b>${D_(d, { day: 'numeric' })}</b><i><em style="width:${r && d <= today ? pct(dn, r) : 0}%"></em></i></button>`; }).join('')}
@@ -277,17 +278,21 @@ export async function supervisionView(sb, isOn = () => true) {
     v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const k = 't' + b.dataset.open, d = b.dataset.day; if (svStat) { svStat = ''; draw(D); } if (!svOpen.has(k)) toggle(k, d); const el = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 16, behavior: 'smooth' }); });
     v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); goDay(svDay, false); };
     const stamp = () => new Date().toISOString();
-    v.querySelectorAll('[data-todo]').forEach(c => c.onchange = async () => { c.disabled = true; c.closest('.sx-td').classList.add('dn'); await sb.from('my_todos').update({ done: true, done_at: stamp(), done_by: 'me' }).eq('id', c.dataset.todo); setTimeout(refresh, 600); });
+    // fade an item out in place (no redraw, no jump), then fix the counters
+    const fade = (el, after) => { if (!el) return; el.style.height = el.offsetHeight + 'px'; el.classList.add('sx-out'); requestAnimationFrame(() => { el.style.height = '0px'; }); setTimeout(() => { const box = el.closest('.sx-box'), grp = el.closest('.sx-tdg'); el.remove(); after && after(box, grp); }, 420); };
+    const recount = (box, grp) => { if (grp) { const n = grp.querySelectorAll('.sx-td').length; const b = grp.querySelector('summary span'); if (b) b.textContent = n; if (!n) grp.remove(); } if (box) { const items = box.querySelectorAll('.sx-td, .sx-it').length, b = box.querySelector('h3 span'); if (b) b.textContent = items; } };
+    v.querySelectorAll('[data-todo]').forEach(c => c.onchange = async () => { c.disabled = true; const it = c.closest('.sx-td'); it.classList.add('dn'); const tid = c.dataset.todo; D.todos = D.todos.filter(x => String(x.id) !== tid); sb.from('my_todos').update({ done: true, done_at: stamp(), done_by: 'me' }).eq('id', tid).then(() => {}); setTimeout(() => fade(it, recount), 350); });
     v.querySelectorAll('[data-tdg]').forEach(d => d.addEventListener('toggle', () => { svTd[d.dataset.tdg] = d.open ? 1 : 0; try { localStorage.setItem('sx-td', JSON.stringify(svTd)); } catch (e) {} }));
     v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`#side button[data-tab="${b.dataset.go}"]`)?.click());
     { const side = v.querySelector('.sx-side'); if (side && innerWidth > 900) { const t = navH() + stk.offsetHeight + 10; side.style.top = t + 'px'; side.style.maxHeight = (innerHeight - t - 12) + 'px'; } }
-    v.querySelectorAll('[data-need]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need); refresh(); });
-    v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl); refresh(); });
-    v.querySelectorAll('[data-bv]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('bunny_videos').update({ status: 'sent', sent_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.bv); refresh(); });
-    if (first) { svDay = today; setTimeout(() => goDay(today, false), 60); } else window.scrollTo(0, keepY);
+    v.querySelectorAll('[data-need]').forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; const t = D.tasks.find(x => String(x.id) === b.dataset.need); if (t) t.need_done_at = stamp(); sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; D.tinder = D.tinder.filter(x => String(x.id) !== b.dataset.tl); sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    v.querySelectorAll('[data-bv]').forEach(b => b.onclick = async () => { b.disabled = true; D.bunny = D.bunny.filter(x => String(x.id) !== b.dataset.bv); sb.from('bunny_videos').update({ status: 'sent', sent_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.bv).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    if (first) { svDay = today; setTimeout(() => goDay(today, false), 60); } else { window.scrollTo(0, keepY); const sd = v.querySelector('.sx-side'); if (sd) sd.scrollTop = keepSide; }
   };
 
   const refresh = async () => {
+    if (v.querySelector('.sx-out')) return;
     try { const D = await load(); if (!isOn()) { document.body.classList.remove('sv-full'); return; } draw(D); }
     catch (e) { if (isOn()) v.innerHTML = `<div class="msg err">${esc(e.message || String(e))}</div>`; }
   };

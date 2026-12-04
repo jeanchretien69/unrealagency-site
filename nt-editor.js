@@ -133,7 +133,7 @@ const SLASH = [
   { k: 'quote', t: 'Quote', d: 'Quote', i: '❝', w: 'quote citation' },
   { k: 'callout', t: 'Callout', d: 'Stand-out box', i: '💡', w: 'callout box note aside' },
   { k: 'hr', t: 'Divider', d: 'A line', i: '—', w: 'divider line hr separator' },
-  { k: 'code', t: 'Code', d: 'Code or text to copy', i: '</>', w: 'code snippet copy' },
+  { k: 'code', t: 'Code', d: 'Code or text to copy', i: '&lt;/&gt;', w: 'code snippet copy' },
   { k: 'file', t: 'Image or file', d: 'Upload from your computer', i: '🖼', w: 'image photo picture file upload video pdf' },
 ];
 const TURN = [['p', 'Text'], ['h1', 'Heading 1'], ['h2', 'Heading 2'], ['h3', 'Heading 3'], ['ul', 'Bulleted list'], ['ol', 'Numbered list'], ['todo', 'To-do list'], ['toggle', 'Toggle'], ['quote', 'Quote'], ['callout', 'Callout'], ['code', 'Code']];
@@ -269,16 +269,26 @@ export function mountEditor(o){
   };
 
   // ----- floating bits: / menu, selection bar, block handle -----
-  const menu = el('div', 'nt-pop nt-slash'); menu.hidden = true; root.appendChild(menu);
-  const bar = el('div', 'nt-pop nt-bar'); bar.hidden = true; root.appendChild(bar);
-  const bm = el('div', 'nt-pop nt-bm'); bm.hidden = true; root.appendChild(bm);
+  const coarse = () => matchMedia('(hover:none), (max-width:820px)').matches;
+  const menu = el('div', 'nt-pop nt-float nt-slash'); menu.hidden = true; document.body.appendChild(menu);
+  const bar = el('div', 'nt-pop nt-float nt-bar'); bar.hidden = true; document.body.appendChild(bar);
+  const bm = el('div', 'nt-pop nt-float nt-bm'); bm.hidden = true; document.body.appendChild(bm);
+  const tb = el('div', 'nt-float nt-mtb'); tb.hidden = true; document.body.appendChild(tb);
+  // on a phone: taps on our menus must not steal the cursor from the page (the keyboard would close)
+  const guard = box => { let sx = 0, sy = 0; on(box, 'touchstart', e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    on(box, 'touchend', e => { const t = e.changedTouches[0]; if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10 || e.target.tagName === 'INPUT') return; e.preventDefault(); const b = e.target.closest('button'); if (b && box.contains(b)) b.click(); }); };
+  [menu, bar, bm, tb].forEach(guard);
+  const vv = window.visualViewport;
+  const kbFix = () => document.documentElement.style.setProperty('--nt-kb', (vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0) + 'px');
+  if (vv) { on(vv, 'resize', kbFix); on(vv, 'scroll', kbFix); } kbFix();
   const hd = el('div', 'nt-hd', '<button type="button" class="nt-hd-a" title="Add a block below">+</button><button type="button" class="nt-hd-g" draggable="true" title="Drag to move · click for options">⋮⋮</button>'); hd.hidden = true; page.appendChild(hd);
   const line = el('div', 'nt-dropline'); line.hidden = true; page.appendChild(line);
   const cp = el('button', 'nt-cpy', 'Copy'); cp.type = 'button'; cp.hidden = true; page.appendChild(cp);
-  [menu, bar, bm].forEach(x => on(x, 'mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
+  [menu, bar, bm, tb].forEach(x => on(x, 'mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }));
   const fit = (box, x, y) => { box.style.left = '0px'; box.style.top = '0px'; box.hidden = false; const w = box.offsetWidth, h = box.offsetHeight; box.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; box.style.top = (y + h > innerHeight - 8 ? Math.max(8, y - h - 30) : y) + 'px'; };
   let slash = null;
   const hideAll = () => { menu.hidden = true; bar.hidden = true; bm.hidden = true; hd.hidden = true; cp.hidden = true; slash = null; };
+  const inUi = n => !!n && [menu, bar, bm, tb].some(x => x.contains(n));
   const caretRect = () => { const s = getSelection(); if (!s.rangeCount) return null; const r = s.getRangeAt(0).cloneRange(); let rc = r.getClientRects()[0]; if (!rc) { const b = cur(); rc = b ? b.getBoundingClientRect() : null; } return rc; };
   const drawSlash = () => {
     const q = slash.q.toLowerCase(); slash.items = SLASH.filter(i => !q || i.t.toLowerCase().includes(q) || i.w.includes(q));
@@ -325,6 +335,7 @@ export function mountEditor(o){
   const selBar = () => {
     if (dead) return; const s = getSelection();
     if (document.activeElement && bar.contains(document.activeElement)) return;
+    if (coarse()) { bar.hidden = true; return; }
     if (!s.rangeCount || s.isCollapsed || !body.contains(s.anchorNode) || !body.contains(s.focusNode) || !s.toString().trim()) { bar.hidden = true; return; }
     const rc = s.getRangeAt(0).getBoundingClientRect(); if (!rc.width && !rc.height) { bar.hidden = true; return; }
     drawBar(); fit(bar, rc.left + rc.width / 2 - 110, rc.top - 44 < 60 ? rc.bottom + 8 : rc.top - 44);
@@ -353,14 +364,15 @@ export function mountEditor(o){
   const openBm = b => {
     if (!b) return; const isLink = b.matches('a.nt-link'), isTable = b.nodeName === 'TABLE';
     const cell = isTable && lastCell && b.contains(lastCell) ? lastCell : isTable ? b.querySelector('td,th') : null;
-    bm.innerHTML = (isLink ? '<button type="button" data-a="open">↗ Open page</button><button type="button" data-a="unlink">Remove from this page</button><button type="button" data-a="trash" class="red">🗑 Delete page</button>' : '<button type="button" data-a="del" class="red">🗑 Delete</button><button type="button" data-a="dup">⧉ Duplicate</button>')
+    bm.innerHTML = '<button type="button" data-a="below">＋ Add text below</button>' + (isLink ? '<button type="button" data-a="open">↗ Open page</button><button type="button" data-a="unlink">Remove from this page</button><button type="button" data-a="trash" class="red">🗑 Delete page</button>' : '<button type="button" data-a="del" class="red">🗑 Delete</button><button type="button" data-a="dup">⧉ Duplicate</button>')
       + '<button type="button" data-a="up">↑ Move up</button><button type="button" data-a="down">↓ Move down</button>'
       + (isTable ? '<div class="nt-pop-h">Table</div><button type="button" data-a="row">+ Row below</button><button type="button" data-a="col">+ Column right</button><button type="button" data-a="delrow">− Delete row</button><button type="button" data-a="delcol">− Delete column</button>' : '')
       + (!isLink && !isTable && b.nodeName !== 'HR' ? '<div class="nt-pop-h">Turn into</div>' + TURN.map(t => `<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('') : '');
-    const r = hd.getBoundingClientRect(); fit(bm, r.left, r.bottom + 4);
+    if (hd.hidden || coarse()) fit(bm, 8, innerHeight); else { const r = hd.getBoundingClientRect(); fit(bm, r.left, r.bottom + 4); }
     bm.querySelectorAll('button').forEach(x => x.onclick = async () => {
       const a = x.dataset.a, t = x.dataset.t; bm.hidden = true; snap();
       if (t) { const tgt = /^[UO]L$/.test(b.nodeName) ? b.querySelector('li') : b; const f = turnInto(tgt, t); if (f) caretEnd(f); }
+      else if (a === 'below') { const p = newP(); b.after(p); body.focus(); caretStart(p); }
       else if (a === 'open') return o.openPage(b.getAttribute('href').slice(3));
       else if (a === 'trash') { if (!(await o.trashPage(b.getAttribute('href').slice(3)))) return; b.remove(); }
       else if (a === 'del' || a === 'unlink') { const n = b.nextElementSibling || b.previousElementSibling; b.remove(); if (!body.firstElementChild) body.appendChild(newP()); if (n && n.isConnected && !n.matches('a.nt-link,hr,table')) caretStart(n); }
@@ -388,6 +400,35 @@ export function mountEditor(o){
     const files = e.dataTransfer ? [...e.dataTransfer.files] : []; if (!files.length) return;
     e.preventDefault(); insertFiles(files, blockAt(e.clientX, e.clientY) || body.lastElementChild);
   });
+
+  // ----- phone toolbar (sits on top of the keyboard) -----
+  tb.innerHTML = [['add', '＋', 'Add a block'], ['todo', '☑', 'To-do'], ['turn', 'Aa', 'Turn into'], ['bold', '<b>B</b>', 'Bold'], ['italic', '<i>i</i>', 'Italic'], ['link', '🔗', 'Link'], 0, ['in', '⇥', 'Indent'], ['out', '⇤', 'Outdent'], ['up', '↑', 'Move up'], ['down', '↓', 'Move down'], ['more', '⋯', 'More'], ['del', '🗑', 'Delete block'], 0, ['undo', '↶', 'Undo'], ['redo', '↷', 'Redo']]
+    .map(x => x ? `<button type="button" data-a="${x[0]}" title="${x[2]}" aria-label="${x[2]}">${x[1]}</button>` : '<span class="sep"></span>').join('') + '<button type="button" data-a="done" class="done">Done</button>';
+  const sheet = (title, items, pick) => { slash = null; menu.innerHTML = '<div class="nt-pop-h">' + title + '</div>' + items.map((i, n) => `<button type="button" data-n="${n}"><i>${i.i}</i><span><b>${i.t}</b><small>${i.d || ''}</small></span></button>`).join(''); menu.querySelectorAll('button').forEach(x => x.onclick = () => { menu.hidden = true; pick(items[+x.dataset.n]); }); fit(menu, 8, innerHeight); };
+  const keepCaret = fn => { const s = getSelection(); const n = s.anchorNode, o2 = s.anchorOffset; fn(); if (n && n.isConnected && body.contains(n)) place(n, o2); };
+  const tbAct = a => {
+    const b = cur(); bm.hidden = true;
+    if (a === 'done') { tb.hidden = true; menu.hidden = true; getSelection().removeAllRanges(); body.blur(); return; }
+    if (a === 'undo') return undo(); if (a === 'redo') return redo();
+    if (a === 'bold' || a === 'italic') return fmt(a);
+    if (a === 'link') { if (getSelection().isCollapsed) return o.toast('Select some text first'); drawBar(); fit(bar, 8, innerHeight); return fmt('link'); }
+    if (!b) { if (a === 'add') sheet('Add a block', SLASH, it => run(it.k, body.lastElementChild)); return; }
+    const li = b.closest('li'), blk = top(b);
+    if (a === 'add') return sheet('Add a block', SLASH, it => { let t = b; if (/^(p|h1|h2|h3|ul|ol|todo|toggle|quote|callout|code)$/.test(it.k) && !isBlank(b)) { t = newP(); (blk || b).after(t); caretStart(t); } run(it.k, t); });
+    if (a === 'turn') return sheet('Turn into', TURN.map(t => ({ k: t[0], t: t[1], i: (SLASH.find(x => x.k === t[0]) || {}).i || '' })), it => { snap(); const f = turnInto(/^(SUMMARY|TD|TH)$/.test(b.nodeName) ? null : b, it.k); if (f) caretEnd(f); mark(); snap(); });
+    if (a === 'more') return openBm(blk);
+    snap();
+    if (a === 'todo') { const has = li && li.querySelector(':scope > input[type=checkbox], :scope > p > input[type=checkbox]'); if (has) { has.remove(); caretEnd(li); } else { const f = turnInto(b, 'todo'); if (f) caretEnd(f); } }
+    else if (a === 'in' || a === 'out') { if (li) document.execCommand(a === 'in' ? 'indent' : 'outdent'); else return o.toast('Indent works inside a list'); }
+    else if (a === 'up' || a === 'down') { const m = li && li.parentNode.children.length > 1 ? li : blk; if (!m) return; const sib = a === 'up' ? m.previousElementSibling : m.nextElementSibling; if (sib) keepCaret(() => a === 'up' ? sib.before(m) : sib.after(m)); }
+    else if (a === 'del') { const m = li && li.parentNode.children.length > 1 ? li : blk; if (!m) return; const n = m.nextElementSibling || m.previousElementSibling; m.remove(); if (!body.firstElementChild) body.appendChild(newP()); const f = n && n.isConnected ? n : body.lastElementChild; if (f && !f.matches('a.nt-link,hr,table')) caretStart(f); else getSelection().removeAllRanges(); }
+    mark(); snap();
+  };
+  tb.querySelectorAll('button').forEach(x => x.onclick = () => tbAct(x.dataset.a));
+  const tbShow = () => { if (dead) return; const s = getSelection(); const inBody = s.rangeCount && body.contains(s.anchorNode) && (document.activeElement === body || body.contains(document.activeElement)); const show = coarse() && (inBody || inUi(document.activeElement));
+    tb.hidden = !show; if (!show) return; kbFix();
+    if (vv && inBody && s.isCollapsed) { const rc = caretRect(); const edge = vv.offsetTop + vv.height - tb.offsetHeight - 8; if (rc && rc.bottom > edge) window.scrollBy(0, rc.bottom - edge + 6); } };
+  on(body, 'focusout', () => setTimeout(() => { if (!dead && document.activeElement !== body && !inUi(document.activeElement)) { tb.hidden = true; } }, 200));
 
   // ----- typing -----
   const shortcut = () => { // "# ", "- ", "[] ", "> ", "1. " at the start of a line
@@ -459,6 +500,7 @@ export function mountEditor(o){
     if (t.nodeName === 'SUMMARY') { const r = t.getBoundingClientRect(); if (e.clientX - r.left > 24) e.preventDefault(); return; }
     const a = t.closest && t.closest('a'); if (!a || !body.contains(a)) return;
     const h = a.getAttribute('href') || ''; e.preventDefault();
+    if (a.classList.contains('nt-link') && matchMedia('(hover:none)').matches && e.clientX > a.getBoundingClientRect().right - 46) { openBm(a); return; }
     if (!getSelection().isCollapsed && !a.classList.contains('nt-link')) return;
     if (h.startsWith('#n-')) o.openPage(h.slice(3));
     else if (h.startsWith('#nf-')) o.blobUrl(h.slice(4)).then(u => u ? window.open(u, '_blank') : o.toast('File not found'));
@@ -499,12 +541,12 @@ export function mountEditor(o){
     mark(); snap();
   });
   on(body, 'focusin', () => { const b = cur(); if (b) { const c = b.closest('td,th'); if (c) lastCell = c; } });
-  const onSel = () => { const s = getSelection(); if (s.rangeCount && body.contains(s.anchorNode)) { const b = inner(s.anchorNode); const c = b && b.closest('td,th'); if (c) lastCell = c; } selBar(); };
+  const onSel = () => { const s = getSelection(); if (s.rangeCount && body.contains(s.anchorNode)) { const b = inner(s.anchorNode); const c = b && b.closest('td,th'); if (c) lastCell = c; } selBar(); tbShow(); };
   on(document, 'selectionchange', onSel);
   on(page, 'mousemove', moveHd);
   on(page, 'mouseleave', () => { if (bm.hidden && !dragB) { hd.hidden = true; cp.hidden = true; } });
-  on(document, 'mousedown', e => { if (!bm.hidden && !bm.contains(e.target) && !hd.contains(e.target)) bm.hidden = true; if (!menu.hidden && !menu.contains(e.target) && !body.contains(e.target)) { menu.hidden = true; slash = null; } });
-  on(window, 'scroll', () => { menu.hidden = true; bar.hidden = true; bm.hidden = true; }, { passive: true });
+  on(document, 'mousedown', e => { if (!bm.hidden && !bm.contains(e.target) && !hd.contains(e.target) && !tb.contains(e.target)) bm.hidden = true; if (!menu.hidden && !menu.contains(e.target) && !body.contains(e.target)) { menu.hidden = true; slash = null; } });
+  on(window, 'scroll', () => { if (coarse()) return; menu.hidden = true; bar.hidden = true; bm.hidden = true; }, { passive: true });
   // click in the empty space under the page: keep writing there, like Notion
   on(page, 'click', e => { if (e.target !== page) return; const r = body.getBoundingClientRect(); if (e.clientY < r.bottom) return; let l = body.lastElementChild; if (!l || !/^(P|DIV)$/.test(l.nodeName) || !isBlank(l)) { l = newP(); body.appendChild(l); mark(); } caretStart(l); });
   const vis = () => { if (document.visibilityState === 'hidden') save(); };
@@ -515,6 +557,6 @@ export function mountEditor(o){
     save, undo, redo,
     focus: () => { const f = body.firstElementChild; body.focus(); if (f && !f.matches('a.nt-link,hr,table,.nt-board')) caretStart(f); },
     dirty: () => dirty,
-    destroy: () => { const p = save(); dead = true; clearTimeout(hist.t); off.forEach(f => f()); [menu, bar, bm, hd, line, cp].forEach(x => x.remove()); body.contentEditable = 'false'; return p; },
+    destroy: () => { const p = save(); dead = true; clearTimeout(hist.t); off.forEach(f => f()); [menu, bar, bm, tb, hd, line, cp].forEach(x => x.remove()); body.contentEditable = 'false'; return p; },
   };
 }

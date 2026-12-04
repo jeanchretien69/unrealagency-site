@@ -26,7 +26,7 @@ export async function onRequestGet({ request, env }) {
     const obj = await env.FILES.get(key, opts);
     if (!obj) return new Response('not found', { status: 404 });
     const h = new Headers(); obj.writeHttpMetadata(h);
-    const name = key.replace(/^mega\/\d+-/, '');
+    const name = key.replace(/^mega\/(?:[^/]+\/)*\d+-/, '');
     h.set('Content-Disposition', `${url.searchParams.has('inline') ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(name)}`);
     h.set('Accept-Ranges', 'bytes'); h.set('Cache-Control', 'private, no-store');
     if (m && obj.range) {

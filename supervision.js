@@ -24,6 +24,24 @@ const at = (day, hm) => { const [h, m] = hm.split(':').map(Number); const t = Da
 const CSS = `
 .sx{--bg:var(--surface);--cd:var(--card);--cd2:var(--blush);--ln:var(--line);--tx:var(--ink);--mu:var(--muted);--pk:var(--pink);--ok2:var(--ok);--wa:var(--warn);--bd:var(--bad);color:var(--tx)}
 .sx *{box-sizing:border-box}
+.sx-sticky{position:sticky;top:0;z-index:30;background:var(--surface);padding:6px 0 4px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.sx-sticky .sx-week{margin-bottom:6px;align-items:stretch}.sx-sticky .sx-btn{flex:none;align-self:center}
+.sx-day{margin-bottom:26px;scroll-margin-top:160px}
+.sx-dh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.sx-dh h2{margin:0;font-size:24px;font-family:var(--display);letter-spacing:-.02em}
+.sx-dh span{color:var(--muted);font-size:13.5px}.sx-dh em{font-style:normal;margin-left:auto;font-size:13px;color:var(--muted)}.sx-dh em b{color:var(--bad)}
+.sx-dp{display:block;flex-basis:100%;height:5px;border-radius:5px;background:var(--blush);overflow:hidden}.sx-dp i{display:block;height:100%;background:var(--ok)}
+.sx-day.tod .sx-dh h2{color:var(--pink-deep)}
+.sx-job{background:var(--cd);border:1px solid var(--ln);border-radius:16px;overflow:hidden;transition:border-color .15s}
+.sx-job:hover{border-color:var(--pk)}.sx-job .sx-row{border:0;border-radius:0;background:transparent}.sx-job .sx-row:hover{transform:none}
+.sx-job.open{border-color:var(--pk);box-shadow:0 8px 24px -16px var(--pink)}.sx-job.open .go{transform:rotate(180deg)}
+.sx-dt{padding:0 16px}.sx-job.open .sx-dt{padding:2px 16px 16px;border-top:1px solid var(--line)}
+.sx-dt .what{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.sx-dt h4{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.sx-dt ul{margin:0;padding-left:18px;line-height:1.6;font-size:14.5px}.sx-dt .you{border:2px solid var(--pink);border-radius:14px;padding:10px 14px;background:var(--surface)}.sx-dt .you li{font-weight:700}
+.sx-dt a{color:var(--pink-deep);font-weight:700;text-decoration:none}
+.go{transition:transform .2s}
+.sx-f b{margin-left:4px}
 .sx-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .sx-top .grow{flex:1}
 .sx-btn{border:1px solid var(--ln);background:var(--cd);color:var(--tx);border-radius:12px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer}
@@ -55,11 +73,11 @@ const CSS = `
 .sx-t span{display:block;font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 .sx-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap;background:var(--cd2);color:var(--mu)}
 .s-done .sx-pill{background:var(--okbg);color:var(--ok)}
-.s-doing .sx-pill,.s-now .sx-pill{background:var(--pink-soft);color:var(--pink-deep)}.s-doing,.s-now{border-color:var(--pk)}
+.s-doing .sx-pill,.s-now .sx-pill{background:var(--pink-soft);color:var(--pink-deep)}.s-doing,.s-now{border-color:var(--pk)}.sx-job.s-blocked,.sx-job.s-missed,.sx-job.s-late{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}.sx-job.s-skip{opacity:.5}.sx-job.s-plan{background:transparent;border-style:dashed}
 .s-late .sx-pill,.s-missed .sx-pill,.s-blocked .sx-pill{background:var(--badbg);color:var(--bad)}.s-blocked,.s-missed{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 .s-skip{opacity:.5}.s-plan{background:transparent;border-style:dashed}
 .sx-mini{display:inline-block;width:70px;height:6px;border-radius:6px;background:var(--cd2);overflow:hidden;vertical-align:middle;margin-left:8px}.sx-mini em{display:block;height:100%;background:var(--pk)}
-.sx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:76px}
+.sx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:200px}
 .sx-box{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px}
 .sx-box h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
 .sx-box h3 span{margin-left:auto;font-size:12px;background:var(--cd2);border-radius:999px;padding:2px 9px;color:var(--mu)}
@@ -102,11 +120,11 @@ body.sv-full main.wrap{max-width:none!important}body.sv-full .app{display:block!
  .sx-ov{align-items:flex-end}.sx-dr{height:92%;border-radius:22px 22px 0 0;border-left:0;padding:18px 16px 50px}
 }`;
 
-let svTimer = null, svDay = null, svLane = 'all', svStat = '', svOpen = new Set();
+let svTimer = null, svDay = null,  svLane = 'all', svStat = '', svOpen = new Set();
 
 export async function supervisionView(sb, isOn = () => true) {
   const v = document.getElementById('view');
-  if (!document.getElementById('svCss4')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); const st = document.createElement('style'); st.id = 'svCss4'; st.textContent = CSS; document.head.appendChild(st); }
+  if (!document.getElementById('svCss5')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); const st = document.createElement('style'); st.id = 'svCss5'; st.textContent = CSS; document.head.appendChild(st); }
   clearInterval(svTimer);
   const today = workday(), from = shift(today, -6), to = shift(today, 7);
   if (!svDay || svDay < from || svDay > to) svDay = today;
@@ -156,19 +174,9 @@ export async function supervisionView(sb, isOn = () => true) {
   const bar = ([l, h, n]) => `<div class="sx-bar${h >= n ? ' f' : ''}"><small><span>${l}</span><b>${h}/${n}</b></small><i><em style="width:${pct(h, n)}%"></em></i></div>`;
   const clean = t => String(t || '').split('\n').map(l => l.replace(/^\s*\d{1,2}:\d{2}\s*(am|pm)?\s*[·:-]?\s*/i, '').trim()).filter(Boolean);
   const summaryOf = it => it.report?.summary || (it.need && it.s === 'blocked' ? '🙋 ' + it.need : clean(it.note).pop() || it.detail || '');
-  const row = it => {
-    const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s];
-    const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
-    return `<div class="sx-row s-${it.s}" data-k="${esc(it.k)}" style="--lc:${L[2]}">
-      <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span></div>
-      <span class="sx-pill">${S[0]}</span><span class="go">›</span></div>`;
-  };
-  const drawer = it => {
-    const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], r = it.report || {};
-    const log = clean(it.note).filter(l => l !== r.summary);
-    const html = `<div class="sx-ov"><div class="sx-dr" style="--lc:${L[2]}">
-      <div class="hd"><div class="sx-ic">${L[0]}</div><div><h2>${esc(it.title)}</h2><p class="what">${esc(L[1])} · <b>${S[0]}</b>${it.detail ? ' · ' + esc(it.detail) : ''}</p></div><button class="x" aria-label="Close">✕</button></div>
-      ${summaryOf(it) ? `<div class="sum">${link(summaryOf(it))}</div>` : ''}
+  const detail = it => {
+    const r = it.report || {}, log = clean(it.note).filter(l => l !== r.summary);
+    return `${it.detail ? `<p class="what">${esc(it.detail)}</p>` : ''}
       ${(r.you || []).length || it.need ? `<h4>🙋 For you</h4><div class="you"><ul>${[...(r.you || []), ...(it.need && !(r.you || []).length ? [it.need] : [])].map(x => `<li>${link(x)}</li>`).join('')}</ul></div>` : ''}
       ${(r.people || []).length ? `<h4>👥 People</h4><div class="sx-pp">${r.people.map(p => `<div class="sx-p"><b>${esc(p.n)}${p.ig ? ` · <a href="https://instagram.com/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">@${esc(p.ig)}</a>` : ''}</b><span class="w">${esc(p.w || '')}</span><small>${esc(p.s || '')}</small></div>`).join('')}</div>` : ''}
       ${(r.done || []).length ? `<h4>✅ What I did</h4><ul>${r.done.map(x => `<li>${link(x)}</li>`).join('')}</ul>` : ''}
@@ -176,66 +184,77 @@ export async function supervisionView(sb, isOn = () => true) {
       ${it.xs ? `<h4>🐦 Sessions</h4><div class="sx-pp">${it.xs.map(x => `<div class="sx-p"><b>@${esc(x.a)}</b><span class="w">${x.ok ? '✅ Done' : 'Not done'}</span><small>${esc(x.n)}</small></div>`).join('')}</div>` : ''}
       ${(r.links || []).length ? `<h4>🔗 Links</h4><ul>${r.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)}</a></li>`).join('')}</ul>` : ''}
       ${log.length ? `<h4>📝 My notes</h4><div class="sx-log">${log.map(link).join('\n')}</div>` : ''}
-      ${!summaryOf(it) && !log.length && !it.bars.length ? '<p class="what">Nothing done on this job yet.</p>' : ''}
-    </div></div>`;
-    document.querySelector('.sx-ov')?.remove();
-    const w = document.createElement('div'); w.innerHTML = html; const ov = w.firstElementChild; document.body.appendChild(ov);
-    const close = () => { ov.remove(); svOpen.clear(); document.removeEventListener('keydown', esc_); };
-    const esc_ = e => { if (e.key === 'Escape') close(); };
-    ov.onclick = e => { if (e.target === ov || e.target.closest('.x')) close(); };
-    document.addEventListener('keydown', esc_); svOpen.clear(); svOpen.add(it.k);
+      ${!summaryOf(it) && !log.length && !it.bars.length ? '<p class="what">Nothing done on this job yet.</p>' : ''}`;
   };
+  const row = it => {
+    const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], open = svOpen.has(it.k);
+    const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
+    return `<div class="sx-job s-${it.s}${open ? ' open' : ''}" style="--lc:${L[2]}"><div class="sx-row" data-k="${esc(it.k)}">
+      <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span></div>
+      <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
+  };
+  const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
+  const rank = { blocked: 0, late: 1, missed: 1, doing: 2, now: 2, later: 3, plan: 3, done: 4, skip: 5 };
+  const dayTitle = d => d === today ? 'Today' : d === shift(today, 1) ? 'Tomorrow' : d === shift(today, -1) ? 'Yesterday' : D_(d, { weekday: 'long' });
 
   const draw = D => {
     const days = []; for (let d = from; d <= to; d = shift(d, 1)) days.push(d);
-    const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
-    const all = items(D, svDay), list = (svLane === 'all' ? all : all.filter(x => x.lane === svLane)).filter(x => !svStat || GR[svStat].includes(x.s));
-    const n = k => all.filter(x => k.includes(x.s)).length, real = all.filter(x => x.s !== 'skip').length;
-    const done = n(['done']), work = n(['doing', 'now']), bad = n(['late', 'missed', 'blocked']), left = n(['later', 'plan']);
+    const byDay = Object.fromEntries(days.map(d => [d, items(D, d)]));
+    const td = byDay[today], cnt = k => td.filter(x => GR[k].includes(x.s)).length;
     const needs = D.tasks.filter(x => x.need && !x.need_done_at && x.status !== 'done');
-    const isT = svDay === today, lanes = ['all', ...Object.keys(LANES).filter(k => all.some(x => x.lane === k))];
-    // order: needs you / working first, then coming, then done, then skipped
-    const rank = { blocked: 0, late: 1, missed: 1, doing: 2, now: 2, later: 3, plan: 3, done: 4, skip: 5 };
-    const sorted = [...list].sort((a, b) => (rank[a.s] ?? 3) - (rank[b.s] ?? 3) || a.ts - b.ts);
-
+    const sec = d => {
+      const all = byDay[d], list = all.filter(x => !svStat || GR[svStat].includes(x.s)).sort((a, b) => (rank[a.s] ?? 3) - (rank[b.s] ?? 3) || a.ts - b.ts);
+      const dn = all.filter(x => x.s === 'done').length, bad = all.filter(x => GR.bad.includes(x.s)).length, real = all.filter(x => x.s !== 'skip').length;
+      return `<section class="sx-day${d === today ? ' tod' : ''}" id="sxd-${d}" data-d="${d}"><div class="sx-dh"><h2>${dayTitle(d)}</h2><span>${D_(d, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+        <em>${d > today ? `${all.length} planned` : `✅ ${dn}/${real}${bad ? ` · <b>${bad} need you / late</b>` : ''}`}</em>
+        <i class="sx-dp"><i style="width:${real && d <= today ? pct(dn, real) : 0}%"></i></i></div>
+        <div class="sx-list">${list.map(row).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : 'Nothing on this day.'}</div>`}</div></section>`;
+    };
+    const keepY = scrollY, first = !v.querySelector('.sx');
     v.innerHTML = `<div class="sx">
-      <div class="sx-top"><div class="grow"></div><button class="sx-btn" id="sxFull">${document.body.classList.contains('sv-full') ? '✕ Exit full screen' : '⛶ Full screen'}</button></div>
-      <div class="sx-week">${days.map(d => { const its = items(D, d), r = its.filter(x => x.s !== 'skip').length, dn = its.filter(x => x.s === 'done').length;
-        return `<button class="sx-d${d === svDay ? ' on' : ''}${d === today ? ' tod' : ''}" data-day="${d}"><small>${D_(d, { weekday: 'short' })}</small><b>${D_(d, { day: 'numeric' })}</b><i><em style="width:${r && d <= today ? pct(dn, r) : 0}%"></em></i></button>`; }).join('')}</div>
-      <div class="sx-hero"><div><h2>${isT ? 'Today' : svDay === shift(today, 1) ? 'Tomorrow' : svDay === shift(today, -1) ? 'Yesterday' : D_(svDay, { weekday: 'long' })}</h2>
-        <p>${D_(svDay, { weekday: 'long', day: 'numeric', month: 'long' })} · ${all.length} jobs · tap a job to see what's going on</p></div>
-        <div class="sx-stats">${[['done', 'ok', done, 'Done'], ['work', '', work, 'Working'], ['left', '', left, svDay > today ? 'Planned' : 'Coming'], ['bad', 'bd', bad, 'Needs you / late']].map(([k, c, nn, l]) => `<button class="sx-s ${c}${svStat === k ? ' on' : ''}" data-stat="${k}"><b>${nn}</b><span>${l}</span></button>`).join('')}</div></div>
-      <div class="sx-prog"><i class="a" style="width:${real ? 100 * done / real : 0}%"></i><i class="b" style="width:${real ? 100 * work / real : 0}%"></i><i class="c" style="width:${real ? 100 * bad / real : 0}%"></i></div>
-      <div class="sx-grid"><div>
-        ${svStat ? `<div class="sx-filter"><button class="sx-f on" data-stat="${svStat}">Showing: ${{ done: 'Done', work: 'Working', left: 'Coming', bad: 'Needs you / late' }[svStat]} ✕</button></div>` : ''}
-        ${lanes.length > 2 ? `<div class="sx-filter">${lanes.map(k => `<button class="sx-f${svLane === k ? ' on' : ''}" data-lane="${k}">${k === 'all' ? 'All' : LANES[k][0] + ' ' + LANES[k][1]}</button>`).join('')}</div>` : ''}
-        <div class="sx-list">${sorted.map(row).join('') || '<div class="sx-empty">Nothing on this day.</div>'}</div></div>
+      <div class="sx-sticky"><div class="sx-week">${days.map(d => { const its = byDay[d], r = its.filter(x => x.s !== 'skip').length, dn = its.filter(x => x.s === 'done').length;
+        return `<button class="sx-d${d === svDay ? ' on' : ''}${d === today ? ' tod' : ''}" data-day="${d}"><small>${D_(d, { weekday: 'short' })}</small><b>${D_(d, { day: 'numeric' })}</b><i><em style="width:${r && d <= today ? pct(dn, r) : 0}%"></em></i></button>`; }).join('')}
+        <button class="sx-btn" id="sxFull" title="Full screen">${document.body.classList.contains('sv-full') ? '✕' : '⛶'}</button></div>
+        <div class="sx-filter">${[['', 'All', td.length], ['bad', '🙋 Needs you / late', cnt('bad')], ['work', '🔄 Working', cnt('work')], ['left', '🕒 Coming', cnt('left')], ['done', '✅ Done', cnt('done')]].map(([k, l, n]) => `<button class="sx-f${svStat === k ? ' on' : ''}" data-stat="${k}">${l} <b>${n}</b></button>`).join('')}</div></div>
+      <div class="sx-grid"><div>${days.map(sec).join('')}</div>
         <div class="sx-side">
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
-            ${needs.map(x => `<div class="sx-it" data-open="${x.id}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
+            ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
           <div class="sx-box"><h3>🔥 Tinder inbox<span>${D.tinder.length}</span></h3>
             ${D.tinder.map(x => `<div class="sx-it"><b>${esc(x.name)}${x.age ? ', ' + x.age : ''}</b>${x.stage === 'got_ig' && x.ig ? `<p>Dropped her IG: <a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p><button class="sx-btn" data-tl="${x.id}" data-s="added">✓ I added her</button>` : `<p>${esc(x.note || 'Unanswered message')}</p><button class="sx-btn" data-tl="${x.id}" data-s="answered">✓ Answered</button>`}</div>`).join('') || '<div class="sx-empty">No unanswered chats.</div>'}</div>
           ${D.bunny.length ? `<div class="sx-box"><h3>🐰 Bunny videos to send<span>${D.bunny.length}</span></h3>${D.bunny.map(x => `<div class="sx-it"><b>${esc(x.model)}</b>${x.ig ? `<p><a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p>` : ''}<button class="sx-btn" data-bv="${x.id}">✓ I sent it</button></div>`).join('')}</div>` : ''}
         </div></div></div>`;
 
+    const nav = document.querySelector('header.nav'), stk = v.querySelector('.sx-sticky');
+    const navH = () => (nav && nav.offsetParent !== null && getComputedStyle(nav).position !== 'static' ? nav.offsetHeight : 0);
+    stk.style.top = navH() + 'px';
+    const goDay = (d, smooth = true) => { const el = v.querySelector('#sxd-' + d); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 8, behavior: smooth ? 'smooth' : 'auto' }); };
+    const mark = d => { if (svDay === d) return; svDay = d; v.querySelectorAll('.sx-d').forEach(b => b.classList.toggle('on', b.dataset.day === d)); const w = v.querySelector('.sx-week'), o = v.querySelector('.sx-d.on'); if (w && o) w.scrollTo({ left: o.offsetLeft - w.offsetLeft - (w.clientWidth - o.offsetWidth) / 2, behavior: 'smooth' }); };
     { const w = v.querySelector('.sx-week'), o = v.querySelector('.sx-d.on'); if (w && o) w.scrollLeft = o.offsetLeft - w.offsetLeft - (w.clientWidth - o.offsetWidth) / 2; }
-    v.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { svDay = b.dataset.day; svLane = 'all'; svStat = ''; draw(D); });
-    v.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => { svStat = svStat === b.dataset.stat ? '' : b.dataset.stat; draw(D); });
-    v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const it = all.find(x => x.id == b.dataset.open) || items(D, (D.tasks.find(t => t.id == b.dataset.open) || {}).day || today).find(x => x.id == b.dataset.open); if (it) drawer(it); });
-    v.querySelectorAll('[data-lane]').forEach(b => b.onclick = () => { svLane = b.dataset.lane; draw(D); });
-    v.querySelectorAll('.sx-row').forEach(r => r.onclick = () => { const it = all.find(x => x.k === r.dataset.k); if (it) drawer(it); });
-    v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); };
+    // highlight the day you're scrolled to
+    window.removeEventListener('scroll', window._sxScroll || (() => {}));
+    window._sxScroll = () => { if (!document.body.contains(stk)) return window.removeEventListener('scroll', window._sxScroll); const y = navH() + stk.offsetHeight + 40; let cur = from; v.querySelectorAll('.sx-day').forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s.dataset.d; }); mark(cur); };
+    window.addEventListener('scroll', window._sxScroll, { passive: true });
+    v.querySelectorAll('.sx-d[data-day]').forEach(b => b.onclick = () => { mark(b.dataset.day); goDay(b.dataset.day); });
+    v.querySelectorAll('[data-stat]').forEach(b => b.onclick = () => { svStat = b.dataset.stat; draw(D); goDay(svDay, false); });
+    const toggle = (k, d) => { const job = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`)?.closest('.sx-job'); if (!job) return;
+      const it = byDay[d]?.find(x => x.k === k); if (!it) return;
+      if (svOpen.has(k)) { svOpen.delete(k); job.classList.remove('open'); job.querySelector('.sx-dt').innerHTML = ''; }
+      else { svOpen.add(k); job.classList.add('open'); job.querySelector('.sx-dt').innerHTML = detail(it); } };
+    v.querySelectorAll('.sx-row').forEach(r => r.onclick = () => toggle(r.dataset.k, r.closest('.sx-day').dataset.d));
+    v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const k = 't' + b.dataset.open, d = b.dataset.day; if (svStat) { svStat = ''; draw(D); } if (!svOpen.has(k)) toggle(k, d); const el = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 16, behavior: 'smooth' }); });
+    v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); goDay(svDay, false); };
     const stamp = () => new Date().toISOString();
     v.querySelectorAll('[data-need]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need); refresh(); });
     v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl); refresh(); });
     v.querySelectorAll('[data-bv]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('bunny_videos').update({ status: 'sent', sent_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.bv); refresh(); });
+    if (first) { svDay = today; setTimeout(() => goDay(today, false), 60); } else window.scrollTo(0, keepY);
   };
 
   const refresh = async () => {
-    if (document.querySelector('.sx-ov')) return; // don't redraw under an open report
     try { const D = await load(); if (!isOn()) { document.body.classList.remove('sv-full'); return; } draw(D); }
     catch (e) { if (isOn()) v.innerHTML = `<div class="msg err">${esc(e.message || String(e))}</div>`; }
   };
   await refresh();
-  svTimer = setInterval(() => { if (!isOn()) { document.body.classList.remove('sv-full'); document.querySelector('.sx-ov')?.remove(); return clearInterval(svTimer); } if (!document.hidden) refresh(); }, 30000);
+  svTimer = setInterval(() => { if (!isOn()) { document.body.classList.remove('sv-full'); return clearInterval(svTimer); } if (!document.hidden) refresh(); }, 30000);
 }

@@ -28,6 +28,9 @@ export function mdToHtml(md, ctx){
   t.querySelectorAll('a').forEach(a => { const h = a.getAttribute('href') || ''; if (h.startsWith('#nf-') && !a.textContent.trim() && !a.querySelector('img')) a.textContent = '📎 ' + decodeURIComponent(h.slice(4)).split('/').pop(); });
   // toggle colors like the old Notion: gray under Team / Specific / Archive sections, blue under the others
   { let col = ''; for (const x of t.children) { if (/^H[23]$/.test(x.tagName)) col = /team|specific|archive|personal/i.test(x.textContent) ? 'nt-tg-gray' : 'nt-tg-blue'; else if (x.tagName === 'DETAILS' && col) x.classList.add(col); } }
+  // emails and bare web addresses stay plain text (no link that opens a page)
+  t.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href') || '', tx = a.textContent.trim();
+    if (h.startsWith('mailto:') || (/^https?:\/\//.test(h) && (tx === h || 'http://' + tx === h || 'https://' + tx === h || tx.replace(/\/$/, '') === h.replace(/\/$/, '')))) a.replaceWith(...a.childNodes); });
   const h2s = [...t.children].filter(x => x.tagName === 'H2');
   h2s.forEach(h => { h.classList.add('nt-sh'); const f = h.firstChild; if (f && f.nodeType === 3) f.data = f.data.replace(/^[\s🔹🔷]+/u, ''); });
   // hub pages (mostly links under 3+ sections) get the 2-column layout of the old Notion home
@@ -524,7 +527,7 @@ export function mountEditor(o){
     if (!getSelection().isCollapsed && !a.classList.contains('nt-link')) return;
     if (h.startsWith('#n-')) o.openPage(h.slice(3));
     else if (h.startsWith('#nf-')) o.blobUrl(h.slice(4)).then(u => u ? window.open(u, '_blank') : o.toast('File not found'));
-    else if (h) window.open(h, '_blank', 'noopener');
+    else if (h && (e.metaKey || e.ctrlKey)) window.open(h, '_blank', 'noopener'); // web links only open with Cmd/Ctrl + click
   });
   on(body, 'paste', e => {
     const cd = e.clipboardData; if (!cd) return;

@@ -403,6 +403,7 @@ export function mountEditor(o){
   on(body, 'input', e => {
     if (e.inputType === 'insertText' && e.data === ' ' && shortcut()) { mark(); snap(); return; }
     if (e.inputType === 'insertText' && e.data === '-') { const b = cur(); if (b && /^(P|DIV)$/.test(b.nodeName) && b.textContent === '---') { snap(); const h = document.createElement('hr'); b.before(h); b.innerHTML = '<br>'; caretStart(b); } }
+    if (e.inputType === 'insertParagraph') { const b = cur(), li = b && b.closest('li'), pv = li && li.previousElementSibling; const has = x => x.querySelector(':scope > input[type=checkbox], :scope > p > input[type=checkbox]'); if (li && pv && pv.nodeName === 'LI' && has(pv) && !has(li)) { li.prepend(cb()); caretEnd(li); } }
     mark(); checkSlash();
   });
   on(body, 'change', mark);
@@ -436,8 +437,7 @@ export function mountEditor(o){
       if (cell) { e.preventDefault(); document.execCommand('insertLineBreak'); mark(); return; }
       if (li && li.querySelector(':scope > input[type=checkbox], :scope > p > input[type=checkbox]')) {
         if (!li.textContent.trim()) { e.preventDefault(); snap(); caretStart(liftLi(li)); mark(); return; }
-        setTimeout(() => { const n = cur() && cur().closest('li'); if (n && n !== li && !n.querySelector(':scope > input[type=checkbox]')) { n.prepend(cb()); mark(); } }, 0);
-        return;
+        return; // the new line gets its checkbox in the input handler
       }
       const box = b.parentNode;
       if (/^(P|DIV)$/.test(b.nodeName) && isBlank(b) && box && /^(BLOCKQUOTE|ASIDE|DETAILS)$/.test(box.nodeName) && !b.nextElementSibling) { e.preventDefault(); snap(); box.after(b); if (!box.textContent.trim() && box.nodeName !== 'DETAILS') box.remove(); caretStart(b); mark(); return; }

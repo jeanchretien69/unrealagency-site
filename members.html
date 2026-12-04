@@ -1712,6 +1712,7 @@ function ntShowHits(hits){
   h.innerHTML = hits.length ? hits.map(x => `<button data-o="${x.n.id}">${esc(ntName(x.n))}<small>${esc(x.snip || ntPath(x.n).slice(0,-1).map(p => p.title).join(' / '))}</small></button>`).join('') : '<p style="font-size:13px;color:var(--n-mute);padding:4px 8px">No results</p>';
   h.querySelectorAll('[data-o]').forEach(b => b.onclick = () => ntOpen(b.dataset.o, true));
 }
+async function ntSha(t){ const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 async function ntLoadBody(n, fresh){ if (n.body === undefined || fresh) { const { data } = await sb.from('notes').select('body,updated_at').eq('id', n.id).maybeSingle(); if (data) { n.body = data.body || ''; n.updated_at = data.updated_at; } else if (n.body === undefined) n.body = ''; } }
 function ntKidsHTML(n, limit){
   const kids = ntKids(n.id).filter(k => !(n.body || '').includes('#n-' + k.id));
@@ -1848,12 +1849,13 @@ async function ntOpen(id, show, focusTitle){
   NT.ed = mountEditor({ body: $('#ntBody'), page: pg, root: $('#nt'), md: n.body, ctx: ntCtx, toast, upload: ntUpload, blobUrl: ntBlob,
     status: s => { const el = $('#ntSt'); if (el && NT.cur === id) el.textContent = s === 'saved' ? 'Saved ✓' : s === 'saving' ? 'Saving…' : s === 'error' ? '⚠️ Not saved — retrying' : 'Editing…';
       if (s === 'error') setTimeout(() => { if (NT.ed && NT.cur === id) NT.ed.save(); }, 4000); },
-    save: async md => { if (blocked) return; const prev = n.updated_at, ts = new Date().toISOString();
-      // never overwrite a newer version saved from another tab or device
-      const { data: upd, error } = await sb.from('notes').update({ body: md, updated_at: ts }).eq('id', id).eq('updated_at', prev).select('id');
+    save: async md => { if (blocked) return;
+      // never overwrite a newer version saved from another tab or device: the server only saves if the page is still the one we loaded
+      const prev = await ntSha(n.body || '');
+      const { data: ok, error } = await sb.rpc('notes_save', { p_id: id, p_body: md, p_prev: prev });
       if (error) throw error;
-      if (!upd || !upd.length) { blocked = true; toast('⚠️ This page was changed on another tab or device. Loading the latest version (your last few seconds of typing were not saved).'); n.body = undefined; setTimeout(() => { if (NT.cur === id) ntOpen(id, true); }, 50); throw new Error('conflict'); }
-      n.body = md; n.updated_at = ts; if (NT.cur === id && NT.mode === 'page') ntKidsWire(n); },
+      if (!ok) { blocked = true; toast('⚠️ This page was changed on another tab or device. Loading the latest version (your last few seconds of typing were not saved).'); n.body = undefined; setTimeout(() => { if (NT.cur === id) ntOpen(id, true); }, 50); throw new Error('conflict'); }
+      n.body = md; n.updated_at = new Date().toISOString(); if (NT.cur === id && NT.mode === 'page') ntKidsWire(n); },
     openPage: (pid, focus) => ntGet(pid) ? ntOpen(pid, true, focus) : toast('Page not found'),
     createPage: () => ntNewRow(id),
     trashPage: async pid => { const k = ntGet(pid); if (!k) return true; if (!(await ntTrash(k))) return false; ntDrawTree(); toast(`“${k.title || 'Untitled'}” → Trash`); return true; } });

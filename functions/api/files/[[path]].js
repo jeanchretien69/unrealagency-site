@@ -36,7 +36,9 @@ async function canWrite(request) {
 export async function onRequestGet({ request, env, params }) {
   const key = keyFrom(params);
   if (!key) return new Response('bad key', { status: 400 });
-  if (!(await isAdmin(request))) return new Response('forbidden', { status: 403 });
+  const shareTok = new URL(request.url).searchParams.get('s');
+  const viaShare = !!shareTok && !(request.headers.get('Authorization')) && await rpc('note_public_file', { p_token: shareTok, p_key: key });
+  if (!viaShare && !(await isAdmin(request))) return new Response('forbidden', { status: 403 });
   const range = request.headers.get('Range');
   let opts = {};
   const m = range && /^bytes=(\d+)-(\d*)$/.exec(range);

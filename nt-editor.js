@@ -53,7 +53,7 @@ function makeTD(){
   td.escape = s => base(s).replace(/([A-Za-z0-9])\\_(?=[A-Za-z0-9])/g, '$1_');
   const href = n => n.getAttribute('href') || '';
   td.addRule('strike', { filter: ['del', 's', 'strike'], replacement: c => c.trim() ? '~~' + c + '~~' : '' });
-  td.addRule('underline', { filter: ['u'], replacement: c => c.trim() ? '<u>' + c + '</u>' : c });
+  td.addRule('underline', { filter: ['u'], replacement: (c, n) => !c.trim() || n.querySelector('li,p,ol,ul,div,table,h1,h2,h3') ? c : '<u>' + c + '</u>' });
   td.addRule('autoLink', { filter: n => n.nodeName === 'A' && /^https?:\/\/[^\s<>()]+$/.test(href(n)) && n.textContent === href(n) && !n.querySelector('*'), replacement: (c, n) => '<' + href(n) + '>' });
   td.addRule('fileLink', { filter: n => n.nodeName === 'A' && href(n).startsWith('#nf-'), replacement: (c, n) => '[' + (c || 'file') + '](nf:' + href(n).slice(4) + ')' });
   td.addRule('img', { filter: 'img', replacement: (c, n) => {
@@ -69,11 +69,11 @@ function makeTD(){
   td.addRule('ui', { filter: n => n.nodeType === 1 && n.hasAttribute('data-ui'), replacement: () => '' });
   td.addRule('check', { filter: n => n.nodeName === 'INPUT' && n.getAttribute('type') === 'checkbox', replacement: (c, n) => n.hasAttribute('checked') ? '[x] ' : '[ ] ' });
   td.addRule('li', { filter: 'li', replacement: (content, node) => {
-    const p = node.parentNode; let prefix = '- ';
-    if (p && p.nodeName === 'OL') { const start = p.getAttribute('start'); const i = Array.prototype.indexOf.call(p.children, node); prefix = (start ? Number(start) + i : i + 1) + '. '; }
+    const p = node.closest('ol,ul'); let prefix = '- ';
+    if (p && p.nodeName === 'OL') { const start = p.getAttribute('start'); const i = Math.max(0, [...p.querySelectorAll('li')].filter(x => x.closest('ol,ul') === p).indexOf(node)); prefix = (start ? Number(start) + i : i + 1) + '. '; }
     content = content.replace(/^\n+/, '').replace(/^(\[[ x]\])\s+/, '$1 ').replace(/\n+$/, '\n').replace(/\n/gm, '\n' + ' '.repeat(prefix.length));
     content = content.replace(/\s+$/, ''); if (/^\[[ x]\]$/.test(content)) content += ' &nbsp;';
-    return prefix + content + (node.nextSibling ? '\n' : '');
+    return prefix + content + (node.nextSibling || node.parentNode !== p ? '\n' : '');
   } });
   td.addRule('pre', { filter: n => n.nodeName === 'PRE', replacement: (c, n) => {
     const code = n.querySelector('code'); const lang = code ? ((code.className || '').match(/language-(\S+)/) || [])[1] || '' : '';
@@ -106,7 +106,7 @@ export function htmlToMd(root){
 // does a page survive open -> save unchanged? returns null when it does, or what would change
 export function rtCheck(md, ctx){
   const sig = d => ({
-    text: d.textContent.replace(/\s+/g, ''), links: [...d.querySelectorAll('a')].map(a => a.getAttribute('href')).join('|'),
+    text: d.textContent.replace(/\s+/g, ''), links: [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join('|'),
     imgs: [...d.querySelectorAll('img')].map(i => i.getAttribute('data-nk') || i.getAttribute('src')).join('|'),
     cells: d.querySelectorAll('td,th').length, li: [...d.querySelectorAll('li')].filter(x => x.textContent.trim() || x.querySelector('input,img')).length, head: [...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => h.textContent.trim()).map(h => h.tagName).join(''),
     chk: [...d.querySelectorAll('input')].map(i => i.hasAttribute('checked') ? 1 : 0).join(''), pre: d.querySelectorAll('pre').length, quote: [...d.querySelectorAll('blockquote')].filter(x => x.textContent.trim()).length,

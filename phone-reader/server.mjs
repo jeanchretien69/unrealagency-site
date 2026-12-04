@@ -274,6 +274,7 @@ function wsAccept(req, socket, S) {
     bufferedAmount: () => socket.writableLength,
     send(b) { frame(socket, 2, b); },
     sendText(s) { frame(socket, 1, Buffer.from(s)); },
+    kick() { try { socket.destroy(); } catch {} },   // page reconnects on its own and picks the phone again
   };
   let buf = Buffer.alloc(0), frag = [], firstOp = 2;
   socket.on('data', d => {
@@ -391,21 +392,32 @@ server.on('upgrade', async (req, socket) => {
     wsAccept(req, socket, await pick(acc));
   } catch { socket.destroy(); }
 });
-// adb watchdog: if adb stops seeing the phones (its background service crashed, or the Mac slept),
-// restart it by itself, so the Phone control page never stays on "No phone found" (Nov 26, 2026)
+// Self-heal watchdog (Dec 4, 2026): every 30 s. If someone is watching and the phone is not live for
+// 90 s (adb lost the phone, Mac slept, cable blip, stuck capture), it fixes itself with no one at the computer:
+//   1) restart adb, 2) drop the stuck capture, 3) make every open page reconnect and pick the phone again.
+// If it is still stuck 4 minutes later and the service runs under launchd (Mac), it restarts the whole service.
 if (!CFG.FAKE_DEVICE_PORT) {
-  let misses = 0, restarting = false;
+  let badSince = 0, lastFix = 0, busy = false;
+  const watched = () => [...SESSIONS.values()].filter(S => S.viewers.size);
   setInterval(async () => {
-    if (restarting) return;
-    const out = await sh(CFG.ADB, ['devices'], 8000).catch(() => null);
-    const n = out ? out.split('\n').slice(1).filter(l => /\tdevice$/.test(l.trim()) || /\sdevice$/.test(l.trim())).length : 0;
-    if (n > 0) { misses = 0; return; }
-    if (++misses < 2) return;
-    restarting = true; misses = 0;
-    log('watchdog: adb sees no phone, restarting adb');
-    await sh(CFG.ADB, ['kill-server'], 8000).catch(() => {});
-    await sh(CFG.ADB, ['start-server'], 15000).catch(() => {});
-    restarting = false;
+    if (busy) return;
+    const ws = watched();
+    const stuck = ws.length && ws.some(S => S.key === '_none' || S.state !== 'live');
+    if (!stuck) { badSince = 0; lastFix = 0; return; }
+    const now = Date.now(); if (!badSince) badSince = now;
+    if (now - badSince < 90000) return;
+    if (lastFix && now - lastFix > 240000 && process.platform === 'darwin' && process.env.XPC_SERVICE_NAME) {
+      log('watchdog: still stuck after fixing, restarting the service'); process.exit(1);   // launchd KeepAlive starts it again
+    }
+    if (now - lastFix < 60000) return;
+    busy = true; lastFix = now;
+    try {
+      log('watchdog: phone not live for 90 s, self-healing (restart adb + reconnect viewers)');
+      await sh(CFG.ADB, ['kill-server'], 8000).catch(() => {});
+      await sh(CFG.ADB, ['start-server'], 15000).catch(() => {});
+      await sh(CFG.ADB, ['devices'], 8000).catch(() => {});
+      for (const S of ws) { clearTimeout(S.retry); S.gen++; teardown(S); for (const v of [...S.viewers]) v.kick(); }
+    } finally { busy = false; }
   }, 30000);
 }
 server.listen(CFG.PORT, CFG.HOST, () => log(`phone reader on http://${CFG.HOST}:${CFG.PORT}`, RTC.available ? '(webrtc on)' : '(webrtc off)', CFG.GATE_URL ? '(gate on)' : '(NO GATE: local test only)', CFG.FAKE_DEVICE_PORT ? '(fake phone)' : ''));

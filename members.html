@@ -890,6 +890,9 @@
   .nt-body > details{margin:4px 0}
   .nt-body > details > summary{background:rgba(55,53,47,.075);border-radius:5px;padding:4px 8px}
   .nt-body > details.nt-tg-gray > summary{background:rgba(241,241,239,1)}.nt-body > details.nt-tg-blue > summary{background:rgba(231,243,248,1)}
+  .nt-body > details.nt-tg-gray[open],.nt-body > details.nt-tg-blue[open],.nt-body > details:not(.nt-tg-gray):not(.nt-tg-blue)[open]{border-radius:5px;padding:0 10px 8px 0}
+  .nt-body > details.nt-tg-gray[open]{background:rgba(241,241,239,1)}.nt-body > details.nt-tg-blue[open]{background:rgba(231,243,248,1)}.nt-body > details:not(.nt-tg-gray):not(.nt-tg-blue)[open]{background:rgba(55,53,47,.075)}
+  html[data-mode="dark"] .nt-body > details.nt-tg-gray[open]{background:rgba(255,255,255,.06)}html[data-mode="dark"] .nt-body > details.nt-tg-blue[open]{background:rgba(45,85,110,.45)}html[data-mode="dark"] .nt-body > details:not(.nt-tg-gray):not(.nt-tg-blue)[open]{background:rgba(255,255,255,.07)}
   html[data-mode="dark"] .nt-body > details.nt-tg-gray > summary{background:rgba(255,255,255,.06)}html[data-mode="dark"] .nt-body > details.nt-tg-blue > summary{background:rgba(45,85,110,.45)}
   html[data-mode="dark"] .nt-body > details > summary{background:rgba(255,255,255,.07)}
   .nt-body > details[open]{padding-bottom:4px}

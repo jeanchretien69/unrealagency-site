@@ -1149,7 +1149,7 @@ if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 import { tinderView } from './tinder.js?v=1';
-import { supervisionView } from './supervision.js?v=1';
+import { supervisionView } from './supervision.js?v=2';
 import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=5';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
@@ -1398,6 +1398,7 @@ function show(t){
   if (t === 'aistudio') t = (() => { try { const l = localStorage.getItem('unreal-ai-sub'); if (AI_SUBS.some(x => x[0] === l && x[2]())) return l; } catch(e){} return AI_SUBS.find(x => x[2]())[0]; })();
   if (t !== 'core') document.body.classList.remove('core-open');
   if (t !== 'time') timeStop();
+  if (t !== 'supervision') document.body.classList.remove('sv-full');
   if (t !== 'notes') { ntEdClose(); document.documentElement.classList.remove('nt-full'); }
   tab = t; history.replaceState(null, '', '#' + t); badges();
   document.querySelector('main.wrap').classList.toggle('wide', t === 'notes' || t === 'aimsgs' || t === 'sms' || t === 'phone' || t === 'dropp' || t === 'brains' || t === 'twitter' || t === 'growth' || t === 'gym' || t === 'snap' || t === 'tinder' || t === 'supervision' || t === 'core' || t === 'train' || t === 'prompts');

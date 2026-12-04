@@ -1422,7 +1422,7 @@ function show(t){
   const inAi = AI_SUBS.some(x => x[0] === t);
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (inAi && b.dataset.tab === 'aistudio')));
   { const sub = $('#aisub'); sub.hidden = !inAi; sub.innerHTML = inAi ? AI_SUBS.filter(x => x[2]()).map(x => `<button type="button" data-ai="${x[0]}" class="${x[0] === t ? 'on' : ''}">${x[1]}</button>`).join('') : ''; if (inAi) { try { localStorage.setItem('unreal-ai-sub', t); } catch(e){} sub.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.ai)); } }
-  $('#hTitle').textContent = titles[t][0]; $('#hSub').textContent = titles[t][1];
+  $('#hTitle').textContent = titles[t][0]; $('#hSub').textContent = titles[t][1]; noFind(document.querySelector('#app > .top')); noFind(document.getElementById('askBtn')); noFind(document.querySelector('#askP > header'));
   { const sb = document.querySelector(`#side button[data-tab="${inAi ? 'aistudio' : t}"]`); $('#mnavT').textContent = sb ? ((sb.childNodes[0].dataset && sb.childNodes[0].dataset.label) || sb.childNodes[0].textContent).trim() : titles[t][0]; }
   mnavClose(); window.scrollTo(0, 0);
   const v = $('#view'); v.innerHTML = '<p class="muted">Loading…</p>';

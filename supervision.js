@@ -77,7 +77,17 @@ const CSS = `
 .s-late .sx-pill,.s-missed .sx-pill,.s-blocked .sx-pill{background:var(--badbg);color:var(--bad)}.s-blocked,.s-missed{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 .s-skip{opacity:.5}.s-plan{background:transparent;border-style:dashed}
 .sx-mini{display:inline-block;width:70px;height:6px;border-radius:6px;background:var(--cd2);overflow:hidden;vertical-align:middle;margin-left:8px}.sx-mini em{display:block;height:100%;background:var(--pk)}
-.sx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:200px}
+.sx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:200px;max-height:calc(100vh - 210px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+.sx-side>.sx-box{flex:none}
+.sx-tdg{border-top:1px solid var(--line);padding:6px 0}.sx-tdg:first-of-type{border-top:0}
+.sx-tdg summary{cursor:pointer;font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:8px;padding:4px 0;list-style:none}.sx-tdg summary::-webkit-details-marker{display:none}
+.sx-tdg summary:before{content:'›';display:inline-block;transition:transform .15s;color:var(--muted)}.sx-tdg[open] summary:before{transform:rotate(90deg)}
+.sx-tdg summary span{margin-left:auto;font-size:11.5px;background:var(--blush);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.sx-td{display:flex;gap:9px;align-items:flex-start;padding:6px 2px;font-size:13.5px;line-height:1.4;cursor:pointer;border-radius:8px}.sx-td:hover{background:var(--blush)}
+.sx-td input{margin-top:2px;width:17px;height:17px;accent-color:var(--pink);flex:none}.sx-td small{display:block;color:var(--muted);font-size:12px}
+.sx-td.dn span{text-decoration:line-through;opacity:.5}
+.sx-lk{border:0;background:none;color:var(--pink-deep);font-weight:700;font-size:12.5px;cursor:pointer;padding:6px 0 0}
+.sx-go{display:flex;flex-wrap:wrap;gap:6px}.sx-go button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:600;cursor:pointer}.sx-go button:hover{border-color:var(--pink)}
 .sx-box{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px}
 .sx-box h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
 .sx-box h3 span{margin-left:auto;font-size:12px;background:var(--cd2);border-radius:999px;padding:2px 9px;color:var(--mu)}
@@ -112,7 +122,7 @@ const CSS = `
 .sx-bar i{display:block;height:6px;border-radius:6px;background:var(--blush);overflow:hidden}.sx-bar i em{display:block;height:100%;background:var(--pink)}.sx-bar.f i em{background:var(--ok)}
 body.sv-full .side,body.sv-full header.nav,body.sv-full .aisub{display:none!important}
 body.sv-full main.wrap{max-width:none!important}body.sv-full .app{display:block!important}
-@media (max-width:900px){.sx-grid{grid-template-columns:1fr}.sx-side{position:static;order:-1}}
+@media (max-width:900px){.sx-grid{grid-template-columns:1fr}.sx-side{position:static!important;order:-1;max-height:none!important;overflow:visible}}
 @media (max-width:600px){
  .sx-hero h2{font-size:24px}.sx-stats{margin-left:0;width:100%}.sx-s{flex:1;min-width:0;padding:8px 10px}
  .sx-row{grid-template-columns:36px minmax(0,1fr) 12px;gap:10px;padding:11px}.sx-ic{width:36px;height:36px;font-size:17px}
@@ -120,26 +130,27 @@ body.sv-full main.wrap{max-width:none!important}body.sv-full .app{display:block!
  .sx-ov{align-items:flex-end}.sx-dr{height:92%;border-radius:22px 22px 0 0;border-left:0;padding:18px 16px 50px}
 }`;
 
-let svTimer = null, svDay = null,  svLane = 'all', svStat = '', svOpen = new Set();
+let svTimer = null, svDay = null, svTd = (() => { try { return JSON.parse(localStorage.getItem('sx-td')) || { now: 1, today: 1 }; } catch (e) { return { now: 1, today: 1 }; } })(),  svLane = 'all', svStat = '', svOpen = new Set();
 
 export async function supervisionView(sb, isOn = () => true) {
   const v = document.getElementById('view');
-  if (!document.getElementById('svCss5')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); const st = document.createElement('style'); st.id = 'svCss5'; st.textContent = CSS; document.head.appendChild(st); }
+  if (!document.getElementById('svCss6')) { document.getElementById('svCss')?.remove(); document.getElementById('svCss3')?.remove(); document.getElementById('svCss4')?.remove(); document.getElementById('svCss5')?.remove(); const st = document.createElement('style'); st.id = 'svCss6'; st.textContent = CSS; document.head.appendChild(st); }
   clearInterval(svTimer);
   const today = workday(), from = shift(today, -6), to = shift(today, 7);
   if (!svDay || svDay < from || svDay > to) svDay = today;
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today });
-    const [t, tp, xs, tl, b] = await Promise.all([
+    const [t, tp, xs, tl, b, td] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).neq('lane', 'x').order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
       sb.from('tinder_leads').select('*').in('stage', ['unanswered', 'got_ig']).order('updated_at', { ascending: false }),
       sb.from('bunny_videos').select('*').eq('status', 'ready').order('id'),
+      sb.from('my_todos').select('id,title,bucket,area,note').eq('done', false).order('sort').order('created_at'),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [] };
   };
 
   const items = (D, d) => {
@@ -170,7 +181,7 @@ export async function supervisionView(sb, isOn = () => true) {
   };
 
   const pct = (h, n) => n ? Math.min(100, Math.round(100 * h / n)) : 100;
-  const link = t => esc(t).replace(/(^|[\s(])@([A-Za-z0-9._]{2,30})/g, (m, a, h) => `${a}<a href="https://instagram.com/${h}" target="_blank" rel="noopener">@${h}</a>`).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  const link = t => esc(t).replace(/(https?:\/\/[^\s<]+)|(^|[\s(])@([A-Za-z0-9._]{2,30})/g, (m, u, a, h) => u ? `<a href="${u}" target="_blank" rel="noopener">${u}</a>` : `${a}<a href="https://instagram.com/${h}" target="_blank" rel="noopener">@${h}</a>`);
   const bar = ([l, h, n]) => `<div class="sx-bar${h >= n ? ' f' : ''}"><small><span>${l}</span><b>${h}/${n}</b></small><i><em style="width:${pct(h, n)}%"></em></i></div>`;
   const clean = t => String(t || '').split('\n').map(l => l.replace(/^\s*\d{1,2}:\d{2}\s*(am|pm)?\s*[·:-]?\s*/i, '').trim()).filter(Boolean);
   const summaryOf = it => it.report?.summary || (it.need && it.s === 'blocked' ? '🙋 ' + it.need : clean(it.note).pop() || it.detail || '');
@@ -193,6 +204,8 @@ export async function supervisionView(sb, isOn = () => true) {
       <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span></div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
+  const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];
+  const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['core', '🚀 Autopilot']];
   const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
   const rank = { blocked: 0, late: 1, missed: 1, doing: 2, now: 2, later: 3, plan: 3, done: 4, skip: 5 };
   const dayTitle = d => d === today ? 'Today' : d === shift(today, 1) ? 'Tomorrow' : d === shift(today, -1) ? 'Yesterday' : D_(d, { weekday: 'long' });
@@ -220,8 +233,12 @@ export async function supervisionView(sb, isOn = () => true) {
         <div class="sx-side">
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
             ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
+          <div class="sx-box"><h3>🎯 My to-do<span>${D.todos.length}</span></h3>
+            ${TDB.map(([k, l]) => { const it = D.todos.filter(x => (x.bucket || 'today') === k); return it.length ? `<details class="sx-tdg" data-tdg="${k}"${svTd[k] ? ' open' : ''}><summary>${l}<span>${it.length}</span></summary>${it.map(x => `<label class="sx-td"><input type="checkbox" data-todo="${x.id}"><span>${link(x.title)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</details>` : ''; }).join('') || '<div class="sx-empty">🎉 Nothing left.</div>'}
+            <button class="sx-lk" data-go="todo">Open full to-do ›</button></div>
           <div class="sx-box"><h3>🔥 Tinder inbox<span>${D.tinder.length}</span></h3>
             ${D.tinder.map(x => `<div class="sx-it"><b>${esc(x.name)}${x.age ? ', ' + x.age : ''}</b>${x.stage === 'got_ig' && x.ig ? `<p>Dropped her IG: <a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p><button class="sx-btn" data-tl="${x.id}" data-s="added">✓ I added her</button>` : `<p>${esc(x.note || 'Unanswered message')}</p><button class="sx-btn" data-tl="${x.id}" data-s="answered">✓ Answered</button>`}</div>`).join('') || '<div class="sx-empty">No unanswered chats.</div>'}</div>
+          <div class="sx-box"><h3>🧭 Go to</h3><div class="sx-go">${GO.map(([k, l]) => `<button data-go="${k}">${l}</button>`).join('')}</div></div>
           ${D.bunny.length ? `<div class="sx-box"><h3>🐰 Bunny videos to send<span>${D.bunny.length}</span></h3>${D.bunny.map(x => `<div class="sx-it"><b>${esc(x.model)}</b>${x.ig ? `<p><a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p>` : ''}<button class="sx-btn" data-bv="${x.id}">✓ I sent it</button></div>`).join('')}</div>` : ''}
         </div></div></div>`;
 
@@ -245,6 +262,10 @@ export async function supervisionView(sb, isOn = () => true) {
     v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const k = 't' + b.dataset.open, d = b.dataset.day; if (svStat) { svStat = ''; draw(D); } if (!svOpen.has(k)) toggle(k, d); const el = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 16, behavior: 'smooth' }); });
     v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); goDay(svDay, false); };
     const stamp = () => new Date().toISOString();
+    v.querySelectorAll('[data-todo]').forEach(c => c.onchange = async () => { c.disabled = true; c.closest('.sx-td').classList.add('dn'); await sb.from('my_todos').update({ done: true, done_at: stamp(), done_by: 'me' }).eq('id', c.dataset.todo); setTimeout(refresh, 600); });
+    v.querySelectorAll('[data-tdg]').forEach(d => d.addEventListener('toggle', () => { svTd[d.dataset.tdg] = d.open ? 1 : 0; try { localStorage.setItem('sx-td', JSON.stringify(svTd)); } catch (e) {} }));
+    v.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`#side button[data-tab="${b.dataset.go}"]`)?.click());
+    { const side = v.querySelector('.sx-side'); if (side && innerWidth > 900) { const t = navH() + stk.offsetHeight + 10; side.style.top = t + 'px'; side.style.maxHeight = (innerHeight - t - 12) + 'px'; } }
     v.querySelectorAll('[data-need]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need); refresh(); });
     v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl); refresh(); });
     v.querySelectorAll('[data-bv]').forEach(b => b.onclick = async () => { b.disabled = true; await sb.from('bunny_videos').update({ status: 'sent', sent_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.bv); refresh(); });

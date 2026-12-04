@@ -1157,7 +1157,7 @@ if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 import { tinderView } from './tinder.js?v=1';
-import { supervisionView } from './supervision.js?v=5';
+import { supervisionView } from './supervision.js?v=6';
 import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=6';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
@@ -1271,7 +1271,7 @@ async function boot(session){
   badgesStart(); loadTeamNames(); if (can('ask')) askInit();
   const h = location.hash.slice(1);
   const okAi = AI_SUBS.some(x => x[0] === h && x[2]());
-  show(okAi || document.querySelector(`[data-tab="${h}"]:not([hidden])`) ? h : (me.role==='admin' ? 'todo' : first.dataset.tab));
+  show(okAi || document.querySelector(`[data-tab="${h}"]:not([hidden])`) ? h : (me.role==='admin' ? 'supervision' : first.dataset.tab));
 }
 
 // little red numbers in the menu: unread texts, and new accounts waiting for access

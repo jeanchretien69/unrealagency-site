@@ -850,6 +850,7 @@
   .nt-row .ic svg{width:16px;height:16px;opacity:.6;vertical-align:-3px}
   /* sidebar page names are drawn by CSS so the browser's Cmd+F only finds text on the page itself */
   .nt-row .nm[data-label]::before{content:attr(data-label)}
+  .nf::before{content:attr(data-label)}
   .nt-row .nm{flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;padding:4px 4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit}
   .nt-row .ad{opacity:0;border:0;background:none;color:var(--n-mute);cursor:pointer;width:22px;height:22px;border-radius:4px;font-size:16px;line-height:1;padding:0}
   .nt-row:hover .ad{opacity:1}.nt-row .ad:hover{background:var(--n-hov)}
@@ -1406,7 +1407,10 @@ function mnavClose(){ document.body.classList.remove('mopen'); $('#mnav').setAtt
 $('#mnav').onclick = () => { const o = document.body.classList.toggle('mopen'); $('#mnav').setAttribute('aria-expanded', String(o)); };
 $('#mback').onclick = mnavClose;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') mnavClose(); });
+// menus are drawn by CSS (::before), so the browser's Cmd+F only finds text on the page itself
+function noFind(root){ if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() && !(n.parentElement && n.parentElement.closest('.nf,script,style,input,textarea,[contenteditable]')) ? 1 : 2 }); const list = []; while (w.nextNode()) list.push(w.currentNode); list.forEach(n => { const sp = document.createElement('span'); sp.className = 'nf'; sp.dataset.label = n.data; n.replaceWith(sp); }); }
 function show(t){
+  noFind(document.getElementById('side')); noFind(document.querySelector('header.nav')); noFind(document.getElementById('mnav'));
   if (t !== 'sms') document.body.classList.remove('smsopen');
   if (t === 'aistudio') t = (() => { try { const l = localStorage.getItem('unreal-ai-sub'); if (AI_SUBS.some(x => x[0] === l && x[2]())) return l; } catch(e){} return AI_SUBS.find(x => x[2]())[0]; })();
   if (t !== 'core') document.body.classList.remove('core-open');
@@ -1419,7 +1423,7 @@ function show(t){
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (inAi && b.dataset.tab === 'aistudio')));
   { const sub = $('#aisub'); sub.hidden = !inAi; sub.innerHTML = inAi ? AI_SUBS.filter(x => x[2]()).map(x => `<button type="button" data-ai="${x[0]}" class="${x[0] === t ? 'on' : ''}">${x[1]}</button>`).join('') : ''; if (inAi) { try { localStorage.setItem('unreal-ai-sub', t); } catch(e){} sub.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.ai)); } }
   $('#hTitle').textContent = titles[t][0]; $('#hSub').textContent = titles[t][1];
-  { const sb = document.querySelector(`#side button[data-tab="${inAi ? 'aistudio' : t}"]`); $('#mnavT').textContent = sb ? sb.childNodes[0].textContent.trim() : titles[t][0]; }
+  { const sb = document.querySelector(`#side button[data-tab="${inAi ? 'aistudio' : t}"]`); $('#mnavT').textContent = sb ? ((sb.childNodes[0].dataset && sb.childNodes[0].dataset.label) || sb.childNodes[0].textContent).trim() : titles[t][0]; }
   mnavClose(); window.scrollTo(0, 0);
   const v = $('#view'); v.innerHTML = '<p class="muted">Loading…</p>';
   ({ snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), supervision:()=>supervisionView(sb, () => tab === 'supervision'), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t]();

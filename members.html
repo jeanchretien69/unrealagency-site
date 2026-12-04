@@ -1100,6 +1100,7 @@
           <button data-tab="mega" class="adm" hidden>🗄 Mega</button>
           <button data-tab="gym" class="adm" hidden>💪 Gym</button>
           <button data-tab="snap" class="adm" hidden>👻 Snapchat</button>
+          <button data-tab="tinder" class="adm" hidden>🔥 Tinder</button>
           <button data-tab="shop" class="adm" hidden>👕 papagael.com</button>
         </div></div>
         <div class="grp" data-g="team"><div class="gh" role="button" tabindex="0" aria-expanded="true">Team & accounts<i>▾</i></div><div class="gb">
@@ -1144,6 +1145,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace('/reset-password.html' + location.hash);
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
+import { tinderView } from './tinder.js?v=1';
 import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=4';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
@@ -1394,7 +1396,7 @@ function show(t){
   if (t !== 'time') timeStop();
   if (t !== 'notes') { ntEdClose(); document.documentElement.classList.remove('nt-full'); }
   tab = t; history.replaceState(null, '', '#' + t); badges();
-  document.querySelector('main.wrap').classList.toggle('wide', t === 'notes' || t === 'aimsgs' || t === 'sms' || t === 'phone' || t === 'dropp' || t === 'brains' || t === 'twitter' || t === 'growth' || t === 'gym' || t === 'snap' || t === 'core' || t === 'train' || t === 'prompts');
+  document.querySelector('main.wrap').classList.toggle('wide', t === 'notes' || t === 'aimsgs' || t === 'sms' || t === 'phone' || t === 'dropp' || t === 'brains' || t === 'twitter' || t === 'growth' || t === 'gym' || t === 'snap' || t === 'tinder' || t === 'core' || t === 'train' || t === 'prompts');
   const inAi = AI_SUBS.some(x => x[0] === t);
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.tab === t || (inAi && b.dataset.tab === 'aistudio')));
   { const sub = $('#aisub'); sub.hidden = !inAi; sub.innerHTML = inAi ? AI_SUBS.filter(x => x[2]()).map(x => `<button type="button" data-ai="${x[0]}" class="${x[0] === t ? 'on' : ''}">${x[1]}</button>`).join('') : ''; if (inAi) { try { localStorage.setItem('unreal-ai-sub', t); } catch(e){} sub.querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.ai)); } }
@@ -1402,7 +1404,7 @@ function show(t){
   { const sb = document.querySelector(`#side button[data-tab="${inAi ? 'aistudio' : t}"]`); $('#mnavT').textContent = sb ? sb.childNodes[0].textContent.trim() : titles[t][0]; }
   mnavClose(); window.scrollTo(0, 0);
   const v = $('#view'); v.innerHTML = '<p class="muted">Loading…</p>';
-  ({ snap:()=>snapchatView(sb), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t]();
+  ({ snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t]();
 }
 
 

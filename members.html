@@ -1149,7 +1149,7 @@ if (/type=recovery|error_code=otp_expired/.test(location.hash)) location.replace
 import { gymView } from './gym.js';
 import { snapchatView } from './snapchat.js?v=2';
 import { tinderView } from './tinder.js?v=1';
-import { supervisionView } from './supervision.js?v=2';
+import { supervisionView } from './supervision.js?v=3';
 import { ntEdSetup, mdToHtml, rtCheck, mountEditor } from './nt-editor.js?v=5';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 
@@ -1332,6 +1332,7 @@ function focusPopup(msg){
   document.body.appendChild(el); setTimeout(() => el.remove(), 60000);
 }
 async function focusCheck(){
+  return; // Dec 4: Gael asked to remove the "Focus check" popups
   if (!me || me.role !== 'admin') return;
   const { data } = await sb.from('focus_callouts').select('id,msg,kind,ts').order('id', { ascending:false }).limit(3);
   if (!data || !data.length) return;

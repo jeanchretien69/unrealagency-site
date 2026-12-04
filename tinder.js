@@ -16,6 +16,7 @@ export const RULES = [
 ];
 
 const STAGES = {
+  unanswered: ['🔴 Unanswered', 'ak'],
   opener: ['👋 Opener sent', 'op'],
   replied: ['💬 Replied', 'rp'],
   asked_ig: ['📸 IG asked', 'ak'],

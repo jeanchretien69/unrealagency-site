@@ -884,7 +884,9 @@
   .nt-body pre code{background:none;color:var(--n-ink);padding:0}
   .nt-body details{margin:2px 0;padding:2px 0}
   .nt-body summary{cursor:pointer;list-style:none;padding:3px 0}
-  .nt-body summary::before{content:'▸';display:inline-block;width:22px;color:var(--n-ink);transition:transform .12s}
+  .nt-body summary::-webkit-details-marker{display:none}
+  .nt-body summary::before{content:'';display:inline-block;width:0;height:0;border-style:solid;border-width:5.5px 0 5.5px 9px;border-color:transparent transparent transparent currentColor;margin:0 10px 1px 5px;opacity:.75;vertical-align:middle;transition:transform .12s}
+  .nt-body summary:hover::before{opacity:1}
   .nt-body details[open]>summary::before{transform:rotate(90deg)}
   .nt-body details>*:not(summary){margin-left:22px}
   .nt-body input[type=checkbox]{accent-color:#2383e2;margin-right:6px}

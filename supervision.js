@@ -176,7 +176,7 @@ export async function supervisionView(sb, isOn = () => true) {
       let s = x.status;
       if (s === 'skipped') s = 'skip';
       else if (s === 'todo') s = d < today ? 'missed' : now > ts + 2 * 3600e3 ? 'late' : now >= ts - 15 * 60e3 ? 'now' : 'later';
-      if (x.need && !x.need_done_at && s !== 'done') s = 'blocked';
+      if (x.need && !x.need_done_at && s !== 'done') s = 'blocked'; else if (s === 'blocked' && x.need_done_at) s = 'doing';
       const st = x.report && x.report.stats; const bars = st ? Object.entries(st).filter(([, v]) => Array.isArray(v) && +v[1] > 0).map(([l, v]) => [l, +v[0] || 0, +v[1]]) : x.prog_goal > 1 ? [['Progress', x.prog_have || 0, x.prog_goal]] : [];
       const tp = D.tpl.find(t => t.id === x.template_id);
       out.push({ k: 't' + (x.id || x.title), id: x.id, seq: x.seq, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, chips: st ? bars : null, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });

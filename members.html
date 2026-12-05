@@ -1010,6 +1010,8 @@
   .mg-card{display:block!important;padding:0!important;border:0!important}.mg-card .mg-th{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}.mg-card .mg-th b{font-size:14px;left:7px;top:7px;padding:3px 8px}
   .mg-ca{position:absolute;right:6px;top:6px;display:flex;gap:5px;opacity:0;transition:opacity .15s}.mg-card:hover .mg-ca{opacity:1}.mg-ca button{width:30px;height:30px;border-radius:9px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:14px}
   .mg-card .mg-pls{justify-content:center;margin-top:9px}
+  .mg-snd{margin-left:auto}.mg-snd.on{background:#111!important;border-color:#111!important;color:#fff!important}
+  .mg-th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.mg-th .pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-size:18px;pointer-events:none;opacity:0;transition:opacity .15s}.mg-card:hover .mg-th .pp,.mg-th.paused .pp{opacity:1}.mg-th.playing .pp{opacity:0}.mg-th b,.mg-th .mg-ca{z-index:2}
   .mg-lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:grid;place-items:center;padding:16px}.mg-lb video{max-height:92vh;max-width:96vw;border-radius:12px;background:#000}.mg-lb .x{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
   @media (hover:none){.mg-ca{opacity:.9}}
   @media (max-width:640px){.mg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.mg-card .mg-pls{gap:3px}.mg-card .mg-pl{width:23px;height:23px;border-radius:7px}.mg-card .mg-pl svg{width:14px;height:14px}.mg-ca button{width:26px;height:26px;font-size:12px}}
@@ -3237,6 +3239,7 @@ async function teamView(){
 const megaFmt = b => b > 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const megaIcon = n => /\.(mp4|mov|m4v|webm|mkv)$/i.test(n) ? '🎬' : /\.(jpe?g|png|gif|webp|heic)$/i.test(n) ? '🖼' : /\.(mp3|wav|m4a)$/i.test(n) ? '🎵' : /\.(zip|rar|7z|tar|gz)$/i.test(n) ? '📦' : /\.pdf$/i.test(n) ? '📕' : '📄';
 async function megaAuth(){ const { data: { session } } = await sb.auth.getSession(); return { Authorization: 'Bearer ' + (session?.access_token || '') }; }
+let megaSound = (() => { try { return localStorage.getItem('mg-sound') === '1'; } catch (e) { return false; } })();
 let megaFolder = (() => { try { return localStorage.getItem('mg-folder') || ''; } catch (e) { return ''; } })();
 const megaName = k => k.replace(/^mega\/(?:[^/]+\/)*\d+-/, '');
 const megaDir = k => { const p = k.split('/'); return p.length > 2 ? p[1] : ''; };
@@ -3257,7 +3260,8 @@ async function megaList(){
   const all = (await r.json()).filter(f => !/\/\.keep$/.test(f.key));
   const dirs = [...new Set(['reels', ...all.map(f => megaDir(f.key)).filter(Boolean), ...(megaFolder ? [megaFolder] : [])])].sort();
   const fb = $('#mgF');
-  if (fb) { fb.innerHTML = `<button class="mg-fc${megaFolder ? '' : ' on'}" data-f="">🗂 All <span>${all.length}</span></button>` + dirs.map(d => `<button class="mg-fc${megaFolder === d ? ' on' : ''}" data-f="${esc(d)}">📁 ${esc(d.charAt(0).toUpperCase() + d.slice(1))} <span>${all.filter(f => megaDir(f.key) === d).length}</span></button>`).join('') + `<button class="mg-fc add" data-new="1">＋ Folder</button>`;
+  if (fb) { fb.innerHTML = `<button class="mg-fc${megaFolder ? '' : ' on'}" data-f="">🗂 All <span>${all.length}</span></button>` + dirs.map(d => `<button class="mg-fc${megaFolder === d ? ' on' : ''}" data-f="${esc(d)}">📁 ${esc(d.charAt(0).toUpperCase() + d.slice(1))} <span>${all.filter(f => megaDir(f.key) === d).length}</span></button>`).join('') + `<button class="mg-fc add" data-new="1">＋ Folder</button><button class="mg-fc mg-snd${megaSound ? ' on' : ''}" data-snd="1" title="Sound when a video plays">${megaSound ? '🔊 Sound on' : '🔇 Sound off'}</button>`;
+    fb.querySelector('[data-snd]').onclick = e => { megaSound = !megaSound; try { localStorage.setItem('mg-sound', megaSound ? '1' : '0'); } catch (x) {} const b = e.currentTarget; b.classList.toggle('on', megaSound); b.textContent = megaSound ? '🔊 Sound on' : '🔇 Sound off'; document.querySelectorAll('.mg-th video').forEach(v => v.muted = !megaSound); };
     fb.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { megaFolder = b.dataset.f; try { localStorage.setItem('mg-folder', megaFolder); } catch (e) {} megaList(); });
     fb.querySelector('[data-new]').onclick = () => { const n = (prompt('Folder name') || '').trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/\s+/g, '-'); if (!n) return; megaFolder = n; try { localStorage.setItem('mg-folder', n); } catch (e) {} megaList(); }; }
   const w = $('#mgWhere'); if (w) w.textContent = (megaFolder ? `Uploads go to 📁 ${megaFolder}. ` : 'Uploads go to the main folder. ') + 'Any size. Big videos upload in pieces, keep this tab open until it says done.';
@@ -3275,7 +3279,7 @@ async function megaList(){
   const plsHtml = (k) => { const on = marks[k] || []; return `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>`; };
   const vids = files.filter(f => isVid(megaName(f.key))), others = files.filter(f => !isVid(megaName(f.key)));
   box.innerHTML = `<div class="mg-sub" style="margin-bottom:10px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>`
-    + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th" data-a="view" title="Play #${num[f.key]}"><i>…</i><b>#${num[f.key]}</b><span class="mg-ca"><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
+    + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th" data-a="view" title="Play #${num[f.key]}"><i>…</i><span class="pp">▶</span><b>#${num[f.key]}</b><span class="mg-ca"><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
     + others.map(f => { const name = megaName(f.key), d = megaDir(f.key); return `<div class="mg-row" data-k="${esc(f.key)}">
       <div class="mg-ic">${megaIcon(name)}</div><div class="mg-main"><div class="mg-n">${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div><div class="mg-pv"></div></div>
       <div class="mg-acts">${/\.(jpe?g|png|gif|webp|mp3|m4a|pdf)$/i.test(name) ? '<button class="btn ghost" data-a="view">▶ View</button>' : ''}<button class="btn ghost" data-a="dl">⬇</button><button class="btn ghost" data-a="del">🗑</button></div></div>`; }).join('')
@@ -3303,7 +3307,13 @@ async function megaList(){
     const link = async () => { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); if (!r.ok) throw new Error('link failed'); return (await r.json()).url; };
     row.querySelectorAll('[data-a]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const a = b.dataset.a;
       try {
-        if (a === 'view' && row.classList.contains('mg-card')) { const u = (await link()) + '&inline'; const lb = document.createElement('div'); lb.className = 'mg-lb'; lb.innerHTML = `<button class="x" aria-label="Close">✕</button><video src="${u}" controls playsinline autoplay></video>`; const close = () => { lb.querySelector('video').pause(); lb.remove(); document.removeEventListener('keydown', esc1); }; const esc1 = e => { if (e.key === 'Escape') close(); }; lb.onclick = e => { if (e.target === lb || e.target.classList.contains('x')) close(); }; document.addEventListener('keydown', esc1); document.body.appendChild(lb); return; }
+        if (a === 'view' && row.classList.contains('mg-card')) { const th = row.querySelector('.mg-th'); let v = th.querySelector('video');
+          if (v) { if (v.paused) { document.querySelectorAll('.mg-th video').forEach(o => { if (o !== v) { o.pause(); o.closest('.mg-th').classList.replace('playing', 'paused'); } }); v.muted = !megaSound; v.play(); th.classList.replace('paused', 'playing'); } else { v.pause(); th.classList.replace('playing', 'paused'); } return; }
+          document.querySelectorAll('.mg-th video').forEach(o => { o.pause(); o.closest('.mg-th').classList.replace('playing', 'paused'); });
+          const u = (await link()) + '&inline'; v = document.createElement('video'); v.src = u; v.playsInline = true; v.loop = true; v.muted = !megaSound; v.autoplay = true;
+          const img = th.querySelector('img'); if (img) v.poster = img.src; th.prepend(v); th.classList.add('playing'); v.play().catch(() => {});
+          v.ondblclick = e => { e.stopPropagation(); (v.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); };
+          return; }
         if (a === 'dl') { const u = await link(); const x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
         else if (a === 'view') { const pv = row.querySelector('.mg-pv'); if (pv.innerHTML) { pv.innerHTML = ''; return; } const u = (await link()) + '&inline';
           pv.innerHTML = /\.(mp4|mov|m4v|webm)$/i.test(name) ? `<video src="${u}" controls playsinline autoplay></video>` : /\.(mp3|m4a)$/i.test(name) ? `<audio src="${u}" controls autoplay></audio>` : /\.pdf$/i.test(name) ? `<iframe src="${u}"></iframe>` : `<img src="${u}">`; }

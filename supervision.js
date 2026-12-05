@@ -171,7 +171,7 @@ export async function supervisionView(sb, isOn = () => true) {
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today }); await sb.rpc('ai_autoproof', { p_day: today }).then(() => {}, () => {});
-    const [t, tp, xs, tl, b, td, xq, cp, fd, ph] = await Promise.all([
+    const [t, tp, xs, tl, b, td, xq, cp, fd, ph, st] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
@@ -182,9 +182,10 @@ export async function supervisionView(sb, isOn = () => true) {
       sb.from('content_posts').select('*').gte('day', from).lte('day', to).order('at_time'),
       sb.from('tt_findings').select('*').eq('status', 'new').order('at', { ascending: false }),
       sb.from('phone_health').select('*'),
+      sb.from('snap_to_text').select('*').is('done_at', null).order('text_at', { ascending: true, nullsFirst: true }),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [], fd: fd.data || [], ph: ph.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [], fd: fd.data || [], ph: ph.data || [], st: st.data || [] };
   };
 
   const items = (D, d) => {
@@ -283,6 +284,8 @@ export async function supervisionView(sb, isOn = () => true) {
           <div class="sx-box"><h3>🎯 My to-do<span>${D.todos.length}</span></h3>
             ${TDB.map(([k, l]) => { const it = D.todos.filter(x => (x.bucket || 'today') === k); return it.length ? `<details class="sx-tdg" data-tdg="${k}"${svTd[k] ? ' open' : ''}><summary>${l}<span>${it.length}</span></summary>${it.map(x => `<label class="sx-td"><input type="checkbox" data-todo="${x.id}"><span>${link(x.title)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</details>` : ''; }).join('') || '<div class="sx-empty">🎉 Nothing left.</div>'}
             <button class="sx-lk" data-go="todo">Open full to-do ›</button></div>
+          <div class="sx-box${D.st.some(x => x.text_at && Date.now() > new Date(x.text_at)) ? ' need' : ''}"><h3>👻 Snap · to text<span>${D.st.length}</span></h3>
+            ${D.st.map(x => { const ph = ({ phil: '📱 Phone de Phil', gael: '📱 Phone de Gaël', samsung: '📱 Samsung' })[x.phone] || x.phone; const t = x.text_at ? new Date(x.text_at) : null, late = t && Date.now() > t; return `<div class="sx-it"><b>${late ? '🔴 ' : ''}${esc(x.name)}</b><p>${ph} · ${t ? (late ? 'was due ' : 'text at ') + t.toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ }) : 'anytime'}</p>${x.note ? `<p>${esc(x.note)}</p>` : ''}<button class="sx-btn" data-stt="${x.id}">✓ Texted</button></div>`; }).join('') || '<div class="sx-empty">Nobody to text.</div>'}</div>
           <div class="sx-box"><h3>🔥 Tinder · IGs to add<span>${D.tinder.length}</span></h3>
             ${D.tinder.map(x => `<div class="sx-it"><b>${esc(x.name)}${x.age ? ', ' + x.age : ''}</b>${x.stage === 'got_ig' && x.ig ? `<p>Dropped her IG: <a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p><button class="sx-btn" data-tl="${x.id}" data-s="added">✓ I added her</button>` : `<p>${esc(x.note || 'Unanswered message')}</p><button class="sx-btn" data-tl="${x.id}" data-s="answered">✓ Answered</button>`}</div>`).join('') || '<div class="sx-empty">No new IG to add.</div>'}</div>
           ${D.bunny.length ? `<div class="sx-box"><h3>🐰 Bunny videos to send<span>${D.bunny.length}</span></h3>${D.bunny.map(x => `<div class="sx-it"><b>${esc(x.model)}</b>${x.ig ? `<p><a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p>` : ''}<button class="sx-btn" data-bv="${x.id}">✓ I sent it</button></div>`).join('')}</div>` : ''}
@@ -338,6 +341,7 @@ export async function supervisionView(sb, isOn = () => true) {
     { const side = v.querySelector('.sx-side'); if (side && innerWidth > 900) { const t = navH() + stk.offsetHeight + 10; side.style.top = t + 'px'; side.style.maxHeight = (innerHeight - t - 12) + 'px'; } }
     v.querySelectorAll('[data-need]').forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; const t = D.tasks.find(x => String(x.id) === b.dataset.need); if (t) t.need_done_at = stamp(); sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need).then(() => {}); fade(b.closest('.sx-it'), recount); });
     v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; D.tinder = D.tinder.filter(x => String(x.id) !== b.dataset.tl); sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    v.querySelectorAll('[data-stt]').forEach(b => b.onclick = async () => { b.disabled = true; D.st = D.st.filter(x => String(x.id) !== b.dataset.stt); sb.from('snap_to_text').update({ done_at: stamp() }).eq('id', b.dataset.stt).then(() => {}); fade(b.closest('.sx-it'), recount); });
     v.querySelectorAll('[data-fdone]').forEach(b => b.onclick = async () => { b.disabled = true; D.fd = D.fd.filter(x => String(x.id) !== b.dataset.fdone); sb.from('tt_findings').update({ status: 'checked' }).eq('id', b.dataset.fdone).then(() => {}); fade(b.closest('.sx-it'), recount); });
     { const auth = async () => { const { data: { session } } = await sb.auth.getSession(); return { Authorization: 'Bearer ' + (session?.access_token || '') }; };
       v.querySelectorAll('img[data-shot]').forEach(async im => { try { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key: im.dataset.shot }) }); const u = (await r.json()).url + '&inline'; im.src = u; im.onclick = () => window.open(u, '_blank'); } catch (e) {} });

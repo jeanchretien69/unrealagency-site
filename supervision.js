@@ -229,7 +229,7 @@ export async function supervisionView(sb, isOn = () => true) {
   const PLN = { tiktok: '🎵 TikTok', instagram: '📷 IG', facebook: '📘 FB', x: '𝕏 X', youtube: '▶️ YT', snap: '👻 Snap' };
   const svArch = window._svArch || (window._svArch = {});
   const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];
-  const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['gym', '💪 Gym'], ['mega', '🗄 Mega'], ['core', '🚀 Autopilot']];
+  const GO = [['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['gym', '💪 Gym'], ['mega', '🗄 Mega'], ['core', '🚀 Autopilot']];
   const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
   const rank = { blocked: 0, late: 1, missed: 1, doing: 2, now: 2, later: 3, plan: 3, done: 4, skip: 5 };
   const dayTitle = d => d === today ? 'Today' : d === shift(today, 1) ? 'Tomorrow' : d === shift(today, -1) ? 'Yesterday' : D_(d, { weekday: 'long' });
@@ -265,8 +265,8 @@ export async function supervisionView(sb, isOn = () => true) {
           <div class="sx-box"><h3>🎯 My to-do<span>${D.todos.length}</span></h3>
             ${TDB.map(([k, l]) => { const it = D.todos.filter(x => (x.bucket || 'today') === k); return it.length ? `<details class="sx-tdg" data-tdg="${k}"${svTd[k] ? ' open' : ''}><summary>${l}<span>${it.length}</span></summary>${it.map(x => `<label class="sx-td"><input type="checkbox" data-todo="${x.id}"><span>${link(x.title)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</details>` : ''; }).join('') || '<div class="sx-empty">🎉 Nothing left.</div>'}
             <button class="sx-lk" data-go="todo">Open full to-do ›</button></div>
-          <div class="sx-box"><h3>🔥 Tinder inbox<span>${D.tinder.length}</span></h3>
-            ${D.tinder.map(x => `<div class="sx-it"><b>${esc(x.name)}${x.age ? ', ' + x.age : ''}</b>${x.stage === 'got_ig' && x.ig ? `<p>Dropped her IG: <a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p><button class="sx-btn" data-tl="${x.id}" data-s="added">✓ I added her</button>` : `<p>${esc(x.note || 'Unanswered message')}</p><button class="sx-btn" data-tl="${x.id}" data-s="answered">✓ Answered</button>`}</div>`).join('') || '<div class="sx-empty">No unanswered chats.</div>'}</div>
+          <div class="sx-box"><h3>🔥 Tinder · IGs to add<span>${D.tinder.length}</span></h3>
+            ${D.tinder.map(x => `<div class="sx-it"><b>${esc(x.name)}${x.age ? ', ' + x.age : ''}</b>${x.stage === 'got_ig' && x.ig ? `<p>Dropped her IG: <a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p><button class="sx-btn" data-tl="${x.id}" data-s="added">✓ I added her</button>` : `<p>${esc(x.note || 'Unanswered message')}</p><button class="sx-btn" data-tl="${x.id}" data-s="answered">✓ Answered</button>`}</div>`).join('') || '<div class="sx-empty">No new IG to add.</div>'}</div>
           ${D.bunny.length ? `<div class="sx-box"><h3>🐰 Bunny videos to send<span>${D.bunny.length}</span></h3>${D.bunny.map(x => `<div class="sx-it"><b>${esc(x.model)}</b>${x.ig ? `<p><a href="https://instagram.com/${encodeURIComponent(x.ig)}" target="_blank" rel="noopener">@${esc(x.ig)}</a></p>` : ''}<button class="sx-btn" data-bv="${x.id}">✓ I sent it</button></div>`).join('')}</div>` : ''}
         </div></div></div>`;
 

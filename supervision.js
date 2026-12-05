@@ -214,11 +214,11 @@ export async function supervisionView(sb, isOn = () => true) {
       ${log.length ? `<h4>📝 My notes</h4><div class="sx-log">${log.map(link).join('\n')}</div>` : ''}
       ${!summaryOf(it) && !log.length && !it.bars.length ? '<p class="what">Nothing done on this job yet.</p>' : ''}`;
   };
-  const row = it => {
+  const row = (it, i) => {
     const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], open = svOpen.has(it.k);
     const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
     return `<div class="sx-job s-${it.s}${open ? ' open' : ''}" style="--lc:${L[2]}"><div class="sx-row" data-k="${esc(it.k)}">
-      ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
+      ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${i != null ? `#${i + 1} · ` : ''}${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
   const svArch = window._svArch || (window._svArch = {});
@@ -240,7 +240,7 @@ export async function supervisionView(sb, isOn = () => true) {
         <em>${d > today ? `${all.length} planned` : `✅ ${dn}/${real}${bad ? ` · <b>${bad} need you / late</b>` : ''}`}</em>
         <i class="sx-dp"><i style="width:${real && d <= today ? pct(dn, real) : 0}%"></i></i></div>
         ${(() => { const arch = svStat === 'done' ? [] : list.filter(x => x.s === 'done' || x.s === 'skip'), act = svStat === 'done' ? list : list.filter(x => !(x.s === 'done' || x.s === 'skip'));
-        return `<div class="sx-list">${act.map(row).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : arch.length ? 'All done for this day ✅' : 'Nothing on this day.'}</div>`}</div>${arch.length ? `<details class="sx-arch"${svArch[d] ? ' open' : ''} data-arch="${d}"><summary>🗄 Archive · ${arch.length} done</summary><div class="sx-list">${arch.map(row).join('')}</div></details>` : ''}`; })()}</section>`;
+        return `<div class="sx-list">${act.map((x, i) => row(x, i)).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : arch.length ? 'All done for this day ✅' : 'Nothing on this day.'}</div>`}</div>${arch.length ? `<details class="sx-arch"${svArch[d] ? ' open' : ''} data-arch="${d}"><summary>🗄 Archive · ${arch.length} done</summary><div class="sx-list">${arch.map((x, i) => row(x, act.length + i)).join('')}</div></details>` : ''}`; })()}</section>`;
     };
     const keepY = scrollY, first = !v.querySelector('.sx'), keepSide = v.querySelector('.sx-side')?.scrollTop || 0;
     v.innerHTML = `<div class="sx">

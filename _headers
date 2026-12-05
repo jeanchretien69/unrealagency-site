@@ -1,2 +1,5 @@
 /brand/*
   Access-Control-Allow-Origin: *
+
+/dl/s.mp4
+  Content-Disposition: attachment; filename="my-story.mp4"

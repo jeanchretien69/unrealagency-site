@@ -39,6 +39,7 @@ const CSS = `
 .sx-dt{padding:0 16px}.sx-job.open .sx-dt{padding:2px 16px 16px;border-top:1px solid var(--line)}
 .sx-guide{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.sx-guide summary{cursor:pointer;font-weight:800;font-size:13.5px}.sx-guide .g{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-top:8px}
 .sx-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.sx-chips i{font-style:normal;font-size:11.5px;padding:2px 7px;border-radius:99px;background:var(--blush);color:var(--muted)}.sx-chips i b{color:var(--ink)}.sx-chips i.f{background:rgba(52,195,143,.15)}
+.sx-posts{background:var(--card);border:1px solid var(--line);border-left:6px solid #ff8a4c;border-radius:14px;padding:10px 14px;margin:0 0 12px}.sx-posts h4{margin:0 0 6px;font-size:13px}.sx-post{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:6px 0;border-top:1px solid var(--line)}.sx-post:first-of-type{border-top:0}.sx-post b{font-size:13.5px;flex:1 1 220px}.sx-post span{display:flex;flex-wrap:wrap;gap:4px}.sx-pl{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 9px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}.sx-pl.on{background:rgba(52,195,143,.18);border-color:var(--ok);color:var(--ink)}
 .sx-hub{display:flex;flex-wrap:wrap;gap:6px}.sx-hub .sx-tab{margin:0;padding:6px 10px}
 .sx-tab{border:1px solid var(--pink);background:var(--pink-soft);color:var(--pink-deep);border-radius:9px;padding:2px 9px;font-size:12.5px;font-weight:700;cursor:pointer;margin:0 2px}
 .sx-ta{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
@@ -154,7 +155,7 @@ export async function supervisionView(sb, isOn = () => true) {
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today }); await sb.rpc('ai_autoproof', { p_day: today }).then(() => {}, () => {});
-    const [t, tp, xs, tl, b, td, xq] = await Promise.all([
+    const [t, tp, xs, tl, b, td, xq, cp] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
@@ -162,9 +163,10 @@ export async function supervisionView(sb, isOn = () => true) {
       sb.from('bunny_videos').select('*').eq('status', 'ready').order('id'),
       sb.from('my_todos').select('id,title,bucket,area,note').eq('done', false).order('sort').order('created_at'),
       sb.from('x_plan').select('account,day,posted_at').lte('day', today),
+      sb.from('content_posts').select('*').gte('day', from).lte('day', to).order('at_time'),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [] };
   };
 
   const items = (D, d) => {
@@ -222,6 +224,7 @@ export async function supervisionView(sb, isOn = () => true) {
       ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${it.seq ? `#${it.seq} · ` : ''}${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
+  const PLN = { tiktok: '🎵 TikTok', instagram: '📷 IG', facebook: '📘 FB', x: '𝕏 X', youtube: '▶️ YT', snap: '👻 Snap' };
   const svArch = window._svArch || (window._svArch = {});
   const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];
   const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['gym', '💪 Gym'], ['mega', '🗄 Mega'], ['core', '🚀 Autopilot']];
@@ -240,6 +243,7 @@ export async function supervisionView(sb, isOn = () => true) {
       return `<section class="sx-day${d === today ? ' tod' : ''}" id="sxd-${d}" data-d="${d}"><div class="sx-dh"><h2>${dayTitle(d)}</h2><span>${D_(d, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
         <em>${d > today ? `${all.length} planned` : `✅ ${dn}/${real}${bad ? ` · <b>${bad} need you / late</b>` : ''}`}</em>
         <i class="sx-dp"><i style="width:${real && d <= today ? pct(dn, real) : 0}%"></i></i></div>
+        ${(() => { const ps = D.cp.filter(x => x.day === d); return ps.length ? `<div class="sx-posts"><h4>📅 Posts · ${ps.length}</h4>${ps.map(x => `<div class="sx-post"><b>${x.at_time ? esc(x.at_time.slice(0, 5)) + ' · ' : ''}${esc(x.title)}</b><span>${x.platforms.map(pl => `<button class="sx-pl${(x.done_on || []).includes(pl) ? ' on' : ''}" data-cp="${x.id}" data-pl="${esc(pl)}" title="${(x.done_on || []).includes(pl) ? 'Posted' : 'Not posted yet'} — click to switch">${PLN[pl] || esc(pl)}</button>`).join('')}</span></div>`).join('')}</div>` : ''; })()}
         ${(() => { const arch = svStat === 'done' ? [] : list.filter(x => x.s === 'done' || x.s === 'skip'), act = svStat === 'done' ? list : list.filter(x => !(x.s === 'done' || x.s === 'skip'));
         return `<div class="sx-list">${act.map((x, i) => row(x, i)).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : arch.length ? 'All done for this day ✅' : 'Nothing on this day.'}</div>`}</div>${arch.length ? `<details class="sx-arch"${svArch[d] ? ' open' : ''} data-arch="${d}"><summary>🗄 Archive · ${arch.length} done</summary><div class="sx-list">${arch.map((x, i) => row(x, act.length + i)).join('')}</div></details>` : ''}`; })()}</section>`;
     };
@@ -289,6 +293,9 @@ export async function supervisionView(sb, isOn = () => true) {
       box.querySelector('[data-save]').onclick = async () => { const val = box.querySelector('textarea').value; await sb.from('ai_templates').update({ guide: val }).eq('id', tp.id); tp.guide = val; refresh(); };
     };
     v.querySelectorAll('.sx-row').forEach(r => r.onclick = e => { if (e.target.closest('[data-ck]')) return; toggle(r.dataset.k, r.closest('.sx-day').dataset.d); });
+    v.querySelectorAll('[data-cp]').forEach(b => b.onclick = async e => { e.stopPropagation(); const x = D.cp.find(c => String(c.id) === b.dataset.cp); if (!x) return; const pl = b.dataset.pl, on = (x.done_on || []).includes(pl);
+      x.done_on = on ? x.done_on.filter(p => p !== pl) : [...(x.done_on || []), pl]; b.classList.toggle('on', !on);
+      sb.from('content_posts').update({ done_on: x.done_on, updated_at: new Date().toISOString() }).eq('id', x.id).then(() => {}); });
     v.querySelectorAll('[data-arch]').forEach(d => d.addEventListener('toggle', () => { svArch[d.dataset.arch] = d.open ? 1 : 0; }));
     v.querySelectorAll('[data-ck]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (b.classList.contains('on')) return; b.classList.add('on'); b.textContent = '✓';
       const t = D.tasks.find(x => String(x.id) === b.dataset.ck); const now = new Date().toISOString();

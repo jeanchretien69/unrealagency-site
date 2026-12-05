@@ -1290,7 +1290,7 @@ async function boot(session){
   if (!first){ $('#hTitle').textContent = 'Welcome'; $('#hSub').textContent = ''; $('#view').innerHTML = '<div class="card empty">Your account is approved, but nothing is shared with you yet. Unreal Agency will open your sections soon.</div>'; return; }
   badgesStart(); loadTeamNames(); if (can('ask')) askInit();
   let h = location.hash.slice(1);
-  if (h === 'phonewall') { try { localStorage.setItem('ph-mode', 'wall'); } catch(e){} h = 'phone'; }
+  if (h === 'phonewall') h = 'phone';
   const okAi = AI_SUBS.some(x => x[0] === h && x[2]());
   show(okAi || document.querySelector(`[data-tab="${h}"]:not([hidden])`) ? h : (me.role==='admin' ? 'supervision' : first.dataset.tab));
 }
@@ -4248,36 +4248,39 @@ async function shopView(){
     ${d.note ? `<p class="muted" style="font-size:12px;margin-top:10px">${esc(d.note)}</p>` : ''}`;
 }
 
-// 🖥 All phones: every Mac phone live in a grid, watch only (?view=1 blocks taps), each pinned to its phone (?d=serial)
+// 🕹 Phone control (admin): all 3 phones side by side, each fully controllable (click = tap, drag = swipe, right-click = Back)
 async function phoneWallView(){
   const v = $('#view');
-  v.innerHTML = `<div class="pw-top"><span>${phModeBar('wall')} <span class="muted" id="pwSt">Loading phones…</span></span><span><a class="btn ghost sm" href="/members#phonewall" target="_blank" rel="noopener">↗ Other screen</a> <button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button></span></div><div class="pw-grid" id="pwGrid"></div>`;
-  if (!document.getElementById('pwCss')) { const st = document.createElement('style'); st.id = 'pwCss'; st.textContent = `.ph-mode{display:inline-flex;gap:4px;margin-right:8px;vertical-align:middle}.pw-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pw,300px),1fr));gap:14px}.pw-t{background:#0b0b0f;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.pw-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:700;font-size:14px}.pw-h a{color:#ff7ab0;font-size:12.5px;text-decoration:none}.pw-t iframe{border:0;width:100%;aspect-ratio:9/17;background:#000;pointer-events:none}body.pw-fs header.nav,body.pw-fs #side,body.pw-fs #mnav,body.pw-fs #app>.top{display:none!important}body.pw-fs main.wrap{max-width:none!important;padding:10px!important}`; document.head.appendChild(st); }
-  let w = 300; try { w = +localStorage.getItem('pw-w') || 300; } catch(e){}
-  const setW = x => { w = Math.max(180, Math.min(600, x)); $('#pwGrid').style.setProperty('--pw', w + 'px'); try { localStorage.setItem('pw-w', w); } catch(e){} };
-  phModeWire(); setW(w); $('#pwBig').onclick = () => setW(w + 60); $('#pwSmall').onclick = () => setW(w - 60);
+  v.innerHTML = `<div class="pw-top"><span class="muted" id="pwSt">Loading phones…</span><span><button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button></span></div><div class="pw-grid" id="pwGrid"></div>
+    <div class="card pw-note"><div class="pw-nh"><b>📝 Text box</b><span><select id="pwTo" aria-label="Send to which phone"></select> <button class="btn sm" id="pwSend" type="button">Paste on phone</button></span></div><textarea id="pwTxt" placeholder="Type or paste text here, pick the phone, then Paste on phone (tap the text field on the phone first)…"></textarea></div>`;
+  if (!document.getElementById('pwCss2')) { document.getElementById('pwCss')?.remove(); const st = document.createElement('style'); st.id = 'pwCss2'; st.textContent = `.pw-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}.pw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pw,420px),1fr));gap:14px}.pw-t{background:#0b0b0f;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}.pw-h{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;color:#fff;font-weight:700;font-size:14px}.pw-h a{color:#ff7ab0;font-size:12.5px;text-decoration:none}.pw-t iframe{border:0;width:100%;height:var(--ph,78vh);background:#000}.pw-msg{color:#aaa;padding:40px 16px;text-align:center;font-size:13px}.pw-note{margin-top:14px}.pw-nh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pw-note textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line,#eee);border-radius:12px;padding:10px;box-sizing:border-box}body.pw-fs header.nav,body.pw-fs #side,body.pw-fs #mnav,body.pw-fs #app>.top{display:none!important}body.pw-fs main.wrap{max-width:none!important;padding:10px!important}`; document.head.appendChild(st); }
+  let w = 420; try { w = +localStorage.getItem('pw-w2') || 420; } catch(e){}
+  const setW = x => { w = Math.max(260, Math.min(900, x)); const g = $('#pwGrid'); g.style.setProperty('--pw', w + 'px'); g.style.setProperty('--ph', Math.round(w * 1.75) + 'px'); try { localStorage.setItem('pw-w2', w); } catch(e){} };
+  setW(w); $('#pwBig').onclick = () => setW(w + 60); $('#pwSmall').onclick = () => setW(w - 60);
   $('#pwFs').onclick = () => { const on = document.body.classList.toggle('pw-fs'); try { on ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.(); } catch(e){} };
   const { data: names } = await sb.from('phone_devices').select('serial,name,sort').order('sort');
-  // local (this Mac) or through the secure tunnel
-  let base = '', local = false;
-  try { const r = await fetch('http://localhost:8100/health', { signal: AbortSignal.timeout(900), cache: 'no-store' }); local = !!(await r.json()).ok; } catch(e){}
-  if (local) base = 'http://localhost:8100/';
-  else { try { const r = await sb.functions.invoke('phone-pass', { method:'POST', body:{} }); base = r?.data?.url || ''; } catch(e){} }
-  if (!base) { $('#pwSt').textContent = 'Could not reach the phones (is the Mac on?)'; return; }
-  let devs = [];
-  try { const r = await fetch(new URL('/devices', base), { cache:'no-store', credentials:'include' }); devs = ((await r.json()).devices || []).filter(d => d.state === 'device'); } catch(e){}
-  if (!devs.length) devs = (names || []).filter(n => n.serial !== 'mtl').map(n => ({ serial: n.serial }));   // never the Montréal phone
-  devs = devs.filter(d => d.serial !== 'mtl');
   const nm = s => (names || []).find(n => n.serial === s)?.name || s;
-  const url = (s, view) => { const u = new URL(base); u.searchParams.set('d', s); if (view) u.searchParams.set('view', '1'); return u.toString(); };
-  $('#pwSt').textContent = `${devs.length} phone${devs.length === 1 ? '' : 's'} · watch only${local ? ' · ⚡ direct' : ''}`;
-  $('#pwGrid').innerHTML = devs.map(d => `<div class="pw-t"><div class="pw-h"><span>📱 ${esc(nm(d.serial))}</span><a href="${esc(url(d.serial, false))}" target="_blank" rel="noopener">Control ↗</a></div><iframe src="${esc(url(d.serial, true))}" title="${esc(nm(d.serial))}" allow="autoplay" referrerpolicy="no-referrer"></iframe></div>`).join('');
+  // Mac phones: this Mac directly, or the secure tunnel. Montréal phone: its own host.
+  let mac = '';
+  try { const r = await fetch('http://localhost:8100/health', { signal: AbortSignal.timeout(900), cache: 'no-store' }); if ((await r.json()).ok) mac = 'http://localhost:8100/'; } catch(e){}
+  const pass = async body => { try { const r = await sb.functions.invoke('phone-pass', { method:'POST', body }); return r?.data?.url || ''; } catch(e){ return ''; } };
+  if (!mac) mac = await pass({});
+  const mtl = await pass({ host:'mtl.unrealagency.ai' });
+  const macPhones = (names || []).filter(n => n.serial !== 'mtl');
+  const tiles = [...macPhones.map(n => ({ key: n.serial, url: mac ? (() => { const u = new URL(mac); u.searchParams.set('d', n.serial); return u.toString(); })() : '' })), ...((names || []).some(n => n.serial === 'mtl') ? [{ key: 'mtl', url: mtl }] : [])];
+  $('#pwSt').textContent = `${tiles.length} phones · click = tap · drag = swipe · right-click = Back${mac.startsWith('http://localhost') ? ' · ⚡ direct' : ''}`;
+  $('#pwGrid').innerHTML = tiles.map(t => `<div class="pw-t" data-k="${esc(t.key)}"><div class="pw-h"><span>📱 ${esc(nm(t.key))}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">New tab ↗</a>` : ''}</div>${t.url ? `<iframe src="${esc(t.url)}" title="${esc(nm(t.key))}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>` : '<div class="pw-msg">Not reachable right now.</div>'}</div>`).join('');
+  $('#pwTo').innerHTML = tiles.filter(t => t.url).map(t => `<option value="${esc(t.key)}">${esc(nm(t.key))}</option>`).join('');
+  // names for each phone page's switcher
+  $('#pwGrid').querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => { const ph = {}; (names || []).forEach(n => ph[n.serial] = { name: n.name, sort: n.sort }); try { f.contentWindow.postMessage({ type:'unreal-phone', action:'names', names: ph }, new URL(f.src).origin); } catch(e){} }));
+  $('#pwSend').onclick = () => { const t = $('#pwTxt').value; if (!t) return; const f = $('#pwGrid').querySelector(`.pw-t[data-k="${CSS.escape($('#pwTo').value)}"] iframe`); if (!f) return; try { f.contentWindow.postMessage({ type:'unreal-phone', action:'paste', text: t }, new URL(f.src).origin); toast('Sent to ' + nm($('#pwTo').value)); } catch(e){ toast('Could not send'); } };
+  try { $('#pwTxt').value = localStorage.getItem('unreal-phone-notes') || ''; } catch(e){}
+  $('#pwTxt').oninput = () => { try { localStorage.setItem('unreal-phone-notes', $('#pwTxt').value); } catch(e){} };
 }
 const phModeBar = mode => me?.role === 'admin' ? `<span class="ph-mode"><button type="button" class="btn sm ${mode === 'one' ? '' : 'ghost'}" data-phmode="one">📱 One phone</button><button type="button" class="btn sm ${mode === 'wall' ? '' : 'ghost'}" data-phmode="wall">🖥 All phones</button></span>` : '';
 const phModeWire = () => document.querySelectorAll('[data-phmode]').forEach(b => b.onclick = () => { try { localStorage.setItem('ph-mode', b.dataset.phmode); } catch(e){} show('phone'); });
 async function phoneView(){
-  let mode = 'one'; try { mode = localStorage.getItem('ph-mode') || 'one'; } catch(e){}
-  if (mode === 'wall' && me?.role === 'admin') return phoneWallView();
+  if (me?.role === 'admin') return phoneWallView();
   const v = $('#view');
   let notes = ''; try { notes = localStorage.getItem('unreal-phone-notes') || ''; } catch(e){}
   // which phones this person can open: Mac phones (phone.unrealagency.ai) and/or the Montréal phone (mtl.unrealagency.ai)

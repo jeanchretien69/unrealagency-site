@@ -1,3 +1,7 @@
 <!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>relay</title><body>…<script>
-(async()=>{try{const u=new URLSearchParams(location.search).get('u');if(!/^https:\/\/ljhpdqttcxwgufcejfor\.supabase\.co\/storage\/v1\/object\/sign\//.test(u))throw 0;const b=await (await fetch(u)).arrayBuffer();window.opener&&window.opener.postMessage({relay:1,buf:b},'https://x.com',[b]);document.body.textContent='ok';setTimeout(()=>window.close(),1500);}catch(e){document.body.textContent='err'}})();
+// X photo relay (Dec 5 2026): ?k=<key> → short-lived signed Supabase URL (x_relay) → photo bytes posted back to the x.com tab that opened us.
+(async()=>{try{const q=new URLSearchParams(location.search);let u=q.get('u');const k=q.get('k');
+if(k){const r=await fetch('https://ljhpdqttcxwgufcejfor.supabase.co/rest/v1/rpc/x_relay_get',{method:'POST',headers:{apikey:'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY','Content-Type':'application/json'},body:JSON.stringify({p_k:k})});u=await r.json();}
+if(!/^https:\/\/ljhpdqttcxwgufcejfor\.supabase\.co\/storage\/v1\/object\/sign\//.test(u||''))throw 0;
+const b=await (await fetch(u)).arrayBuffer();window.opener&&window.opener.postMessage({relay:1,buf:b},'https://x.com',[b]);document.body.textContent='ok';setTimeout(()=>window.close(),1500);}catch(e){document.body.textContent='err'}})();
 </script>

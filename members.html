@@ -3268,12 +3268,12 @@ async function megaList(){
     fb.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { megaFolder = b.dataset.f; try { localStorage.setItem('mg-folder', megaFolder); } catch (e) {} megaList(); });
     fb.querySelector('[data-new]').onclick = () => { const n = (prompt('Folder name') || '').trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/\s+/g, '-'); if (!n) return; megaFolder = n; try { localStorage.setItem('mg-folder', n); } catch (e) {} megaList(); }; }
   const w = $('#mgWhere'); if (w) w.textContent = (megaFolder ? `Uploads go to 📁 ${megaFolder}. ` : 'Uploads go to the main folder. ') + 'Any size. Big videos upload in pieces, keep this tab open until it says done.';
-  const isVid = n => /\.(mp4|mov|m4v|webm)$/i.test(n);
+  const isVid = n => /\.(mp4|mov|m4v|webm)$/i.test(n), isImg = n => /\.(jpe?g|png|webp|gif|heic)$/i.test(n), isMed = n => isVid(n) || isImg(n);
   const sortK = f => { const m = megaName(f.key).match(/^(20\d{6})_/); return (m ? m[1] : new Date(f.uploaded).toISOString().slice(0, 10).replace(/-/g, '')) + String(new Date(f.uploaded).getTime()).padStart(15, '0'); };
   const files = (megaFolder ? all.filter(f => megaDir(f.key) === megaFolder) : all).slice().sort((a, b) => sortK(b).localeCompare(sortK(a))), total = files.reduce((t, f) => t + f.size, 0);
   // video numbers: oldest = #1, per folder, so a number never moves when new videos come in
-  const num = {}; const byDir = {}; all.filter(f => isVid(megaName(f.key))).forEach(f => (byDir[megaDir(f.key)] = byDir[megaDir(f.key)] || []).push(f));
-  Object.values(byDir).forEach(l => l.sort((a, b) => sortK(a).localeCompare(sortK(b))).forEach((f, i) => num[f.key] = i + 1));
+  const num = {}; const byDir = {}; all.filter(f => isMed(megaName(f.key))).forEach(f => (byDir[megaDir(f.key)] = byDir[megaDir(f.key)] || []).push(f));
+  Object.values(byDir).forEach(l => l.sort((a, b) => sortK(a).localeCompare(sortK(b))).forEach((f, i) => { const m = megaName(f.key).match(/-(\d{1,4})\.\w+$/); num[f.key] = m ? +m[1] : i + 1; }));
   let marks = {}; try { const { data } = await sb.from('mega_marks').select('key,done_on'); (data || []).forEach(m => marks[m.key] = m.done_on || []); } catch (e) {}
   const PL = [['snap', 'Snapchat', '<svg viewBox="0 0 24 24"><path fill="#fff" stroke="#000" stroke-width="1.4" d="M12 3c3 0 5 2.2 5 5.2v2.3l1.6-.5c.6-.1.9.6.4 1l-1.9 1c.6 1.6 1.8 2.8 3.4 3.3.4.1.4.7 0 .8l-1.7.5-.4 1.2-1.6-.1c-1 0-1.8.9-3.1 1.6-.6.3-1.3.3-1.9 0C10.5 19.6 9.7 18.7 8.7 18.7l-1.6.1-.4-1.2-1.7-.5c-.4-.1-.4-.7 0-.8 1.6-.5 2.8-1.7 3.4-3.3l-1.9-1c-.5-.4-.2-1.1.4-1l1.6.5V8.2C7 5.2 9 3 12 3z"/></svg>'],
     ['ig', 'Instagram', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>'],
@@ -3281,7 +3281,7 @@ async function megaList(){
     ['tt', 'TikTok @papagaelofficiel', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M16.6 3h-3.1v12.3a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.5a5.9 5.9 0 1 0 5 5.8V9.1a7.4 7.4 0 0 0 4.3 1.4V7.4A4.4 4.4 0 0 1 16.6 3z"/></svg>'],
     ['fb', 'Facebook', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.7v3h2.6V21z"/></svg>']];
   const plsHtml = (k) => { const on = marks[k] || []; return `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>`; };
-  const vids = files.filter(f => isVid(megaName(f.key))), others = files.filter(f => !isVid(megaName(f.key)));
+  const vids = files.filter(f => isMed(megaName(f.key))).sort((a, b) => (num[b.key] || 0) - (num[a.key] || 0)), others = files.filter(f => !isMed(megaName(f.key)));
   box.innerHTML = `<div class="mg-sub" style="margin-bottom:10px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>`
     + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th" data-a="view" title="Play #${num[f.key]}"><i>…</i><span class="pp">▶</span><b>#${num[f.key]}</b><span class="mg-ca"><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
     + others.map(f => { const name = megaName(f.key), d = megaDir(f.key); return `<div class="mg-row" data-k="${esc(f.key)}">
@@ -3298,6 +3298,7 @@ async function megaList(){
   const makeThumb = async el => { const key = el.closest('.mg-row').dataset.k, ck = 'mgth2:' + key;
     try { const c = localStorage.getItem(ck); if (c) { el.querySelector('i').outerHTML = `<img src="${c}" alt="">`; return; } } catch (e) {}
     try { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); const u = (await r.json()).url + '&inline';
+      if (!isVid(megaName(key))) { const im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; }); const cv = document.createElement('canvas'), w = 360; cv.width = w; cv.height = Math.round(w * im.naturalHeight / im.naturalWidth) || 640; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); const img = cv.toDataURL('image/jpeg', .75); el.querySelector('i').outerHTML = `<img src="${img}" alt="">`; try { localStorage.setItem(ck, img); } catch (e) {} return; }
       const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.src = u;
       await new Promise((ok, no) => { vd.onloadedmetadata = () => { vd.currentTime = (vd.duration || 2) / 2; }; vd.onseeked = ok; vd.onerror = no; setTimeout(no, 20000); });
       const cv = document.createElement('canvas'), w = 360; cv.width = w; cv.height = Math.round(w * vd.videoHeight / vd.videoWidth) || 320; cv.getContext('2d').drawImage(vd, 0, 0, cv.width, cv.height);
@@ -3311,6 +3312,7 @@ async function megaList(){
     const link = async () => { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); if (!r.ok) throw new Error('link failed'); return (await r.json()).url; };
     row.querySelectorAll('[data-a]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const a = b.dataset.a;
       try {
+        if (a === 'view' && row.classList.contains('mg-card') && !/\.(mp4|mov|m4v|webm)$/i.test(name)) { const u = (await link()) + '&inline'; const lb = document.createElement('div'); lb.className = 'mg-lb'; lb.innerHTML = `<button class="x" aria-label="Close">✕</button><img src="${u}" style="max-height:92vh;max-width:96vw;border-radius:12px" alt="">`; const close = () => { lb.remove(); document.removeEventListener('keydown', k1); }; const k1 = e => { if (e.key === 'Escape') close(); }; lb.onclick = e => { if (e.target === lb || e.target.classList.contains('x')) close(); }; document.addEventListener('keydown', k1); document.body.appendChild(lb); return; }
         if (a === 'view' && row.classList.contains('mg-card')) { const th = row.querySelector('.mg-th'); let v = th.querySelector('video');
           if (v) { if (v.paused) { document.querySelectorAll('.mg-th video').forEach(o => { if (o !== v) { o.pause(); o.closest('.mg-th').classList.replace('playing', 'paused'); } }); v.muted = !megaSound; v.play(); th.classList.replace('paused', 'playing'); } else { v.pause(); th.classList.replace('playing', 'paused'); } return; }
           document.querySelectorAll('.mg-th video').forEach(o => { o.pause(); o.closest('.mg-th').classList.replace('playing', 'paused'); });

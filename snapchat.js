@@ -34,6 +34,11 @@ export const ROUTINE = [
 
 // tag: 'fit' = bon fit, 'check' = à valider (stories), 'watch' = pas le bon profil
 export const CLIENTS = [
+  { n: 'El Brunosss CUSTOM', h: 'elbrunosss', job: 'Modif de chars (esthétique + perf) · 10+ amis en commun · ajouté par Claude', tag: 'fit', d: 'Dec 5' },
+  { n: 'Antoine Breault', h: 'antoine20090923', job: 'VTT mais né en 2009 = mineur — jamais', tag: 'watch', d: 'Dec 5' },
+  { n: 'Dennis', h: 'gimmeabeeror2', job: 'Bio « 16 » = mineur — jamais', tag: 'watch', d: 'Dec 5' },
+  { n: 'That Mxz Guy', h: 'herman2557', job: 'Motoneige mais photo en chest — non', tag: 'watch', d: 'Dec 5' },
+  { n: 'Saël Leconte Emmanuel', job: '19 ans, photos gym en chest — non', tag: 'watch', d: 'Dec 5' },
   { n: 'Bibeaud69', h: 'bibeaud666', job: 'Pick-up, spotlight de char · Au île moukmouk · a ajouté back + écrit « T ki »', tag: 'fit', d: 'Dec 5' },
   { n: 'Jessy Bujold', h: 'jessyb411', job: 'Motoneige, VTT, chasse · 2 905 followers', tag: 'fit', d: 'Dec 5' },
   { n: 'Elmecano1', h: 'elmecano1', job: 'Moto / mécano · 1 615 followers', tag: 'fit', d: 'Dec 5' },

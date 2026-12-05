@@ -9,6 +9,7 @@ export const LANES = {
   ops: ['⚙️', 'Claude jobs', '#9b8cff'], dating: ['💘', 'Dating', '#ff5fa2'], snap: ['👻', 'Snap & FB', '#f5c400'],
   ig: ['📷', 'Instagram', '#ff4f8b'], x: ['🐦', 'Twitter / X', '#38a8ff'], bunny: ['🐰', 'Bunny', '#ff7ac6'],
   photos: ['📸', 'Photos', '#b58cff'], me: ['🎬', 'Papagael', '#ff8a4c'], shop: ['👕', 'Shop', '#2ad1c9'],
+  tech: ['🛠', 'Tech', '#7c8cff'], 'personal-brand': ['🎬', 'Papagael', '#ff8a4c'], gym: ['💪', 'Gym', '#34c38f'], tinder: ['🔥', 'Tinder', '#ff6b5f'], business: ['💼', 'Business', '#9aa0a6'], admin: ['🗂', 'Admin', '#9aa0a6'],
 };
 const ST = {
   done: ['Done', '✓'], doing: ['Working', '●'], now: ['Now', '●'], late: ['Late', '!'], missed: ['Missed', '✕'],
@@ -37,6 +38,7 @@ const CSS = `
 .sx-job.open{border-color:var(--pk);box-shadow:0 8px 24px -16px var(--pink)}.sx-job.open .go{transform:rotate(180deg)}
 .sx-dt{padding:0 16px}.sx-job.open .sx-dt{padding:2px 16px 16px;border-top:1px solid var(--line)}
 .sx-guide{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.sx-guide summary{cursor:pointer;font-weight:800;font-size:13.5px}.sx-guide .g{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-top:8px}
+.sx-hub{display:flex;flex-wrap:wrap;gap:6px}.sx-hub .sx-tab{margin:0;padding:6px 10px}
 .sx-tab{border:1px solid var(--pink);background:var(--pink-soft);color:var(--pink-deep);border-radius:9px;padding:2px 9px;font-size:12.5px;font-weight:700;cursor:pointer;margin:0 2px}
 .sx-ta{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
 .sx-dt .what{color:var(--muted);font-size:13.5px;margin:10px 0 0}
@@ -145,22 +147,23 @@ export async function supervisionView(sb, isOn = () => true) {
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today });
-    const [t, tp, xs, tl, b, td] = await Promise.all([
-      sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).neq('lane', 'x').order('day').order('at_time').order('sort'),
+    const [t, tp, xs, tl, b, td, xq] = await Promise.all([
+      sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
       sb.from('tinder_leads').select('*').in('stage', ['unanswered', 'got_ig']).order('updated_at', { ascending: false }),
       sb.from('bunny_videos').select('*').eq('status', 'ready').order('id'),
       sb.from('my_todos').select('id,title,bucket,area,note').eq('done', false).order('sort').order('created_at'),
+      sb.from('x_plan').select('account,day,posted_at').lte('day', today),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [] };
   };
 
   const items = (D, d) => {
     const now = Date.now(), out = [];
     const rows = D.tasks.filter(x => x.day === d);
-    const list = rows.length ? rows : d > today ? D.tpl.filter(x => x.lane !== 'x').map(x => ({ template_id: x.id, lane: x.lane, title: x.title, detail: x.detail, at_time: x.at_time, status: 'plan', prog_goal: x.auto_need })) : [];
+    const list = rows.length ? rows : d > today ? D.tpl.map(x => ({ template_id: x.id, lane: x.lane, title: x.title, detail: x.detail, at_time: x.at_time, status: 'plan', prog_goal: x.auto_need })) : [];
     list.forEach(x => {
       const ts = x.at_time ? at(d, x.at_time.slice(0, 5)) : at(d, '23:00');
       let s = x.status;
@@ -172,7 +175,7 @@ export async function supervisionView(sb, isOn = () => true) {
       out.push({ k: 't' + (x.id || x.title), id: x.id, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
     });
     // all X sessions of the day → one grouped row
-    const xr = D.xs.filter(r => r.day === d);
+    const xr = d < '2026-12-01' ? D.xs.filter(r => r.day === d) : []; // Gian's tracked sessions (he left Nov 30)
     if (xr.length) {
       const sum = k => xr.reduce((a, r) => a + (+r[k] || 0), 0);
       const full = r => +r.c_posts >= +r.posts && +r.c_replies >= +r.replies && +r.c_likes >= +r.likes && +r.c_follows >= +r.follows;
@@ -190,7 +193,7 @@ export async function supervisionView(sb, isOn = () => true) {
   const bar = ([l, h, n]) => `<div class="sx-bar${h >= n ? ' f' : ''}"><small><span>${l}</span><b>${h}/${n}</b></small><i><em style="width:${pct(h, n)}%"></em></i></div>`;
   const clean = t => String(t || '').split('\n').map(l => l.replace(/^\s*\d{1,2}:\d{2}\s*(am|pm)?\s*[·:-]?\s*/i, '').trim()).filter(Boolean);
   const summaryOf = it => it.report?.summary || (it.need && it.s === 'blocked' ? '🙋 ' + it.need : clean(it.note).pop() || it.detail || '');
-  const TABN = { phone: '🕹 Phone control', tinder: '🔥 Tinder page', snap: '👻 Snapchat page', photos: '📸 Photos', plan: '📋 My plan', notes: '📓 Notes', todo: '🎯 To-do', twitter: '🐦 Twitter', shop: '👕 Shop' };
+  const TABN = { gym: '💪 Gym', mega: '🗄 Mega', phone: '🕹 Phone control', tinder: '🔥 Tinder page', snap: '👻 Snapchat page', photos: '📸 Photos', plan: '📋 My plan', notes: '📓 Notes', todo: '🎯 To-do', twitter: '🐦 Twitter', shop: '👕 Shop' };
   const guideHtml = g => link(g).replace(/\{tab:([a-z]+)\}/g, (m, t) => `<button class="sx-tab" data-go="${t}">${TABN[t] || t} ›</button>`);
   const detail = it => {
     const r = it.report || {}, log = clean(it.note).filter(l => l !== r.summary);
@@ -213,7 +216,7 @@ export async function supervisionView(sb, isOn = () => true) {
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
   const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];
-  const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['core', '🚀 Autopilot']];
+  const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['gym', '💪 Gym'], ['mega', '🗄 Mega'], ['core', '🚀 Autopilot']];
   const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
   const rank = { blocked: 0, late: 1, missed: 1, doing: 2, now: 2, later: 3, plan: 3, done: 4, skip: 5 };
   const dayTitle = d => d === today ? 'Today' : d === shift(today, 1) ? 'Tomorrow' : d === shift(today, -1) ? 'Yesterday' : D_(d, { weekday: 'long' });
@@ -241,6 +244,8 @@ export async function supervisionView(sb, isOn = () => true) {
         <div class="sx-side">
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
             ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
+          <div class="sx-box"><h3>🧭 All pages</h3><div class="sx-hub">${GO.map(([k, l]) => `<button class="sx-tab" data-go="${k}">${l}</button>`).join('')}</div></div>
+          ${(() => { const q = {}; D.xq.filter(x => !x.posted_at).forEach(x => { q[x.account] = (q[x.account] || 0) + 1; }); const ks = Object.keys(q); return `<div class="sx-box"><h3>🐦 X posts waiting<span>${ks.reduce((a, k) => a + q[k], 0)}</span></h3>${ks.map(k => `<div class="sx-it"><b>@${esc(k)}</b><p>${q[k]} scheduled post${q[k] > 1 ? 's' : ''} not out yet</p></div>`).join('') || '<div class="sx-empty">All scheduled X posts are out ✅</div>'}<button class="sx-lk" data-go="twitter">Open Twitter page ›</button></div>`; })()}
           <div class="sx-box"><h3>🎯 My to-do<span>${D.todos.length}</span></h3>
             ${TDB.map(([k, l]) => { const it = D.todos.filter(x => (x.bucket || 'today') === k); return it.length ? `<details class="sx-tdg" data-tdg="${k}"${svTd[k] ? ' open' : ''}><summary>${l}<span>${it.length}</span></summary>${it.map(x => `<label class="sx-td"><input type="checkbox" data-todo="${x.id}"><span>${link(x.title)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</span></label>`).join('')}</details>` : ''; }).join('') || '<div class="sx-empty">🎉 Nothing left.</div>'}
             <button class="sx-lk" data-go="todo">Open full to-do ›</button></div>

@@ -38,6 +38,7 @@ const CSS = `
 .sx-job.open{border-color:var(--pk);box-shadow:0 8px 24px -16px var(--pink)}.sx-job.open .go{transform:rotate(180deg)}
 .sx-dt{padding:0 16px}.sx-job.open .sx-dt{padding:2px 16px 16px;border-top:1px solid var(--line)}
 .sx-guide{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}.sx-guide summary{cursor:pointer;font-weight:800;font-size:13.5px}.sx-guide .g{white-space:pre-wrap;font-size:13.5px;line-height:1.55;margin-top:8px}
+.sx-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.sx-chips i{font-style:normal;font-size:11.5px;padding:2px 7px;border-radius:99px;background:var(--blush);color:var(--muted)}.sx-chips i b{color:var(--ink)}.sx-chips i.f{background:rgba(52,195,143,.15)}
 .sx-hub{display:flex;flex-wrap:wrap;gap:6px}.sx-hub .sx-tab{margin:0;padding:6px 10px}
 .sx-tab{border:1px solid var(--pink);background:var(--pink-soft);color:var(--pink-deep);border-radius:9px;padding:2px 9px;font-size:12.5px;font-weight:700;cursor:pointer;margin:0 2px}
 .sx-ta{width:100%;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
@@ -170,9 +171,9 @@ export async function supervisionView(sb, isOn = () => true) {
       if (s === 'skipped') s = 'skip';
       else if (s === 'todo') s = d < today ? 'missed' : now > ts + 2 * 3600e3 ? 'late' : now >= ts - 15 * 60e3 ? 'now' : 'later';
       if (x.need && !x.need_done_at && s !== 'done') s = 'blocked';
-      const bars = x.prog_goal > 1 ? [['Progress', x.prog_have || 0, x.prog_goal]] : [];
+      const st = x.report && x.report.stats; const bars = st ? Object.entries(st).filter(([, v]) => Array.isArray(v) && +v[1] > 0).map(([l, v]) => [l, +v[0] || 0, +v[1]]) : x.prog_goal > 1 ? [['Progress', x.prog_have || 0, x.prog_goal]] : [];
       const tp = D.tpl.find(t => t.id === x.template_id);
-      out.push({ k: 't' + (x.id || x.title), id: x.id, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
+      out.push({ k: 't' + (x.id || x.title), id: x.id, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, chips: st ? bars : null, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
     });
     // all X sessions of the day → one grouped row
     const xr = d < '2026-12-01' ? D.xs.filter(r => r.day === d) : []; // Gian's tracked sessions (he left Nov 30)
@@ -212,7 +213,7 @@ export async function supervisionView(sb, isOn = () => true) {
     const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], open = svOpen.has(it.k);
     const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
     return `<div class="sx-job s-${it.s}${open ? ' open' : ''}" style="--lc:${L[2]}"><div class="sx-row" data-k="${esc(it.k)}">
-      <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span></div>
+      <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
   const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];

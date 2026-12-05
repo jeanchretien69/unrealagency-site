@@ -179,7 +179,7 @@ export async function supervisionView(sb, isOn = () => true) {
       if (x.need && !x.need_done_at && s !== 'done') s = 'blocked';
       const st = x.report && x.report.stats; const bars = st ? Object.entries(st).filter(([, v]) => Array.isArray(v) && +v[1] > 0).map(([l, v]) => [l, +v[0] || 0, +v[1]]) : x.prog_goal > 1 ? [['Progress', x.prog_have || 0, x.prog_goal]] : [];
       const tp = D.tpl.find(t => t.id === x.template_id);
-      out.push({ k: 't' + (x.id || x.title), id: x.id, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, chips: st ? bars : null, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
+      out.push({ k: 't' + (x.id || x.title), id: x.id, seq: x.seq, tid: tp?.id, guide: tp?.guide || '', report: x.report || null, ts, lane: x.lane, title: x.title, detail: x.detail, s, bars, chips: st ? bars : null, note: x.note, need: x.need && !x.need_done_at ? x.need : '' });
     });
     // all X sessions of the day → one grouped row
     const xr = d < '2026-12-01' ? D.xs.filter(r => r.day === d) : []; // Gian's tracked sessions (he left Nov 30)
@@ -219,7 +219,7 @@ export async function supervisionView(sb, isOn = () => true) {
     const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], open = svOpen.has(it.k);
     const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
     return `<div class="sx-job s-${it.s}${open ? ' open' : ''}" style="--lc:${L[2]}"><div class="sx-row" data-k="${esc(it.k)}">
-      ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${i != null ? `#${i + 1} · ` : ''}${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
+      ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${it.seq ? `#${it.seq} · ` : ''}${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
   const svArch = window._svArch || (window._svArch = {});

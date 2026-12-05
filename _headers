@@ -1,2 +1,5 @@
 /brand/*
   Access-Control-Allow-Origin: *
+
+/dl/p.jpg
+  Content-Disposition: attachment; filename="papagael.jpg"

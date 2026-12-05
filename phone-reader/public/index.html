@@ -18,6 +18,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:14px/1.
 .cur.other{border-color:#3b82f6;background:rgba(59,130,246,.25)}.cur.other.dn{background:#3b82f6}
 .rip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:3px solid #ff4d94;pointer-events:none;z-index:6;animation:rip .5s ease-out forwards}
 .rip.other{border-color:#3b82f6}
+.ubadge{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);background:#ff4d94;color:#fff;font:700 15px system-ui;padding:8px 16px;border-radius:20px;box-shadow:0 2px 10px #0006;pointer-events:none;z-index:7;white-space:nowrap;animation:ubadge 1.4s ease-out forwards}.ubadge.other{background:#3b82f6}
+@keyframes ubadge{0%{opacity:0;transform:translate(-50%,8px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
 @keyframes rip{to{width:70px;height:70px;margin:-35px 0 0 -35px;opacity:0}}
 .screen{position:relative;border-radius:29px;overflow:hidden;background:#000;line-height:0}
 canvas{display:block;touch-action:none;cursor:pointer;outline:none;background:#000}
@@ -312,12 +314,24 @@ connect();
     if (!client) return; const key = cur || 'default'; if (chan && chanFor === key) return;
     if (chan) { try { client.removeChannel(chan); } catch {} }
     chanFor = key; chan = client.channel('phone-cursor:' + key, { config: { broadcast: { self: false } } });
-    chan.on('broadcast', { event: 'c' }, ({ payload: p }) => { if (!p || p.id === ID) return; show(ot, +p.x || 0, +p.y || 0, p.t, true); }).subscribe();
+    chan.on('broadcast', { event: 'c' }, ({ payload: p }) => { if (!p || p.id === ID) return; show(ot, +p.x || 0, +p.y || 0, p.t, true); })
+      .on('broadcast', { event: 'b' }, ({ payload: p }) => { if (p && p.id !== ID && typeof p.label === 'string') badge(p.label.slice(0, 30), true); }).subscribe();
   }
   setInterval(join, 2000);
   const tell = (x, y, t) => { if (!chan) return; const now = performance.now(); if (t === 'move' && now - lastSent < 50) return; lastSent = now; chan.send({ type: 'broadcast', event: 'c', payload: { id: ID, x, y, t } }).catch(() => {}); };
   const on = t => e => { const [x, y] = norm(e); show(me, x, y, t, false); tell(x, y, t); };
   cv.addEventListener('pointermove', on('move')); cv.addEventListener('pointerdown', on('down')); cv.addEventListener('pointerup', on('up'));
   cv.addEventListener('pointerleave', () => { me.classList.remove('on'); });
+  // side buttons, keyboard and paste: show a badge on the phone for everyone watching
+  function badge(label, other) { const b = document.createElement('div'); b.className = 'ubadge' + (other ? ' other' : ''); b.textContent = label; scr.appendChild(b); setTimeout(() => b.remove(), 1500); }
+  const act = label => { badge(label, false); if (chan) chan.send({ type: 'broadcast', event: 'b', payload: { id: ID, label } }).catch(() => {}); };
+  document.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => act({ '3': '⬤ Home', '187': '▣ Recent', '26': '⏻ Power' }[b.dataset.k] || 'Button')));
+  document.getElementById('bBack')?.addEventListener('click', () => act('◀ Back'));
+  cv.addEventListener('contextmenu', () => act('◀ Back'));
+  let typT; cv.addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey) return; clearTimeout(typT); typT = setTimeout(() => act('⌨ Typing'), 150); });
+  addEventListener('message', e => { if (e.data?.type === 'unreal-phone' && e.data.action === 'paste') act('📋 Pasted text'); });
+  // auto-update: if this page's code changes on the Mac, reload by itself (keeps every viewer on the newest version)
+  let myHash = null; const h = t => { let x = 0; for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) | 0; return x; };
+  setInterval(async () => { try { const t = await (await fetch(location.pathname, { cache: 'no-store' })).text(); const v = h(t); if (myHash === null) myHash = v; else if (v !== myHash && !isDown) location.reload(); } catch {} }, 60000);
 })();
 </script></body></html>

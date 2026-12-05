@@ -24,7 +24,7 @@ export const SIGNS = [
   'Stories de camions, machinerie, chantier, ferme, garage',
   'Bio avec une ville de région + char / truck (ex. Saint-François-Xavier-de-Brompton, Camaro, Cummins)',
   'Spotlight / stories de pick-up, motoneige, VTT, moto, garage (ex. Bibeaud69, Jessy Bujold, Elmecano1)',
-  'Pages de ville / comptes « Student Qc », « Saguenay Saguenay » = pas des vrais gars → X « I don\'t know this person »',
+  'Drapeau gay 🏳️‍🌈 dans le nom, photo en chest ou gars qui veut des nudes → X « I don\'t know this person »',
 ];
 export const ROUTINE = [
   'Ouvrir le profil avant d\'ajouter (stories + bio)',
@@ -38,9 +38,9 @@ export const CLIENTS = [
   { n: 'Jessy Bujold', h: 'jessyb411', job: 'Motoneige, VTT, chasse · 2 905 followers', tag: 'fit', d: 'Dec 5' },
   { n: 'Elmecano1', h: 'elmecano1', job: 'Moto / mécano · 1 615 followers', tag: 'fit', d: 'Dec 5' },
   { n: 'Christo Desbiens', h: 'cica_officiel23', job: '40+ amis en commun · ajouté', tag: 'fit', d: 'Dec 5' },
-  { n: 'Student Qc', job: 'Page, pas un vrai gars — retiré', tag: 'watch', d: 'Dec 5' },
-  { n: 'Saguenay Saguenay', job: 'Page de ville — retiré', tag: 'watch', d: 'Dec 5' },
-  { n: 'Ramsy', job: 'Retiré (« I don\'t know this person »)', tag: 'watch', d: 'Dec 5' },
+  { n: 'Student Qc', job: 'Drapeau gay / pas la cible — retiré', tag: 'watch', d: 'Dec 5' },
+  { n: 'Saguenay Saguenay', job: 'En chest / nudes — retiré', tag: 'watch', d: 'Dec 5' },
+  { n: 'Ramsy', job: 'En chest / nudes — retiré', tag: 'watch', d: 'Dec 5' },
   { n: 'Trucker_Matt', job: 'Camionneur', tag: 'fit', d: 'Dec 3' },
   { n: 'Liam', h: 'donovanracing', job: 'Country boy · Camaro Z28, Cummins 2018 · région Brompton · 24 ans', tag: 'fit', d: 'Dec 3' },
   { n: 'Zach 🚜🐄', job: 'Fermier', tag: 'fit', d: 'Dec 3' },

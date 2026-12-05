@@ -34,11 +34,11 @@ export const ROUTINE = [
 
 // tag: 'fit' = bon fit, 'check' = à valider (stories), 'watch' = pas le bon profil
 export const CLIENTS = [
-  { n: 'El Brunosss CUSTOM', h: 'elbrunosss', job: 'Modif de chars (esthétique + perf) · 10+ amis en commun · ajouté par Claude', tag: 'fit', d: 'Dec 5' },
-  { n: 'Antoine Breault', h: 'antoine20090923', job: 'VTT mais né en 2009 = mineur — jamais', tag: 'watch', d: 'Dec 5' },
-  { n: 'Dennis', h: 'gimmeabeeror2', job: 'Bio « 16 » = mineur — jamais', tag: 'watch', d: 'Dec 5' },
-  { n: 'That Mxz Guy', h: 'herman2557', job: 'Motoneige mais photo en chest — non', tag: 'watch', d: 'Dec 5' },
-  { n: 'Saël Leconte Emmanuel', job: '19 ans, photos gym en chest — non', tag: 'watch', d: 'Dec 5' },
+  { acc: 'phil', n: 'El Brunosss CUSTOM', h: 'elbrunosss', job: 'Modif de chars (esthétique + perf) · 10+ amis en commun · ajouté par Claude', tag: 'fit', d: 'Dec 5' },
+  { acc: 'phil', n: 'Antoine Breault', h: 'antoine20090923', job: 'VTT mais né en 2009 = mineur — jamais', tag: 'watch', d: 'Dec 5' },
+  { acc: 'phil', n: 'Dennis', h: 'gimmeabeeror2', job: 'Bio « 16 » = mineur — jamais', tag: 'watch', d: 'Dec 5' },
+  { acc: 'phil', n: 'That Mxz Guy', h: 'herman2557', job: 'Motoneige mais photo en chest — non', tag: 'watch', d: 'Dec 5' },
+  { acc: 'phil', n: 'Saël Leconte Emmanuel', job: '19 ans, photos gym en chest — non', tag: 'watch', d: 'Dec 5' },
   { n: 'Bibeaud69', h: 'bibeaud666', job: 'Pick-up, spotlight de char · Au île moukmouk · a ajouté back + écrit « T ki »', tag: 'fit', d: 'Dec 5' },
   { n: 'Jessy Bujold', h: 'jessyb411', job: 'Motoneige, VTT, chasse · 2 905 followers', tag: 'fit', d: 'Dec 5' },
   { n: 'Elmecano1', h: 'elmecano1', job: 'Moto / mécano · 1 615 followers', tag: 'fit', d: 'Dec 5' },
@@ -100,18 +100,24 @@ const CSS = `
 .sn-v .play{font-size:15px;border:0;border-radius:999px;padding:10px 18px;background:#e2367f;color:#fff;cursor:pointer}
 .sn-v b{display:block;margin-top:8px;font-size:14px}.sn-v small{opacity:.65}
 .sn-count{font-size:13px;opacity:.7}
+.sn-acc{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.sn-acc button{flex:1;min-width:150px;border:2px solid rgba(127,127,127,.3);background:transparent;color:inherit;border-radius:14px;padding:12px;font-size:15px;font-weight:700;cursor:pointer}.sn-acc button.on{background:#e2367f;border-color:#e2367f;color:#fff}.sn-acc small{display:block;font-weight:500;opacity:.75;font-size:12px}
 @media (max-width:760px){.sn-two{grid-template-columns:1fr}.sn-search{max-width:none}}
 `;
 
-export function snapchatView(sb) {
+export const ACCOUNTS = { gael: ['📱 Snap Gaël', 'ton iPhone'], phil: ['📱 Snap Philippe', 'Phone Philippe (Samsung)'] };
+export function snapchatView(sb, accIn) {
   const v = document.getElementById('view');
+  let acc = accIn || (() => { try { return localStorage.getItem('sn-acc') || 'gael'; } catch (e) { return 'gael'; } })();
+  if (!ACCOUNTS[acc]) acc = 'gael';
+  const CL = CLIENTS.filter(c => (c.acc || 'gael') === acc), VI = VIDEOS.filter(x => (x.acc || 'gael') === acc);
   if (!document.getElementById('snCss')) { const st = document.createElement('style'); st.id = 'snCss'; st.textContent = CSS; document.head.appendChild(st); }
   let filter = 'all', q = '';
   const blobs = {};
   const rows = list => list.map(([i, b, s]) => `<div class="sn-row"><span class="i">${i}</span><div><b>${esc(b)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div></div>`).join('');
-  const count = t => CLIENTS.filter(c => c.tag === t).length;
+  const count = t => CL.filter(c => c.tag === t).length;
 
   v.innerHTML = `
+    <div class="sn-acc">${Object.entries(ACCOUNTS).map(([k, [t, sub]]) => `<button type="button" data-acc="${k}" class="${k === acc ? 'on' : ''}">${t}<small>${sub} · ${CLIENTS.filter(c => (c.acc || 'gael') === k).length} clients</small></button>`).join('')}</div>
     <div class="sn-note">👻 Avant d'ajouter un gars sur Snap : ouvre son profil, regarde ses stories et sa bio. On garde seulement les vrais gars de région avec une job.</div>
     <div class="sn-two">
       <div class="card sn-card sn-want"><h3>✅ On veut</h3>${rows(WANT)}</div>
@@ -121,12 +127,12 @@ export function snapchatView(sb) {
       <div class="card sn-card"><h3>🔎 Signes à repérer</h3><ul>${SIGNS.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
       <div class="card sn-card"><h3>🔁 Routine</h3><ol>${ROUTINE.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>
     </div>
-    <div class="sn-h"><h2>🎥 Vidéos</h2><span class="sn-count">${VIDEOS.length} enregistrement${VIDEOS.length > 1 ? 's' : ''}</span></div>
-    <div class="sn-vids">${VIDEOS.map((x, i) => `
+    <div class="sn-h"><h2>🎥 Vidéos</h2><span class="sn-count">${VI.length} enregistrement${VI.length > 1 ? 's' : ''}</span></div>
+    <div class="sn-vids">${VI.length ? '' : '<p class="sn-count">Pas encore de vidéo pour ce Snap.</p>'}${VI.map((x, i) => `
       <div class="card sn-v"><div class="ph" data-i="${i}"><button type="button" class="play">▶ Play</button></div>
       <b>${esc(x.t)}</b><small>${esc(x.dur)}</small></div>`).join('')}</div>
     <div class="sn-h"><h2>👥 Clients revus</h2>
-      <button type="button" class="sn-chip" data-f="all">Tous (${CLIENTS.length})</button>
+      <button type="button" class="sn-chip" data-f="all">Tous (${CL.length})</button>
       <button type="button" class="sn-chip" data-f="fit">✅ Bons fits (${count('fit')})</button>
       <button type="button" class="sn-chip" data-f="check">🔎 À valider (${count('check')})</button>
       <button type="button" class="sn-chip" data-f="watch">👀 Pas le bon profil (${count('watch')})</button>
@@ -135,7 +141,7 @@ export function snapchatView(sb) {
 
   const drawList = () => {
     const s = q.trim().toLowerCase();
-    const list = CLIENTS.filter(c => (filter === 'all' || c.tag === filter) && (!s || (c.n + ' ' + (c.h || '') + ' ' + c.job).toLowerCase().includes(s)));
+    const list = CL.filter(c => (filter === 'all' || c.tag === filter) && (!s || (c.n + ' ' + (c.h || '') + ' ' + c.job).toLowerCase().includes(s)));
     v.querySelector('#snList').innerHTML = list.map(c => `
       <div class="card sn-cl"><div class="top"><div><b>${esc(c.n)}</b>${c.h ? `<div class="hd">@${esc(c.h)}</div>` : ''}</div><span class="sn-tag ${TAGS[c.tag][1]}">${TAGS[c.tag][0]}</span></div>
       <p>${esc(c.job)}</p></div>`).join('') || '<p class="sn-count">Aucun résultat.</p>';
@@ -144,9 +150,10 @@ export function snapchatView(sb) {
   v.querySelectorAll('.sn-chip').forEach(b => b.onclick = () => { filter = b.dataset.f; drawList(); });
   v.querySelector('.sn-search').oninput = e => { q = e.target.value; drawList(); };
   drawList();
+  v.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { try { localStorage.setItem('sn-acc', b.dataset.acc); } catch (e) {} snapchatView(sb, b.dataset.acc); });
 
   v.querySelectorAll('.sn-v .ph').forEach(ph => ph.querySelector('.play').onclick = async () => {
-    const x = VIDEOS[+ph.dataset.i];
+    const x = VI[+ph.dataset.i];
     ph.innerHTML = '<small style="color:#fff;opacity:.7">Chargement…</small>';
     try {
       if (!blobs[x.key]) {

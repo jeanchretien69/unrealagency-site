@@ -1006,6 +1006,13 @@
   .mg-acts{display:flex;gap:6px;flex:none}.mg-acts .btn{padding:7px 11px}
   .mg-folders{display:flex;gap:8px;flex-wrap:wrap}.mg-fc{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line,#f3c6d8);background:var(--card,#fff);color:var(--ink,#111);border-radius:999px;padding:8px 14px;cursor:pointer}.mg-fc span{opacity:.55;font-weight:600;margin-left:3px}.mg-fc.on{background:var(--pink,#ff4d94);border-color:var(--pink,#ff4d94);color:#fff}.mg-fc.on span{opacity:.85}.mg-fc.add{border-style:dashed;opacity:.8}
   .mg-th{position:relative;flex:none;width:72px;height:128px;border-radius:10px;overflow:hidden;background:#111;cursor:pointer}.mg-th img{width:100%;height:100%;object-fit:cover;display:block}.mg-th b{position:absolute;left:5px;top:5px;background:var(--pink,#ff4d94);color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:2px 6px;line-height:1.2}.mg-th i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;opacity:.6}
+  .mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:16px 14px;margin-bottom:10px}
+  .mg-card{display:block!important;padding:0!important;border:0!important}.mg-card .mg-th{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.12)}.mg-card .mg-th b{font-size:14px;left:7px;top:7px;padding:3px 8px}
+  .mg-ca{position:absolute;right:6px;top:6px;display:flex;gap:5px;opacity:0;transition:opacity .15s}.mg-card:hover .mg-ca{opacity:1}.mg-ca button{width:30px;height:30px;border-radius:9px;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:14px}
+  .mg-card .mg-pls{justify-content:center;margin-top:9px}
+  .mg-lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:grid;place-items:center;padding:16px}.mg-lb video{max-height:92vh;max-width:96vw;border-radius:12px;background:#000}.mg-lb .x{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
+  @media (hover:none){.mg-ca{opacity:.9}}
+  @media (max-width:640px){.mg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.mg-card .mg-pls{gap:3px}.mg-card .mg-pl{width:23px;height:23px;border-radius:7px}.mg-card .mg-pl svg{width:14px;height:14px}.mg-ca button{width:26px;height:26px;font-size:12px}}
   .mg-num{display:inline-block;background:var(--pink,#ff4d94);color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px;margin-right:6px;vertical-align:2px}
   .mg-pls{display:flex;gap:6px;margin-top:8px}.mg-pl{width:28px;height:28px;border-radius:8px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;filter:grayscale(1);opacity:.45;transition:.15s;position:relative}.mg-pl.on{filter:none;opacity:1}.mg-pl.on::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#22c55e;color:#fff;font-size:9px;font-weight:900;line-height:13px;text-align:center}.mg-pl svg{width:17px;height:17px;display:block}
   .mg-pl[data-p=snap]{background:#FFFC00}.mg-pl[data-p=ig]{background:linear-gradient(45deg,#f9a825,#e1306c 50%,#833ab4)}.mg-pl[data-p=yt]{background:#FF0000}.mg-pl[data-p=fb]{background:#1877F2}
@@ -3265,21 +3272,27 @@ async function megaList(){
     ['ig', 'Instagram', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>'],
     ['yt', 'YouTube', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M9.5 7.5v9l7.5-4.5z"/></svg>'],
     ['fb', 'Facebook', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.7v3h2.6V21z"/></svg>']];
-  box.innerHTML = `<div class="mg-sub" style="margin-bottom:8px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>` + (files.map(f => { const name = megaName(f.key), d = megaDir(f.key), v = isVid(name), on = marks[f.key] || []; return `<div class="mg-row" data-k="${esc(f.key)}">
-      ${v ? `<div class="mg-th" data-a="view" title="Play"><i>…</i></div>` : `<div class="mg-ic">${megaIcon(name)}</div>`}<div class="mg-main"><div class="mg-n">${v ? `<span class="mg-num">#${num[f.key]}</span>` : ''}${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div>${v ? `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>` : ''}<div class="mg-pv"></div></div>
-      <div class="mg-acts">${/\.(mp4|mov|m4v|webm|jpe?g|png|gif|webp|mp3|m4a|pdf)$/i.test(name) ? '<button class="btn ghost" data-a="view">▶ View</button>' : ''}<button class="btn ghost" data-a="dl">⬇</button><button class="btn ghost" data-a="del">🗑</button></div></div>`; }).join('') || `<p class="mg-sub">${megaFolder ? 'This folder is empty. Drop files above to add them here.' : 'Empty. Upload your first file above.'}</p>`);
+  const plsHtml = (k) => { const on = marks[k] || []; return `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>`; };
+  const vids = files.filter(f => isVid(megaName(f.key))), others = files.filter(f => !isVid(megaName(f.key)));
+  box.innerHTML = `<div class="mg-sub" style="margin-bottom:10px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>`
+    + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th" data-a="view" title="Play #${num[f.key]}"><i>…</i><b>#${num[f.key]}</b><span class="mg-ca"><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
+    + others.map(f => { const name = megaName(f.key), d = megaDir(f.key); return `<div class="mg-row" data-k="${esc(f.key)}">
+      <div class="mg-ic">${megaIcon(name)}</div><div class="mg-main"><div class="mg-n">${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div><div class="mg-pv"></div></div>
+      <div class="mg-acts">${/\.(jpe?g|png|gif|webp|mp3|m4a|pdf)$/i.test(name) ? '<button class="btn ghost" data-a="view">▶ View</button>' : ''}<button class="btn ghost" data-a="dl">⬇</button><button class="btn ghost" data-a="del">🗑</button></div></div>`; }).join('')
+    + (files.length ? '' : `<p class="mg-sub">${megaFolder ? 'This folder is empty. Drop files above to add them here.' : 'Empty. Upload your first file above.'}</p>`);
   // platform ticks
   box.querySelectorAll('.mg-pl').forEach(b => b.onclick = async () => { const key = b.closest('.mg-row').dataset.k, p = b.dataset.p, cur = marks[key] || [];
     const next = cur.includes(p) ? cur.filter(x => x !== p) : [...cur, p]; b.classList.toggle('on', next.includes(p));
     const { error } = await sb.from('mega_marks').upsert({ key, done_on: next, updated_at: new Date().toISOString() }); if (error) { b.classList.toggle('on', cur.includes(p)); return toast(error.message); } marks[key] = next; });
   // middle-frame previews (made once per device, then cached)
   const thumbs = [...box.querySelectorAll('.mg-th')];
-  const makeThumb = async el => { const key = el.closest('.mg-row').dataset.k, ck = 'mgth:' + key;
+  try { Object.keys(localStorage).filter(k => k.startsWith('mgth:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  const makeThumb = async el => { const key = el.closest('.mg-row').dataset.k, ck = 'mgth2:' + key;
     try { const c = localStorage.getItem(ck); if (c) { el.querySelector('i').outerHTML = `<img src="${c}" alt="">`; return; } } catch (e) {}
     try { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); const u = (await r.json()).url + '&inline';
       const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.src = u;
       await new Promise((ok, no) => { vd.onloadedmetadata = () => { vd.currentTime = (vd.duration || 2) / 2; }; vd.onseeked = ok; vd.onerror = no; setTimeout(no, 20000); });
-      const cv = document.createElement('canvas'), w = 180; cv.width = w; cv.height = Math.round(w * vd.videoHeight / vd.videoWidth) || 320; cv.getContext('2d').drawImage(vd, 0, 0, cv.width, cv.height);
+      const cv = document.createElement('canvas'), w = 360; cv.width = w; cv.height = Math.round(w * vd.videoHeight / vd.videoWidth) || 320; cv.getContext('2d').drawImage(vd, 0, 0, cv.width, cv.height);
       const img = cv.toDataURL('image/jpeg', .72); vd.removeAttribute('src'); vd.load();
       el.querySelector('i').outerHTML = `<img src="${img}" alt="">`; try { localStorage.setItem(ck, img); } catch (e) {}
     } catch (e) { const i = el.querySelector('i'); if (i) i.textContent = '🎬'; } };
@@ -3288,8 +3301,9 @@ async function megaList(){
   thumbs.forEach(t => io ? io.observe(t) : (q.push(t), pump()));
   box.querySelectorAll('.mg-row').forEach(row => { const key = row.dataset.k, name = megaName(key);
     const link = async () => { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); if (!r.ok) throw new Error('link failed'); return (await r.json()).url; };
-    row.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const a = b.dataset.a;
+    row.querySelectorAll('[data-a]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const a = b.dataset.a;
       try {
+        if (a === 'view' && row.classList.contains('mg-card')) { const u = (await link()) + '&inline'; const lb = document.createElement('div'); lb.className = 'mg-lb'; lb.innerHTML = `<button class="x" aria-label="Close">✕</button><video src="${u}" controls playsinline autoplay></video>`; const close = () => { lb.querySelector('video').pause(); lb.remove(); document.removeEventListener('keydown', esc1); }; const esc1 = e => { if (e.key === 'Escape') close(); }; lb.onclick = e => { if (e.target === lb || e.target.classList.contains('x')) close(); }; document.addEventListener('keydown', esc1); document.body.appendChild(lb); return; }
         if (a === 'dl') { const u = await link(); const x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
         else if (a === 'view') { const pv = row.querySelector('.mg-pv'); if (pv.innerHTML) { pv.innerHTML = ''; return; } const u = (await link()) + '&inline';
           pv.innerHTML = /\.(mp4|mov|m4v|webm)$/i.test(name) ? `<video src="${u}" controls playsinline autoplay></video>` : /\.(mp3|m4a)$/i.test(name) ? `<audio src="${u}" controls autoplay></audio>` : /\.pdf$/i.test(name) ? `<iframe src="${u}"></iframe>` : `<img src="${u}">`; }

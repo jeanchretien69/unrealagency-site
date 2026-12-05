@@ -105,6 +105,7 @@ const CSS = `
 .sx-box{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px}
 .sx-box h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px}
 .sx-box h3 span{margin-left:auto;font-size:12px;background:var(--cd2);border-radius:999px;padding:2px 9px;color:var(--mu)}
+.sx-fshots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.sx-fshots img{width:72px;height:128px;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#000}.sx-fwhy{opacity:.7;font-size:12.5px}.sx-fd{border:2px solid #f5a524}
 .sx-box.need{border:2px solid var(--bad);background:var(--badbg)}
 .sx-it{padding:10px 0;border-top:1px solid var(--ln);font-size:13px;line-height:1.45}.sx-it:first-of-type{border-top:0;padding-top:0}
 .sx-it b{display:block;font-size:13.5px}.sx-it p{margin:3px 0 8px}
@@ -155,7 +156,7 @@ export async function supervisionView(sb, isOn = () => true) {
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today }); await sb.rpc('ai_autoproof', { p_day: today }).then(() => {}, () => {});
-    const [t, tp, xs, tl, b, td, xq, cp] = await Promise.all([
+    const [t, tp, xs, tl, b, td, xq, cp, fd] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
@@ -164,9 +165,10 @@ export async function supervisionView(sb, isOn = () => true) {
       sb.from('my_todos').select('id,title,bucket,area,note').eq('done', false).order('sort').order('created_at'),
       sb.from('x_plan').select('account,day,posted_at').lte('day', today),
       sb.from('content_posts').select('*').gte('day', from).lte('day', to).order('at_time'),
+      sb.from('tt_findings').select('*').eq('status', 'new').order('at', { ascending: false }),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [], fd: fd.data || [] };
   };
 
   const items = (D, d) => {
@@ -257,6 +259,7 @@ export async function supervisionView(sb, isOn = () => true) {
         <div class="sx-side">
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
             ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
+          ${D.fd.length ? `<div class="sx-box sx-fd"><h3>🔎 TikTok findings<span>${D.fd.length}</span></h3>${D.fd.map(x => `<div class="sx-it" data-fid="${x.id}"><b>${({ fake_shirts: '🚨 Fake shirts', business: '💼 Business', lead: '🎯 Lead', fan: '⭐ Big fan', other: '👀 Weird' })[x.kind] || '👀 ' + esc(x.kind)}${x.handle ? ` · <a href="https://www.tiktok.com/@${encodeURIComponent(x.handle.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(x.handle.replace(/^@/, ''))}</a>` : ''}</b><p>${esc(x.what)}</p>${x.why ? `<p class="sx-fwhy">${esc(x.why)}</p>` : ''}${x.url ? `<p><a href="${esc(x.url)}" target="_blank" rel="noopener">Open on TikTok ›</a></p>` : ''}<div class="sx-fshots">${(x.shots || []).map(k => `<img data-shot="${esc(k)}" alt="">`).join('')}</div><input type="file" accept="image/*" multiple class="sx-fup" data-fid="${x.id}" hidden><button class="sx-btn" data-fdone="${x.id}">✓ Checked</button></div>`).join('')}</div>` : ''}
           <div class="sx-box"><h3>🧭 All pages</h3><div class="sx-hub">${GO.map(([k, l]) => `<button class="sx-tab" data-go="${k}">${l}</button>`).join('')}</div></div>
           ${(() => { const q = {}; D.xq.filter(x => !x.posted_at).forEach(x => { q[x.account] = (q[x.account] || 0) + 1; }); const ks = Object.keys(q); return `<div class="sx-box"><h3>🐦 X posts waiting<span>${ks.reduce((a, k) => a + q[k], 0)}</span></h3>${ks.map(k => `<div class="sx-it"><b>@${esc(k)}</b><p>${q[k]} scheduled post${q[k] > 1 ? 's' : ''} not out yet</p></div>`).join('') || '<div class="sx-empty">All scheduled X posts are out ✅</div>'}<button class="sx-lk" data-go="twitter">Open Twitter page ›</button></div>`; })()}
           <div class="sx-box"><h3>🎯 My to-do<span>${D.todos.length}</span></h3>
@@ -316,6 +319,13 @@ export async function supervisionView(sb, isOn = () => true) {
     { const side = v.querySelector('.sx-side'); if (side && innerWidth > 900) { const t = navH() + stk.offsetHeight + 10; side.style.top = t + 'px'; side.style.maxHeight = (innerHeight - t - 12) + 'px'; } }
     v.querySelectorAll('[data-need]').forEach(b => b.onclick = async e => { e.stopPropagation(); b.disabled = true; const t = D.tasks.find(x => String(x.id) === b.dataset.need); if (t) t.need_done_at = stamp(); sb.from('ai_tasks').update({ need_done_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.need).then(() => {}); fade(b.closest('.sx-it'), recount); });
     v.querySelectorAll('[data-tl]').forEach(b => b.onclick = async () => { b.disabled = true; D.tinder = D.tinder.filter(x => String(x.id) !== b.dataset.tl); sb.from('tinder_leads').update({ stage: b.dataset.s, updated_at: stamp() }).eq('id', b.dataset.tl).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    v.querySelectorAll('[data-fdone]').forEach(b => b.onclick = async () => { b.disabled = true; D.fd = D.fd.filter(x => String(x.id) !== b.dataset.fdone); sb.from('tt_findings').update({ status: 'checked' }).eq('id', b.dataset.fdone).then(() => {}); fade(b.closest('.sx-it'), recount); });
+    { const auth = async () => { const { data: { session } } = await sb.auth.getSession(); return { Authorization: 'Bearer ' + (session?.access_token || '') }; };
+      v.querySelectorAll('img[data-shot]').forEach(async im => { try { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await auth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key: im.dataset.shot }) }); const u = (await r.json()).url + '&inline'; im.src = u; im.onclick = () => window.open(u, '_blank'); } catch (e) {} });
+      // screenshots added by the TikTok chat (file_upload into this input) go to Mega/findings and onto the finding
+      v.querySelectorAll('.sx-fup').forEach(inp => inp.onchange = async () => { const id = inp.dataset.fid, x = D.fd.find(f => String(f.id) === id); const keys = [];
+        for (const f of inp.files) { const key = 'mega/findings/' + id + '-' + Date.now() + '-' + f.name.replace(/[^A-Za-z0-9._-]/g, '_'); const r = await fetch('/api/files/' + key.split('/').map(encodeURIComponent).join('/'), { method: 'PUT', headers: { ...(await auth()), 'Content-Type': f.type || 'image/png' }, body: f }); if (r.ok) keys.push(key); }
+        if (keys.length && x) { x.shots = [...(x.shots || []), ...keys]; await sb.from('tt_findings').update({ shots: x.shots }).eq('id', id); refresh(); } }); }
     v.querySelectorAll('[data-bv]').forEach(b => b.onclick = async () => { b.disabled = true; D.bunny = D.bunny.filter(x => String(x.id) !== b.dataset.bv); sb.from('bunny_videos').update({ status: 'sent', sent_at: stamp(), updated_at: stamp() }).eq('id', b.dataset.bv).then(() => {}); fade(b.closest('.sx-it'), recount); });
     if (first) { svDay = today; setTimeout(() => goDay(today, false), 60); } else { window.scrollTo(0, keepY); const sd = v.querySelector('.sx-side'); if (sd) sd.scrollTop = keepSide; }
   };

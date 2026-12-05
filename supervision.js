@@ -16,6 +16,21 @@ const ST = {
   blocked: ['Needs you', '!'], skip: ['Skipped', '–'], later: ['Later', '○'], plan: ['Planned', '○'],
 };
 const TZ = 'Asia/Bangkok';
+// 📋 Copy prompt: one standard prompt per job = intro + the job's guide + the one closing line that ticks it here
+const jobPrompt = tp => `Job for Gael (Unreal Agency): ${tp.title}${tp.at_time ? ' (planned ' + tp.at_time.slice(0, 5) + ' Bangkok)' : ''}.
+Reply to me in English, short. Things I must do go in **bold**. Load the skill "unreal-job-rules" first.
+Never touch phone network settings, Wi-Fi, Apple ID or account settings. Never post on the model accounts without my OK unless this job says so. Open a NEW Chrome tab for your work and close it when done.
+
+THE JOB:
+${String(tp.guide || tp.detail || '').replace(/\{tab:(\w+)\}/g, 'unrealagency.ai/members#$1').split('\n').filter(l => !/^\s*PROOF\b/i.test(l)).join('\n').trim()}
+
+WHEN I SAY "go" = do one full run.
+
+END OF EVERY RUN — MANDATORY, this is the only way the job gets ticked in Supervision AI (Supabase project ljhpdqttcxwgufcejfor, execute_sql):
+select job_done(${tp.id}, '<1 line with the numbers>', <how many actions>);
+If you can't finish because I must do something:
+select job_blocked(${tp.id}, '<exactly what I must do>');
+Then 3 lines max to me: what you did, numbers, anything I must do (bold).`;
 const workday = (t = Date.now()) => new Date(t - 5 * 3600e3).toLocaleDateString('en-CA', { timeZone: TZ });
 const shift = (d, n) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const D_ = (d, o) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
@@ -209,7 +224,7 @@ export async function supervisionView(sb, isOn = () => true) {
   const detail = it => {
     const r = it.report || {}, log = clean(it.note).filter(l => l !== r.summary);
     return `${it.detail ? `<p class="what">${esc(it.detail)}</p>` : ''}
-      ${it.tid ? `<details class="sx-guide"${it.guide ? '' : ' open'}><summary>📘 How to do this job</summary><div class="g">${it.guide ? guideHtml(it.guide) : '<span class="what">No guide yet.</span>'}</div><button class="sx-lk" data-edit="${it.tid}">✏️ Edit guide</button></details>` : ''}
+      ${it.tid ? `<details class="sx-guide"${it.guide ? '' : ' open'}><summary>📘 How to do this job</summary><div class="g">${it.guide ? guideHtml(it.guide) : '<span class="what">No guide yet.</span>'}</div><button class="sx-lk" data-edit="${it.tid}">✏️ Edit guide</button> <button class="sx-lk" data-prompt="${it.tid}">📋 Copy prompt</button></details>` : ''}
       ${(r.you || []).length || it.need ? `<h4>🙋 For you</h4><div class="you"><ul>${[...(r.you || []), ...(it.need && !(r.you || []).length ? [it.need] : [])].map(x => `<li>${link(x)}</li>`).join('')}</ul></div>` : ''}
       ${(r.people || []).length ? `<h4>👥 People</h4><div class="sx-pp">${r.people.map(p => `<div class="sx-p"><b>${esc(p.n)}${p.ig ? ` · <a href="https://instagram.com/${encodeURIComponent(p.ig)}" target="_blank" rel="noopener">@${esc(p.ig)}</a>` : ''}</b><span class="w">${esc(p.w || '')}</span><small>${esc(p.s || '')}</small></div>`).join('')}</div>` : ''}
       ${(r.done || []).length ? `<h4>✅ What I did</h4><ul>${r.done.map(x => `<li>${link(x)}</li>`).join('')}</ul>` : ''}
@@ -259,6 +274,7 @@ export async function supervisionView(sb, isOn = () => true) {
         <div class="sx-side">
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
             ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
+          ${(() => { const sl = td.filter(x => x.tid && ['now', 'late'].includes(x.s) && Date.now() > x.ts + 3600e3); return sl.length ? `<div class="sx-box need"><h3>🔕 Silent jobs<span>${sl.length}</span></h3><p class="what" style="margin:0 0 8px">Planned 1h+ ago and no chat reported. Open a new chat, paste the prompt, say go.</p>${sl.map(x => `<div class="sx-it"><b>${esc(x.title)}</b><p>planned ${new Date(x.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ })}</p><button class="sx-btn pk" data-prompt="${x.tid}">📋 Copy prompt</button></div>`).join('')}</div>` : ''; })()}
           ${D.fd.length ? `<div class="sx-box sx-fd"><h3>🔎 TikTok findings<span>${D.fd.length}</span></h3>${D.fd.map(x => `<div class="sx-it" data-fid="${x.id}"><b>${({ fake_shirts: '🚨 Fake shirts', business: '💼 Business', lead: '🎯 Lead', fan: '⭐ Big fan', other: '👀 Weird' })[x.kind] || '👀 ' + esc(x.kind)}${x.handle ? ` · <a href="https://www.tiktok.com/@${encodeURIComponent(x.handle.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(x.handle.replace(/^@/, ''))}</a>` : ''}</b><p>${esc(x.what)}</p>${x.why ? `<p class="sx-fwhy">${esc(x.why)}</p>` : ''}${x.url ? `<p><a href="${esc(x.url)}" target="_blank" rel="noopener">Open on TikTok ›</a></p>` : ''}<div class="sx-fshots">${(x.shots || []).map(k => `<img data-shot="${esc(k)}" alt="">`).join('')}</div><input type="file" accept="image/*" multiple class="sx-fup" data-fid="${x.id}" hidden><button class="sx-btn" data-fdone="${x.id}">✓ Checked</button></div>`).join('')}</div>` : ''}
           <div class="sx-box"><h3>🧭 All pages</h3><div class="sx-hub">${GO.map(([k, l]) => `<button class="sx-tab" data-go="${k}">${l}</button>`).join('')}</div></div>
           ${(() => { const q = {}; D.xq.filter(x => !x.posted_at).forEach(x => { q[x.account] = (q[x.account] || 0) + 1; }); const ks = Object.keys(q); return `<div class="sx-box"><h3>🐦 X posts waiting<span>${ks.reduce((a, k) => a + q[k], 0)}</span></h3>${ks.map(k => `<div class="sx-it"><b>@${esc(k)}</b><p>${q[k]} scheduled post${q[k] > 1 ? 's' : ''} not out yet</p></div>`).join('') || '<div class="sx-empty">All scheduled X posts are out ✅</div>'}<button class="sx-lk" data-go="twitter">Open Twitter page ›</button></div>`; })()}
@@ -288,6 +304,7 @@ export async function supervisionView(sb, isOn = () => true) {
       else { svOpen.add(k); job.classList.add('open'); job.querySelector('.sx-dt').innerHTML = detail(it); } };
     v.onclick = async e => {
       const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); document.querySelector(`#side button[data-tab="${g.dataset.go}"]`)?.click(); return; }
+      const pb = e.target.closest('[data-prompt]'); if (pb) { e.stopPropagation(); const tp = D.tpl.find(t => t.id == pb.dataset.prompt); if (!tp) return; const txt = jobPrompt(tp); try { await navigator.clipboard.writeText(txt); pb.textContent = '✅ Copied'; } catch (x) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); pb.textContent = '✅ Copied'; } setTimeout(() => { pb.textContent = '📋 Copy prompt'; }, 2500); return; }
       const ed = e.target.closest('[data-edit]'); if (!ed) return;
       const box = ed.closest('.sx-guide'), tp = D.tpl.find(t => t.id == ed.dataset.edit); if (!box || !tp) return;
       box.querySelector('.g').innerHTML = `<textarea class="sx-ta" rows="10">${esc(tp.guide || '')}</textarea><div style="display:flex;gap:6px;margin-top:6px"><button class="sx-btn pk" data-save>Save</button><button class="sx-btn" data-cancel>Cancel</button></div><small class="what">Tip: {tab:snap} makes a button to the Snapchat page (also phone, tinder, photos, plan, notes, todo, twitter, shop).</small>`;

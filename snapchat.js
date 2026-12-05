@@ -1,5 +1,5 @@
 // 👻 Snapchat tab for members.html — who we add on Snap (and who we don't), the clients reviewed, and the screen recordings.
-// To add a client: push an object in CLIENTS. Videos live in R2 under snap/ (not Mega): upload with PUT /api/files/snap/<name>, then push its key in VIDEOS.
+// To add a client: insert a row in Supabase table snap_clients (acc gael|phil, n, h, job, tag fit|check|watch). Videos live in R2 under snap/ (not Mega): upload with PUT /api/files/snap/<name>, then push its key in VIDEOS.
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -105,11 +105,14 @@ const CSS = `
 `;
 
 export const ACCOUNTS = { gael: ['📱 Snap Gaël', 'ton iPhone'], phil: ['📱 Snap Philippe', 'Phone Philippe (Samsung)'] };
-export function snapchatView(sb, accIn) {
+let DBC = []; // rows from Supabase snap_clients (filled by any Claude chat after a round)
+export async function snapchatView(sb, accIn) {
   const v = document.getElementById('view');
+  try { const { data } = await sb.from('snap_clients').select('acc,n,h,job,tag,d').order('id', { ascending: false }); if (data) DBC = data; } catch (e) {}
+  const ALL = [...DBC, ...CLIENTS];
   let acc = accIn || (() => { try { return localStorage.getItem('sn-acc') || 'gael'; } catch (e) { return 'gael'; } })();
   if (!ACCOUNTS[acc]) acc = 'gael';
-  const CL = CLIENTS.filter(c => (c.acc || 'gael') === acc), VI = VIDEOS.filter(x => (x.acc || 'gael') === acc);
+  const CL = ALL.filter(c => (c.acc || 'gael') === acc), VI = VIDEOS.filter(x => (x.acc || 'gael') === acc);
   if (!document.getElementById('snCss')) { const st = document.createElement('style'); st.id = 'snCss'; st.textContent = CSS; document.head.appendChild(st); }
   let filter = 'all', q = '';
   const blobs = {};
@@ -117,7 +120,7 @@ export function snapchatView(sb, accIn) {
   const count = t => CL.filter(c => c.tag === t).length;
 
   v.innerHTML = `
-    <div class="sn-acc">${Object.entries(ACCOUNTS).map(([k, [t, sub]]) => `<button type="button" data-acc="${k}" class="${k === acc ? 'on' : ''}">${t}<small>${sub} · ${CLIENTS.filter(c => (c.acc || 'gael') === k).length} clients</small></button>`).join('')}</div>
+    <div class="sn-acc">${Object.entries(ACCOUNTS).map(([k, [t, sub]]) => `<button type="button" data-acc="${k}" class="${k === acc ? 'on' : ''}">${t}<small>${sub} · ${ALL.filter(c => (c.acc || 'gael') === k).length} clients</small></button>`).join('')}</div>
     <div class="sn-note">👻 Avant d'ajouter un gars sur Snap : ouvre son profil, regarde ses stories et sa bio. On garde seulement les vrais gars de région avec une job.</div>
     <div class="sn-two">
       <div class="card sn-card sn-want"><h3>✅ On veut</h3>${rows(WANT)}</div>

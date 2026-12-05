@@ -12,7 +12,7 @@ export const LANES = {
   tech: ['🛠', 'Tech', '#7c8cff'], 'personal-brand': ['🎬', 'Papagael', '#ff8a4c'], gym: ['💪', 'Gym', '#34c38f'], tinder: ['🔥', 'Tinder', '#ff6b5f'], business: ['💼', 'Business', '#9aa0a6'], admin: ['🗂', 'Admin', '#9aa0a6'],
 };
 const ST = {
-  done: ['Done', '✓'], doing: ['Working', '●'], now: ['Now', '●'], late: ['Late', '!'], missed: ['Missed', '✕'],
+  done: ['Done', '✓'], doing: ['Working', '●'], now: ['Now', '●'], late: ['No proof yet', '!'], missed: ['Not done', '✕'],
   blocked: ['Needs you', '!'], skip: ['Skipped', '–'], later: ['Later', '○'], plan: ['Planned', '○'],
 };
 const TZ = 'Asia/Bangkok';
@@ -85,7 +85,8 @@ const CSS = `
 .sx-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap;background:var(--cd2);color:var(--mu)}
 .s-done .sx-pill{background:var(--okbg);color:var(--ok)}
 .s-doing .sx-pill,.s-now .sx-pill{background:var(--pink-soft);color:var(--pink-deep)}.s-doing,.s-now{border-color:var(--pk)}.sx-job.s-blocked,.sx-job.s-missed,.sx-job.s-late{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}.sx-job.s-skip{opacity:.5}.sx-job.s-plan{background:transparent;border-style:dashed}
-.s-late .sx-pill,.s-missed .sx-pill,.s-blocked .sx-pill{background:var(--badbg);color:var(--bad)}.s-blocked,.s-missed{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.sx-job.s-late .sx-pill{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#b45309}.sx-job.s-late{border-color:color-mix(in srgb,#f59e0b 55%,transparent)}
+.s-late-x .sx-pill,.s-missed .sx-pill,.s-blocked .sx-pill{background:var(--badbg);color:var(--bad)}.s-blocked,.s-missed{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
 .s-skip{opacity:.5}.s-plan{background:transparent;border-style:dashed}
 .sx-mini{display:inline-block;width:70px;height:6px;border-radius:6px;background:var(--cd2);overflow:hidden;vertical-align:middle;margin-left:8px}.sx-mini em{display:block;height:100%;background:var(--pk)}
 .sx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:200px;max-height:calc(100vh - 210px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
@@ -152,7 +153,7 @@ export async function supervisionView(sb, isOn = () => true) {
   if (!svDay || svDay < from || svDay > to) svDay = today;
 
   const load = async () => {
-    await sb.rpc('ai_fill_day', { p_day: today });
+    await sb.rpc('ai_fill_day', { p_day: today }); await sb.rpc('ai_autoproof', { p_day: today }).then(() => {}, () => {});
     const [t, tp, xs, tl, b, td, xq] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),

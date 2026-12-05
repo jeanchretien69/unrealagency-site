@@ -1005,6 +1005,10 @@
   .mg-ic{font-size:26px;line-height:1}.mg-main{flex:1;min-width:0}.mg-n{font-weight:600;word-break:break-word}
   .mg-acts{display:flex;gap:6px;flex:none}.mg-acts .btn{padding:7px 11px}
   .mg-folders{display:flex;gap:8px;flex-wrap:wrap}.mg-fc{font:inherit;font-weight:700;font-size:14px;border:1.5px solid var(--line,#f3c6d8);background:var(--card,#fff);color:var(--ink,#111);border-radius:999px;padding:8px 14px;cursor:pointer}.mg-fc span{opacity:.55;font-weight:600;margin-left:3px}.mg-fc.on{background:var(--pink,#ff4d94);border-color:var(--pink,#ff4d94);color:#fff}.mg-fc.on span{opacity:.85}.mg-fc.add{border-style:dashed;opacity:.8}
+  .mg-th{position:relative;flex:none;width:72px;height:128px;border-radius:10px;overflow:hidden;background:#111;cursor:pointer}.mg-th img{width:100%;height:100%;object-fit:cover;display:block}.mg-th b{position:absolute;left:5px;top:5px;background:var(--pink,#ff4d94);color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:2px 6px;line-height:1.2}.mg-th i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;opacity:.6}
+  .mg-num{display:inline-block;background:var(--pink,#ff4d94);color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+  .mg-pls{display:flex;gap:6px;margin-top:8px}.mg-pl{width:28px;height:28px;border-radius:8px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;filter:grayscale(1);opacity:.35;transition:.15s;position:relative}.mg-pl.on{filter:none;opacity:1}.mg-pl.on::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#22c55e;color:#fff;font-size:9px;font-weight:900;line-height:13px;text-align:center}.mg-pl svg{width:17px;height:17px;display:block}
+  .mg-pl[data-p=snap]{background:#FFFC00}.mg-pl[data-p=ig]{background:linear-gradient(45deg,#f9a825,#e1306c 50%,#833ab4)}.mg-pl[data-p=yt]{background:#FF0000}.mg-pl[data-p=fb]{background:#1877F2}
   .mg-pv video,.mg-pv img,.mg-pv iframe{width:100%;max-width:720px;max-height:70vh;border-radius:10px;margin-top:10px;background:#000}.mg-pv iframe{height:70vh;background:#fff}.mg-pv audio{width:100%;margin-top:10px}
   .mg-prog{display:flex;gap:10px;align-items:center;font-size:13px;margin-top:10px;text-align:left}.mg-prog span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mg-bar{width:40%;height:6px;background:rgba(0,0,0,.08);border-radius:3px;overflow:hidden}.mg-bar i{display:block;height:100%;width:0;background:#ff4d94;transition:width .3s}
@@ -3250,10 +3254,38 @@ async function megaList(){
     fb.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { megaFolder = b.dataset.f; try { localStorage.setItem('mg-folder', megaFolder); } catch (e) {} megaList(); });
     fb.querySelector('[data-new]').onclick = () => { const n = (prompt('Folder name') || '').trim().toLowerCase().replace(/[^a-z0-9 _-]/g, '').replace(/\s+/g, '-'); if (!n) return; megaFolder = n; try { localStorage.setItem('mg-folder', n); } catch (e) {} megaList(); }; }
   const w = $('#mgWhere'); if (w) w.textContent = (megaFolder ? `Uploads go to 📁 ${megaFolder}. ` : 'Uploads go to the main folder. ') + 'Any size. Big videos upload in pieces, keep this tab open until it says done.';
-  const files = megaFolder ? all.filter(f => megaDir(f.key) === megaFolder) : all, total = files.reduce((t, f) => t + f.size, 0);
-  box.innerHTML = `<div class="mg-sub" style="margin-bottom:8px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>` + (files.map(f => { const name = megaName(f.key), d = megaDir(f.key); return `<div class="mg-row" data-k="${esc(f.key)}">
-      <div class="mg-ic">${megaIcon(name)}</div><div class="mg-main"><div class="mg-n">${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div><div class="mg-pv"></div></div>
+  const isVid = n => /\.(mp4|mov|m4v|webm)$/i.test(n);
+  const sortK = f => { const m = megaName(f.key).match(/^(20\d{6})_/); return (m ? m[1] : new Date(f.uploaded).toISOString().slice(0, 10).replace(/-/g, '')) + String(new Date(f.uploaded).getTime()).padStart(15, '0'); };
+  const files = (megaFolder ? all.filter(f => megaDir(f.key) === megaFolder) : all).slice().sort((a, b) => sortK(b).localeCompare(sortK(a))), total = files.reduce((t, f) => t + f.size, 0);
+  // video numbers: oldest = #1, per folder, so a number never moves when new videos come in
+  const num = {}; const byDir = {}; all.filter(f => isVid(megaName(f.key))).forEach(f => (byDir[megaDir(f.key)] = byDir[megaDir(f.key)] || []).push(f));
+  Object.values(byDir).forEach(l => l.sort((a, b) => sortK(a).localeCompare(sortK(b))).forEach((f, i) => num[f.key] = i + 1));
+  let marks = {}; try { const { data } = await sb.from('mega_marks').select('key,done_on'); (data || []).forEach(m => marks[m.key] = m.done_on || []); } catch (e) {}
+  const PL = [['snap', 'Snapchat', '<svg viewBox="0 0 24 24"><path fill="#fff" stroke="#000" stroke-width="1.4" d="M12 3c3 0 5 2.2 5 5.2v2.3l1.6-.5c.6-.1.9.6.4 1l-1.9 1c.6 1.6 1.8 2.8 3.4 3.3.4.1.4.7 0 .8l-1.7.5-.4 1.2-1.6-.1c-1 0-1.8.9-3.1 1.6-.6.3-1.3.3-1.9 0C10.5 19.6 9.7 18.7 8.7 18.7l-1.6.1-.4-1.2-1.7-.5c-.4-.1-.4-.7 0-.8 1.6-.5 2.8-1.7 3.4-3.3l-1.9-1c-.5-.4-.2-1.1.4-1l1.6.5V8.2C7 5.2 9 3 12 3z"/></svg>'],
+    ['ig', 'Instagram', '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#fff" stroke="none"/></svg>'],
+    ['yt', 'YouTube', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M9.5 7.5v9l7.5-4.5z"/></svg>'],
+    ['fb', 'Facebook', '<svg viewBox="0 0 24 24"><path fill="#fff" d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.7v3h2.6V21z"/></svg>']];
+  box.innerHTML = `<div class="mg-sub" style="margin-bottom:8px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>` + (files.map(f => { const name = megaName(f.key), d = megaDir(f.key), v = isVid(name), on = marks[f.key] || []; return `<div class="mg-row" data-k="${esc(f.key)}">
+      ${v ? `<div class="mg-th" data-a="view" title="Play"><i>…</i><b>#${num[f.key]}</b></div>` : `<div class="mg-ic">${megaIcon(name)}</div>`}<div class="mg-main"><div class="mg-n">${v ? `<span class="mg-num">#${num[f.key]}</span>` : ''}${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div>${v ? `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>` : ''}<div class="mg-pv"></div></div>
       <div class="mg-acts">${/\.(mp4|mov|m4v|webm|jpe?g|png|gif|webp|mp3|m4a|pdf)$/i.test(name) ? '<button class="btn ghost" data-a="view">▶ View</button>' : ''}<button class="btn ghost" data-a="dl">⬇</button><button class="btn ghost" data-a="del">🗑</button></div></div>`; }).join('') || `<p class="mg-sub">${megaFolder ? 'This folder is empty. Drop files above to add them here.' : 'Empty. Upload your first file above.'}</p>`);
+  // platform ticks
+  box.querySelectorAll('.mg-pl').forEach(b => b.onclick = async () => { const key = b.closest('.mg-row').dataset.k, p = b.dataset.p, cur = marks[key] || [];
+    const next = cur.includes(p) ? cur.filter(x => x !== p) : [...cur, p]; b.classList.toggle('on', next.includes(p));
+    const { error } = await sb.from('mega_marks').upsert({ key, done_on: next, updated_at: new Date().toISOString() }); if (error) { b.classList.toggle('on', cur.includes(p)); return toast(error.message); } marks[key] = next; });
+  // middle-frame previews (made once per device, then cached)
+  const thumbs = [...box.querySelectorAll('.mg-th')];
+  const makeThumb = async el => { const key = el.closest('.mg-row').dataset.k, ck = 'mgth:' + key;
+    try { const c = localStorage.getItem(ck); if (c) { el.querySelector('i').outerHTML = `<img src="${c}" alt="">`; return; } } catch (e) {}
+    try { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); const u = (await r.json()).url + '&inline';
+      const vd = document.createElement('video'); vd.muted = true; vd.playsInline = true; vd.preload = 'auto'; vd.src = u;
+      await new Promise((ok, no) => { vd.onloadedmetadata = () => { vd.currentTime = (vd.duration || 2) / 2; }; vd.onseeked = ok; vd.onerror = no; setTimeout(no, 20000); });
+      const cv = document.createElement('canvas'), w = 180; cv.width = w; cv.height = Math.round(w * vd.videoHeight / vd.videoWidth) || 320; cv.getContext('2d').drawImage(vd, 0, 0, cv.width, cv.height);
+      const img = cv.toDataURL('image/jpeg', .72); vd.removeAttribute('src'); vd.load();
+      el.querySelector('i').outerHTML = `<img src="${img}" alt="">`; try { localStorage.setItem(ck, img); } catch (e) {}
+    } catch (e) { const i = el.querySelector('i'); if (i) i.textContent = '🎬'; } };
+  let busy = 0; const q = []; const pump = () => { while (busy < 3 && q.length) { busy++; makeThumb(q.shift()).finally(() => { busy--; pump(); }); } };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); q.push(e.target); pump(); } }), { rootMargin: '300px' }) : null;
+  thumbs.forEach(t => io ? io.observe(t) : (q.push(t), pump()));
   box.querySelectorAll('.mg-row').forEach(row => { const key = row.dataset.k, name = megaName(key);
     const link = async () => { const r = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) }); if (!r.ok) throw new Error('link failed'); return (await r.json()).url; };
     row.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const a = b.dataset.a;

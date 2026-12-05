@@ -104,7 +104,7 @@ const CSS = `
 @media (max-width:760px){.sn-two{grid-template-columns:1fr}.sn-search{max-width:none}}
 `;
 
-export const ACCOUNTS = { gael: ['📱 Snap Gaël', 'ton iPhone'], phil: ['📱 Snap Philippe', 'Phone Philippe (Samsung)'] };
+export const ACCOUNTS = { gael: ['📱 Snap Gaël', 'ton iPhone'], phil: ['📱 Snap Philippe', 'Phone Philippe (Samsung)'], mtl: ['🇨🇦 Snap Canada', 'Samsung Canada (Montréal)'] };
 let DBC = []; // rows from Supabase snap_clients (filled by any Claude chat after a round)
 export async function snapchatView(sb, accIn) {
   const v = document.getElementById('view');

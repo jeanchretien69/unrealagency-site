@@ -1,0 +1,33 @@
+<!-- Unreal phone cursor (Dec 5, 2026). Paste this right before </body> in the phone page (index.html) of the phone reader.
+     It shows a pink dot + click ripple where you tap, and shows other viewers' clicks in blue, live (Supabase Realtime).
+     It finds the phone screen by itself (the biggest canvas or video on the page). Channel: phone-cursor:mtl -->
+<style>
+.ucur{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #ff4d94;background:rgba(255,77,148,.25);box-shadow:0 0 0 2px #fff,0 2px 8px #0006;pointer-events:none;z-index:2147483646;opacity:0;transition:opacity .3s}
+.ucur.on{opacity:1}.ucur.dn{background:#ff4d94}.ucur.o{border-color:#3b82f6;background:rgba(59,130,246,.25)}.ucur.o.dn{background:#3b82f6}
+.urip{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:3px solid #ff4d94;pointer-events:none;z-index:2147483646;animation:urip .5s ease-out forwards}.urip.o{border-color:#3b82f6}
+@keyframes urip{to{width:70px;height:70px;margin:-35px 0 0 -35px;opacity:0}}
+</style>
+<script type="module">
+const CH = 'phone-cursor:mtl', SB = 'https://ljhpdqttcxwgufcejfor.supabase.co', KEY = 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY';
+const ID = Math.random().toString(36).slice(2, 9);
+const pickScreen = () => [...document.querySelectorAll('canvas,video')].filter(e => e.offsetWidth > 100).sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0];
+let el; while (!(el = pickScreen())) await new Promise(r => setTimeout(r, 500));
+const layer = document.createElement('div'); layer.style.cssText = 'position:fixed;pointer-events:none;z-index:2147483646'; document.body.appendChild(layer);
+const fitLayer = () => { const r = el.getBoundingClientRect(); Object.assign(layer.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }); };
+setInterval(() => { const n = pickScreen(); if (n && n !== el) { el = n; bind(); } fitLayer(); }, 500); fitLayer();
+const me = document.createElement('div'), ot = document.createElement('div'); me.className = 'ucur'; ot.className = 'ucur o'; layer.append(me, ot);
+const place = (d, x, y) => { d.style.left = x * 100 + '%'; d.style.top = y * 100 + '%'; };
+const timers = new Map();
+const show = (d, x, y, t, o) => { place(d, x, y); d.classList.add('on'); d.classList.toggle('dn', t === 'down');
+  if (t === 'down') { const r = document.createElement('div'); r.className = 'urip' + (o ? ' o' : ''); place(r, x, y); layer.appendChild(r); setTimeout(() => r.remove(), 600); }
+  clearTimeout(timers.get(d)); timers.set(d, setTimeout(() => d.classList.remove('on'), 4000)); };
+const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const chan = createClient(SB, KEY, { auth: { persistSession: false } }).channel(CH, { config: { broadcast: { self: false } } });
+chan.on('broadcast', { event: 'c' }, ({ payload: p }) => { if (p && p.id !== ID) show(ot, +p.x || 0, +p.y || 0, p.t, true); }).subscribe();
+let last = 0;
+const send = (x, y, t) => { const n = performance.now(); if (t === 'move' && n - last < 50) return; last = n; chan.send({ type: 'broadcast', event: 'c', payload: { id: ID, x, y, t } }).catch(() => {}); };
+const norm = e => { const r = el.getBoundingClientRect(); return [Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1), Math.min(Math.max((e.clientY - r.top) / r.height, 0), 1)]; };
+const h = t => e => { const [x, y] = norm(e); show(me, x, y, t, false); send(x, y, t); };
+function bind() { el.addEventListener('pointermove', h('move')); el.addEventListener('pointerdown', h('down')); el.addEventListener('pointerup', h('up')); }
+bind();
+</script>

@@ -171,7 +171,7 @@ export async function supervisionView(sb, isOn = () => true) {
 
   const load = async () => {
     await sb.rpc('ai_fill_day', { p_day: today }); await sb.rpc('ai_autoproof', { p_day: today }).then(() => {}, () => {});
-    const [t, tp, xs, tl, b, td, xq, cp, fd] = await Promise.all([
+    const [t, tp, xs, tl, b, td, xq, cp, fd, ph] = await Promise.all([
       sb.from('ai_tasks').select('*').gte('day', from).lte('day', to).order('day').order('at_time').order('sort'),
       sb.from('ai_templates').select('*').eq('active', true),
       sb.rpc('x_session_status', { p_from: from, p_to: to }),
@@ -181,9 +181,10 @@ export async function supervisionView(sb, isOn = () => true) {
       sb.from('x_plan').select('account,day,posted_at').lte('day', today),
       sb.from('content_posts').select('*').gte('day', from).lte('day', to).order('at_time'),
       sb.from('tt_findings').select('*').eq('status', 'new').order('at', { ascending: false }),
+      sb.from('phone_health').select('*'),
     ]);
     if (t.error) throw t.error;
-    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [], fd: fd.data || [] };
+    return { tasks: t.data || [], tpl: tp.data || [], xs: xs.data || [], tinder: tl.data || [], bunny: b.data || [], todos: td.data || [], xq: xq.data || [], cp: cp.data || [], fd: fd.data || [], ph: ph.data || [] };
   };
 
   const items = (D, d) => {
@@ -275,6 +276,7 @@ export async function supervisionView(sb, isOn = () => true) {
           <div class="sx-box need"><h3>🙋 Needs you<span>${needs.length}</span></h3>
             ${needs.map(x => `<div class="sx-it" data-open="${x.id}" data-day="${x.day}" style="cursor:pointer"><b>${esc(x.title)}</b><p>${link(x.need)}</p><button class="sx-btn pk" data-need="${x.id}">✓ I did it</button></div>`).join('') || '<div class="sx-empty">Nothing — all clear ✅</div>'}</div>
           ${(() => { const sl = td.filter(x => x.tid && ['now', 'late'].includes(x.s) && Date.now() > x.ts + 3600e3); return sl.length ? `<div class="sx-box need"><h3>🔕 Silent jobs<span>${sl.length}</span></h3><p class="what" style="margin:0 0 8px">Planned 1h+ ago and no chat reported. Open a new chat, paste the prompt, say go.</p>${sl.map(x => `<div class="sx-it"><b>${esc(x.title)}</b><p>planned ${new Date(x.ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: TZ })}</p><button class="sx-btn pk" data-prompt="${x.tid}">📋 Copy prompt</button></div>`).join('')}</div>` : ''; })()}
+          ${D.ph.length ? (() => { const rows = D.ph.map(p => { const min = Math.round((Date.now() - new Date(p.at)) / 60000), bad = min > 5 || p.adb_ok === false || p.tunnel_ok === false || (p.battery != null && p.battery < 20 && !p.charging); return { p, min, bad }; }); return `<div class="sx-box${rows.some(r => r.bad) ? ' need' : ''}"><h3>📱 Phones health</h3>${rows.map(({ p, min, bad }) => `<div class="sx-it"><b>${bad ? '🔴' : '🟢'} ${esc(p.phone === 'mtl' ? 'Téléphone Montréal' : p.phone)}</b><p>${min > 5 ? `No signal for ${min < 120 ? min + ' min' : Math.round(min / 60) + ' h'} (PC off or no internet)` : `🔋 ${p.battery ?? '?'}%${p.charging ? ' ⚡' : ' not charging'} · phone ${p.adb_ok ? 'OK' : 'NOT FOUND'} · link ${p.tunnel_ok ? 'OK' : 'DOWN'}`}${p.note ? ' · ' + esc(p.note) : ''}</p></div>`).join('')}</div>`; })() : ''}
           ${D.fd.length ? `<div class="sx-box sx-fd"><h3>🔎 TikTok findings<span>${D.fd.length}</span></h3>${D.fd.map(x => `<div class="sx-it" data-fid="${x.id}"><b>${({ fake_shirts: '🚨 Fake shirts', business: '💼 Business', lead: '🎯 Lead', fan: '⭐ Big fan', other: '👀 Weird' })[x.kind] || '👀 ' + esc(x.kind)}${x.handle ? ` · <a href="https://www.tiktok.com/@${encodeURIComponent(x.handle.replace(/^@/, ''))}" target="_blank" rel="noopener">@${esc(x.handle.replace(/^@/, ''))}</a>` : ''}</b><p>${esc(x.what)}</p>${x.why ? `<p class="sx-fwhy">${esc(x.why)}</p>` : ''}${x.url ? `<p><a href="${esc(x.url)}" target="_blank" rel="noopener">Open on TikTok ›</a></p>` : ''}<div class="sx-fshots">${(x.shots || []).map(k => `<img data-shot="${esc(k)}" alt="">`).join('')}</div><input type="file" accept="image/*" multiple class="sx-fup" data-fid="${x.id}" hidden><button class="sx-btn" data-fdone="${x.id}">✓ Checked</button></div>`).join('')}</div>` : ''}
           <div class="sx-box"><h3>🧭 All pages</h3><div class="sx-hub">${GO.map(([k, l]) => `<button class="sx-tab" data-go="${k}">${l}</button>`).join('')}</div></div>
           ${(() => { const q = {}; D.xq.filter(x => !x.posted_at).forEach(x => { q[x.account] = (q[x.account] || 0) + 1; }); const ks = Object.keys(q); return `<div class="sx-box"><h3>🐦 X posts waiting<span>${ks.reduce((a, k) => a + q[k], 0)}</span></h3>${ks.map(k => `<div class="sx-it"><b>@${esc(k)}</b><p>${q[k]} scheduled post${q[k] > 1 ? 's' : ''} not out yet</p></div>`).join('') || '<div class="sx-empty">All scheduled X posts are out ✅</div>'}<button class="sx-lk" data-go="twitter">Open Twitter page ›</button></div>`; })()}

@@ -71,10 +71,15 @@ const CSS = `
 .sx-prog i{height:100%}.sx-prog .a{background:var(--ok2)}.sx-prog .b{background:var(--pk)}.sx-prog .c{background:var(--bd)}
 .sx-grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
 .sx-list{display:flex;flex-direction:column;gap:8px}
-.sx-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto 14px;gap:12px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.sx-row{display:grid;grid-template-columns:24px 42px minmax(0,1fr) auto 14px;gap:12px;align-items:center;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s}
 .sx-row:hover{border-color:var(--pk);transform:translateY(-1px)}
 .sx-row .go{color:var(--mu);font-size:18px}
-.sx-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--lc) 16%,transparent)}
+.sx-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--lc) 28%,transparent)}
+.sx-job{border-left:6px solid var(--lc) !important;background:linear-gradient(90deg,color-mix(in srgb,var(--lc) 9%,var(--cd)),var(--cd) 55%)}
+.sx-t b .ln{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--lc);margin-right:6px}
+.sx-ck{width:24px;height:24px;border-radius:50%;border:2px solid color-mix(in srgb,var(--lc) 70%,var(--line));background:transparent;cursor:pointer;display:grid;place-items:center;font-size:13px;color:#fff;padding:0;transition:.2s}.sx-ck:hover{background:color-mix(in srgb,var(--ok) 25%,transparent);border-color:var(--ok)}.sx-ck.on{background:var(--ok);border-color:var(--ok)}
+.sx-job.sx-gone{transition:opacity .45s,transform .45s,height .45s .1s,margin .45s .1s;opacity:0;transform:translateX(24px)}
+.sx-arch{margin-top:10px;border:1px dashed var(--line);border-radius:14px;padding:6px 10px}.sx-arch summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--muted);padding:4px 2px}.sx-arch .sx-list{margin-top:6px;opacity:.75}
 .sx-t{min-width:0}.sx-t b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sx-t span{display:block;font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 .sx-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap;background:var(--cd2);color:var(--mu)}
@@ -213,9 +218,10 @@ export async function supervisionView(sb, isOn = () => true) {
     const L = LANES[it.lane] || ['•', it.lane, '#888'], S = ST[it.s] || [it.s], open = svOpen.has(it.k);
     const pb = it.bars.length === 1 ? `<span class="sx-mini"><em style="width:${pct(it.bars[0][1], it.bars[0][2])}%"></em></span>` : '';
     return `<div class="sx-job s-${it.s}${open ? ' open' : ''}" style="--lc:${L[2]}"><div class="sx-row" data-k="${esc(it.k)}">
-      <div class="sx-ic">${L[0]}</div><div class="sx-t"><b>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
+      ${it.id ? `<button class="sx-ck${it.s === 'done' ? ' on' : ''}" data-ck="${it.id}" title="${it.s === 'done' ? 'Done' : 'Mark done'}">${it.s === 'done' ? '✓' : ''}</button>` : '<span></span>'}<div class="sx-ic">${L[0]}</div><div class="sx-t"><b><span class="ln">${esc(L[1])}</span>${esc(it.title)}${pb}</b><span>${esc(summaryOf(it))}</span>${it.chips ? `<span class="sx-chips">${it.chips.map(([l, h, n]) => `<i class="${h >= n ? 'f' : ''}">${esc(l)} <b>${h}/${n}</b></i>`).join('')}</span>` : ''}</div>
       <span class="sx-pill">${S[0]}</span><span class="go">⌄</span></div><div class="sx-dt">${open ? detail(it) : ''}</div></div>`;
   };
+  const svArch = window._svArch || (window._svArch = {});
   const TDB = [['now', '🔥 Now'], ['today', '☀️ Today'], ['week', '📅 This week'], ['later', '🗂 Later']];
   const GO = [['tinder', '🔥 Tinder'], ['snap', '👻 Snapchat'], ['phone', '🕹 Phones'], ['photos', '📸 Photos'], ['plan', '📋 My plan'], ['notes', '📓 Notes'], ['twitter', '🐦 Twitter'], ['shop', '👕 Shop'], ['todo', '🎯 To-do'], ['gym', '💪 Gym'], ['mega', '🗄 Mega'], ['core', '🚀 Autopilot']];
   const GR = { done: ['done'], work: ['doing', 'now'], left: ['later', 'plan'], bad: ['late', 'missed', 'blocked'] };
@@ -233,7 +239,8 @@ export async function supervisionView(sb, isOn = () => true) {
       return `<section class="sx-day${d === today ? ' tod' : ''}" id="sxd-${d}" data-d="${d}"><div class="sx-dh"><h2>${dayTitle(d)}</h2><span>${D_(d, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
         <em>${d > today ? `${all.length} planned` : `✅ ${dn}/${real}${bad ? ` · <b>${bad} need you / late</b>` : ''}`}</em>
         <i class="sx-dp"><i style="width:${real && d <= today ? pct(dn, real) : 0}%"></i></i></div>
-        <div class="sx-list">${list.map(row).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : 'Nothing on this day.'}</div>`}</div></section>`;
+        ${(() => { const arch = svStat === 'done' ? [] : list.filter(x => x.s === 'done' || x.s === 'skip'), act = svStat === 'done' ? list : list.filter(x => !(x.s === 'done' || x.s === 'skip'));
+        return `<div class="sx-list">${act.map(row).join('') || `<div class="sx-empty">${svStat ? 'Nothing in this filter.' : arch.length ? 'All done for this day ✅' : 'Nothing on this day.'}</div>`}</div>${arch.length ? `<details class="sx-arch"${svArch[d] ? ' open' : ''} data-arch="${d}"><summary>🗄 Archive · ${arch.length} done</summary><div class="sx-list">${arch.map(row).join('')}</div></details>` : ''}`; })()}</section>`;
     };
     const keepY = scrollY, first = !v.querySelector('.sx'), keepSide = v.querySelector('.sx-side')?.scrollTop || 0;
     v.innerHTML = `<div class="sx">
@@ -280,7 +287,15 @@ export async function supervisionView(sb, isOn = () => true) {
       box.querySelector('[data-cancel]').onclick = () => refresh();
       box.querySelector('[data-save]').onclick = async () => { const val = box.querySelector('textarea').value; await sb.from('ai_templates').update({ guide: val }).eq('id', tp.id); tp.guide = val; refresh(); };
     };
-    v.querySelectorAll('.sx-row').forEach(r => r.onclick = () => toggle(r.dataset.k, r.closest('.sx-day').dataset.d));
+    v.querySelectorAll('.sx-row').forEach(r => r.onclick = e => { if (e.target.closest('[data-ck]')) return; toggle(r.dataset.k, r.closest('.sx-day').dataset.d); });
+    v.querySelectorAll('[data-arch]').forEach(d => d.addEventListener('toggle', () => { svArch[d.dataset.arch] = d.open ? 1 : 0; }));
+    v.querySelectorAll('[data-ck]').forEach(b => b.onclick = async e => { e.stopPropagation(); if (b.classList.contains('on')) return; b.classList.add('on'); b.textContent = '✓';
+      const t = D.tasks.find(x => String(x.id) === b.dataset.ck); const now = new Date().toISOString();
+      if (t) { t.status = 'done'; t.done_at = now; }
+      sb.from('ai_tasks').update({ status: 'done', done_at: now, updated_at: now }).eq('id', b.dataset.ck).then(() => {});
+      const job = b.closest('.sx-job'); job.style.height = job.offsetHeight + 'px'; job.style.overflow = 'hidden';
+      setTimeout(() => { job.classList.add('sx-gone'); requestAnimationFrame(() => { job.style.height = '0px'; job.style.marginTop = '-10px'; }); }, 250);
+      setTimeout(() => draw(D), 900); });
     v.querySelectorAll('[data-open]').forEach(b => b.onclick = e => { if (e.target.closest('button,a')) return; const k = 't' + b.dataset.open, d = b.dataset.day; if (svStat) { svStat = ''; draw(D); } if (!svOpen.has(k)) toggle(k, d); const el = v.querySelector(`.sx-row[data-k="${window.CSS.escape(k)}"]`); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 16, behavior: 'smooth' }); });
     v.querySelector('#sxFull').onclick = () => { const on = document.body.classList.toggle('sv-full'); try { on ? document.documentElement.requestFullscreen?.() : document.fullscreenElement && document.exitFullscreen(); } catch (e) {} draw(D); goDay(svDay, false); };
     const stamp = () => new Date().toISOString();

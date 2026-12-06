@@ -175,6 +175,7 @@
   .mo-big div:first-child b{color:#f2c6d9}
   .mo-sync{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:13px;color:var(--text-secondary)}
   .mo-sync label{display:flex;gap:8px;align-items:center;cursor:pointer}.mo-sync input{accent-color:var(--pink);width:16px;height:16px}
+  .est{font-size:12px;font-weight:400;color:var(--text-secondary)}
   .mo-all{margin-bottom:12px}
   #right{scroll-margin-top:64px}
   .mo-all>summary{cursor:pointer;font-size:13px;color:var(--text-secondary);padding:6px 0 10px;text-decoration:underline}
@@ -303,7 +304,6 @@
         <summary><span>Performance mensuelle personnalisée</span><em id="moCount"></em></summary>
         <p class="mo-help">Choisis un mois et règle ce qu'elle a fait (ou ferait) ce mois-là : heures, Reels, jours… Le résultat du mois s'affiche tout de suite. Ex. : « si en octobre tu avais fait 6 h par jour, tu aurais fait X $ ». Un mois en « Paramètres globaux » suit les curseurs du haut, et les fans gardés passent d'un mois à l'autre.</p>
         <div class="mo-pick">
-          <label>Début de la simulation<select id="moStart"></select></label>
           <label>Mois à regarder<select id="moPick"></select></label>
         </div>
         <div class="mo-sync"><label><input type="checkbox" id="moTop" checked> Montrer le mois choisi en haut dans Statements quand je le règle</label><button type="button" class="mo-btn" id="moUp">↑ Voir en haut</button></div>
@@ -334,7 +334,7 @@ const MONTHS = ['January','February','March','April','May','June','July','August
    views              = reels × average views per reel
    profile visitors   = views × % who visit the profile
    new paying fans    = visitors × % who become paying
-   paying fans        = last month's fans × retention + new paying fans   (starts from her current fans)
+   paying fans        = last month's fans × retention + new paying fans   (starts 12 months ago from her starting fans; runs oldest → newest)
    captured spending  = average spend × (0.35 + 0.65 × min(hours, 8) / 8)  — more hours chatting = more of each fan's budget captured
    gross              = paying fans × captured spending, split 22 % subscriptions · 48 % messages · 20 % tips · 10 % posts
    net                = gross × 80 %  */
@@ -372,7 +372,9 @@ const MPRE = [
   ['custom', 'Personnalisée', null],
 ];
 const MPN = Object.fromEntries(MPRE.map(x => [x[0], x[1]]));
-const startOf = p => { const n = new Date(); if (p && p.startMonth) { const [y, m] = String(p.startMonth).split('-').map(Number); if (y && m >= 0) return [y, m]; } return [n.getUTCFullYear(), n.getUTCMonth()]; };
+// rolling retrospective window, never hardcoded: i = 0 is 11 months ago, i = 11 is the current month (UTC, like the dashboard)
+const startOf = () => { const n = new Date(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 11, 1)); return [d.getUTCFullYear(), d.getUTCMonth()]; };
+const CUR = 11;
 const mKey = (i, p = P) => { const [y, m] = startOf(p), d = new Date(Date.UTC(y, m + i, 1)); return d.getUTCFullYear() + '-' + d.getUTCMonth(); };
 const clone = o => JSON.parse(JSON.stringify(o));
 // the values a month really uses: its own settings if it has some, otherwise the global sliders
@@ -387,7 +389,7 @@ function project(p){
     fans = fans * q.ret / 100 + fresh;   // kept fans carry over, even in a month with no new fans
     const gross = fans * q.spend * cap;
     const d = new Date(Date.UTC(y0, m0 + i, 1));
-    out.push({ y:d.getUTCFullYear(), m:d.getUTCMonth(), key:mKey(i, p), reels, views, visitors, fresh, fans, gross,
+    out.push({ y:d.getUTCFullYear(), m:d.getUTCMonth(), key:mKey(i, p), cur:i === CUR, reels, views, visitors, fresh, fans, gross,
       sub:gross*MIX.sub, msg:gross*MIX.msg, tip:gross*MIX.tip, post:gross*MIX.post, ref:0, net:gross*.8 });
   }
   return out;
@@ -430,7 +432,7 @@ function render(){
   const last = list[list.length - 1] || all[0];
   $('#curBal').textContent = money(last.net * .75); $('#pendBal').textContent = money(last.net * .25);
   $('#months').innerHTML = list.slice().reverse().map(x => { const key = x.y + '-' + x.m;
-    return `<div class="box${openMonths.has(key) ? ' open' : ''}" data-k="${key}"><div class="bt"><span>${MONTHS[x.m]}, ${x.y}</span><span class="r">${money(x.net)}<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="bb"><div class="rows">${rowsHtml(x)}</div></div></div>`; }).join('');
+    return `<div class="box${openMonths.has(key) ? ' open' : ''}" data-k="${key}"><div class="bt"><span>${MONTHS[x.m]}, ${x.y}${x.cur ? '<small class="est"> · full-month estimate</small>' : ''}</span><span class="r">${money(x.net)}<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="bb"><div class="rows">${rowsHtml(x)}</div></div></div>`; }).join('');
   $('#months').querySelectorAll('.box').forEach(b => b.querySelector('.bt').onclick = () => { b.classList.toggle('open'); b.classList.contains('open') ? openMonths.add(b.dataset.k) : openMonths.delete(b.dataset.k); });
   const f = all[0], e = all[11];
   $('#funnel').innerHTML = [['Reels / mois', Math.round(f.reels)], ['Vues / mois', Math.round(f.views)], ['Visiteurs du profil', Math.round(f.visitors)], ['Nouveaux fans / mois', Math.round(f.fresh)], ['Fans payants (mois 12)', Math.round(e.fans)]]
@@ -445,11 +447,11 @@ function render(){
 let moOpen = new Set();
 function moEntry(key){ return P.monthly && P.monthly[key]; }
 function moSet(key, e){ P.monthly = { ...(P.monthly || {}) }; if (e) P.monthly[key] = e; else delete P.monthly[key]; }
-let moFocusI = 0;
+let moFocusI = CUR;
 function moRowHtml(x, i, all, focus){
   const e = moEntry(x.key), q = monthParams(P, i);
   return `<div class="mo-m${focus || moOpen.has(x.key) ? ' open' : ''}" data-i="${i}" data-key="${x.key}">
-    <div class="mo-h"><b>${MONTHS[x.m]} ${x.y}<i data-tag ${e ? '' : 'hidden'}>${e ? esc(MPN[e.preset]) : ''}</i></b>
+    <div class="mo-h"><b>${MONTHS[x.m]} ${x.y}${x.cur ? ' <small class="est">(en cours · estimation du mois complet)</small>' : ''}<i data-tag ${e ? '' : 'hidden'}>${e ? esc(MPN[e.preset]) : ''}</i></b>
       <select data-pre aria-label="Réglage du mois">${MPRE.map(p2 => `<option value="${p2[0]}" ${(e ? e.preset : 'global') === p2[0] ? 'selected' : ''}>${p2[1]}</option>`).join('')}</select>
       <div class="pv" data-pv></div><button type="button" class="mo-tg" data-tg aria-label="Régler ce mois"></button></div>
     <div class="mo-big" data-big></div>
@@ -457,18 +459,14 @@ function moRowHtml(x, i, all, focus){
 }
 function buildMonths(){
   const all = project(P);
-  // start month: from 12 months back to 12 months ahead, so past months (ex. October) can be simulated too
-  const n = new Date(), [sy, sm] = startOf(P); let so = '';
-  for (let k = -12; k <= 12; k++) { const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + k, 1)), v = d.getUTCFullYear() + '-' + d.getUTCMonth(); so += `<option value="${v}">${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${k === 0 ? ' (ce mois-ci)' : ''}</option>`; }
-  $('#moStart').innerHTML = so; $('#moStart').value = sy + '-' + sm;
-  if (!$('#moStart').value) { const o = document.createElement('option'); o.value = sy + '-' + sm; o.textContent = MONTHS[sm] + ' ' + sy; $('#moStart').prepend(o); $('#moStart').value = o.value; }
-  const opts = all.map((x, i) => `<option value="${i}">${MONTHS[x.m]} ${x.y}</option>`).join('');
+  // shown newest first (current month on top); computed oldest → newest
+  const opts = all.map((x, i) => `<option value="${i}">${MONTHS[x.m]} ${x.y}${i === CUR ? ' (en cours)' : ''}</option>`).reverse().join('');
   moFocusI = Math.min(11, Math.max(0, moFocusI));
   $('#moPick').innerHTML = opts; $('#moPick').value = String(moFocusI);
   $('#moFrom').innerHTML = opts; $('#moTo').innerHTML = opts + '<option value="all">tous les mois</option>';
-  $('#moFrom').value = String(moFocusI); $('#moTo').value = moFocusI < 11 ? String(moFocusI + 1) : '0';
+  $('#moFrom').value = String(moFocusI); $('#moTo').value = moFocusI > 0 ? String(moFocusI - 1) : '1';
   $('#moFocus').innerHTML = moRowHtml(all[moFocusI], moFocusI, all, true);
-  $('#moList').innerHTML = all.map((x, i) => moRowHtml(x, i, all, false)).join('');
+  $('#moList').innerHTML = all.map((x, i) => moRowHtml(x, i, all, false)).reverse().join('');
   document.querySelectorAll('#moBox .mo-m').forEach(row => {
     const key = row.dataset.key;
     row.querySelector('[data-tg]').onclick = () => { row.classList.toggle('open'); row.classList.contains('open') ? moOpen.add(key) : moOpen.delete(key); };
@@ -500,7 +498,6 @@ function moShowTop(){
 $('#moPick').onchange = () => { moFocusI = +$('#moPick').value; buildMonths(); moShowTop(); render(); };
 $('#moTop').onchange = () => { if ($('#moTop').checked) moShowTop(); else { range = [0, 11]; $('#from').value = 0; $('#to').value = 11; } render(); };
 $('#moUp').onclick = () => { moShowTop(); render(); $('#right').scrollIntoView({ behavior:'smooth', block:'start' }); };
-$('#moStart').onchange = () => { P.startMonth = $('#moStart').value; range = [0, 11]; openMonths.clear(); buildRange(); buildMonths(); moShowTop(); render(); changed(); };
 // light refresh: previews, tags and the sliders of months that follow the global settings
 function moPreview(all){
   if (!$('#moList') || !$('#moList').children.length) return;
@@ -557,7 +554,7 @@ async function save(){
 async function loadModel(id){
   modelId = id; local = false; openMonths.clear();
   const { data } = await sb.from('sim_scenarios').select('params').eq('model_id', id).maybeSingle();
-  saved = { ...BASE, ...(data?.params || {}) }; P = clone(saved);
+  saved = { ...BASE, ...(data?.params || {}) }; delete saved.startMonth; P = clone(saved);
   $('#goalIn').value = P.goal; range = [0, 11];
   buildRange(); syncSliders(); buildMonths(); render();
   if (chan) sb.removeChannel(chan);

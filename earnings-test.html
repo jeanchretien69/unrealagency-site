@@ -249,7 +249,7 @@
       <h1>Statements</h1>
       <a class="help" href="#sim" aria-label="Help"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 16.6v.1"/></svg></a>
     </div>
-    <div class="notice"><i></i><b>Simulation</b><span id="simWho">· potential earnings, not real account figures</span><a href="#sim">See the details</a></div>
+    <div class="notice"><i></i><b>Simulation</b><span id="simWho">· potential earnings, not real account figures</span><span id="simEst"></span><a href="#sim">See the details</a></div>
 
     <div class="cols" id="stats">
       <div class="lcol">
@@ -423,13 +423,14 @@ let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(
 
 function render(){
   const all = project(P), list = all.slice(range[0], range[1] + 1), t = sum(list);
+  const cur = all[CUR]; $('#simEst').textContent = `· ${MONTHS[cur.m]} ${cur.y} is a full-month estimate`;
   $('#allNet').textContent = money(t.net);
   $('#allRows').innerHTML = rowsHtml(t);
   chart(list);
   const last = list[list.length - 1] || all[0];
   $('#curBal').textContent = money(last.net * .75); $('#pendBal').textContent = money(last.net * .25);
   $('#months').innerHTML = list.slice().reverse().map(x => { const key = x.y + '-' + x.m;
-    return `<div class="box${openMonths.has(key) ? ' open' : ''}" data-k="${key}"><div class="bt"><span>${MONTHS[x.m]}, ${x.y}${x.cur ? '<small class="est"> · full-month estimate</small>' : ''}</span><span class="r">${money(x.net)}<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="bb"><div class="rows">${rowsHtml(x)}</div></div></div>`; }).join('');
+    return `<div class="box${openMonths.has(key) ? ' open' : ''}" data-k="${key}"><div class="bt"><span>${MONTHS[x.m]}, ${x.y}</span><span class="r">${money(x.net)}<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="bb"><div class="rows">${rowsHtml(x)}</div></div></div>`; }).join('');
   $('#months').querySelectorAll('.box').forEach(b => b.querySelector('.bt').onclick = () => { b.classList.toggle('open'); b.classList.contains('open') ? openMonths.add(b.dataset.k) : openMonths.delete(b.dataset.k); });
   const f = all[0], e = all[11];
   $('#funnel').innerHTML = [['Reels / mois', Math.round(f.reels)], ['Vues / mois', Math.round(f.views)], ['Visiteurs du profil', Math.round(f.visitors)], ['Nouveaux fans / mois', Math.round(f.fresh)], ['Fans payants (mois 12)', Math.round(e.fans)]]

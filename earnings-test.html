@@ -52,10 +52,12 @@
   .hdr .back{display:flex;color:var(--text-primary)}
   .hdr .back svg{width:20px;height:20px}
   .hdr h1{margin-left:13px;font-size:18px;font-weight:500;line-height:20px;text-transform:uppercase;letter-spacing:0}
-  .hdr .simtag{margin-left:auto;display:flex;align-items:center;gap:6px;height:22px;padding:0 10px;border:1px solid var(--border);border-radius:11px;font-size:11px;font-weight:500;line-height:1;text-transform:uppercase;color:#d98cb0;white-space:nowrap}
-  .hdr .simtag i{width:6px;height:6px;border-radius:50%;background:var(--pink)}
-  .hdr .simtag span{color:var(--text-secondary);text-transform:none;font-weight:400}
-  .hdr .help{margin-left:16px;display:flex;color:var(--text-primary)}
+  .notice{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 25px 0 16px;padding:9px 14px;border:1px solid var(--border);border-radius:6px;font-size:12px;line-height:16px;color:var(--text-secondary)}
+  .notice i{width:6px;height:6px;border-radius:50%;background:var(--pink);flex:none}
+  .notice b{font-weight:500;text-transform:uppercase;color:#d98cb0}
+  .notice a{margin-left:auto;color:var(--text-secondary);text-decoration:underline}
+  .sth h2 .proj{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--border);border-radius:4px;font-size:11px;font-weight:500;line-height:16px;text-transform:none;color:#d98cb0;vertical-align:top}
+  .hdr .help{margin-left:auto;display:flex;color:var(--text-primary)}
   .hdr .help svg{width:20px;height:20px}
 
   .cols{display:grid;grid-template-columns:301px minmax(0,1fr);column-gap:32px;padding:17px 25px 40px 16px}
@@ -165,7 +167,7 @@
     .shell{grid-template-columns:minmax(0,1fr)}
     .main{padding-bottom:70px}
     .hdr{padding:0 14px}
-    .hdr .simtag span{display:none}
+    .notice{margin:10px 10px 0}
     .sb{position:fixed;top:auto;height:auto;flex-direction:row;align-items:center;border-right:0;bottom:0;left:0;right:0;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--background);z-index:20}
     .sb .av,.sb .np,.sb .brand,.sb a.it.x,.sb a.it span{display:none}
     .sb a.it{padding:8px;color:var(--text-secondary)} .sb a.it.on{color:var(--text-primary)}
@@ -202,9 +204,9 @@
     <div class="hdr">
       <a class="back" href="/members" aria-label="Back"><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
       <h1>Statements</h1>
-      <div class="simtag"><i></i>Simulation <span id="simWho">· potential earnings, not real account figures</span></div>
       <a class="help" href="#sim" aria-label="Help"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 16.6v.1"/></svg></a>
     </div>
+    <div class="notice"><i></i><b>Simulation</b><span id="simWho">· potential earnings, not real account figures</span><a href="#sim">See the details</a></div>
 
     <div class="cols" id="stats">
       <div class="lcol">
@@ -225,7 +227,7 @@
       </div>
 
       <div id="right">
-        <div class="sth"><h2 id="secTitle">Earning statistics</h2><small>Date/Time shown in UTC time zone</small></div>
+        <div class="sth"><h2 id="secTitle">Earning statistics<span class="proj">Projected earnings</span></h2><small>Date/Time shown in UTC time zone</small></div>
         <div id="pStat">
           <div class="box all open" id="chart">
             <div class="bt"><span>All time</span><span class="r"><span id="allNet">$0.00</span><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div>

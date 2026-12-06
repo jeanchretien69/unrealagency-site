@@ -292,7 +292,9 @@ export async function supervisionView(sb, isOn = () => true) {
         </div></div></div>`;
 
     const nav = document.querySelector('header.nav'), stk = v.querySelector('.sx-sticky');
-    const navH = () => (nav && nav.offsetParent !== null && getComputedStyle(nav).position !== 'static' ? nav.offsetHeight : 0);
+    // sticky week bar sits under the site header AND, on phones, under the ☰ menu button (else it covers it and you can't leave the page)
+    const navH = () => { const mn = document.getElementById('mnav'); const h = nav && nav.offsetParent !== null && getComputedStyle(nav).position !== 'static' ? nav.offsetHeight : 0;
+      return mn && mn.offsetParent !== null && getComputedStyle(mn).position === 'sticky' ? (parseFloat(getComputedStyle(mn).top) || h) + mn.getBoundingClientRect().height + 6 : h; };
     stk.style.top = navH() + 'px';
     const goDay = (d, smooth = true) => { const el = v.querySelector('#sxd-' + d); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - navH() - stk.offsetHeight - 8, behavior: smooth ? 'smooth' : 'auto' }); };
     const mark = d => { if (svDay === d) return; svDay = d; v.querySelectorAll('.sx-d').forEach(b => b.classList.toggle('on', b.dataset.day === d)); const w = v.querySelector('.sx-week'), o = v.querySelector('.sx-d.on'); if (w && o) w.scrollTo({ left: o.offsetLeft - w.offsetLeft - (w.clientWidth - o.offsetWidth) / 2, behavior: 'smooth' }); };

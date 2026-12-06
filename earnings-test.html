@@ -56,10 +56,7 @@
   .hdr .back{display:flex;color:var(--text-primary)}
   .hdr .back svg{width:20px;height:20px}
   .hdr h1{margin-left:13px;font-size:18px;font-weight:500;line-height:20px;text-transform:uppercase;letter-spacing:0}
-  .notice{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:12px 25px 0 16px;padding:9px 14px;border:1px solid var(--border);border-radius:6px;font-size:12px;line-height:16px;color:var(--text-secondary)}
-  .notice i{width:6px;height:6px;border-radius:50%;background:var(--pink);flex:none}
-  .notice b{font-weight:500;text-transform:uppercase;color:#d98cb0}
-  .notice a{margin-left:auto;color:var(--text-secondary);text-decoration:underline}
+  .simcap{margin:10px 25px 0 16px;font-size:12px;line-height:16px;color:var(--text-secondary)}
   .hdr .help{margin-left:auto;display:flex;color:var(--text-primary)}
   .hdr .help svg{width:20px;height:20px}
 
@@ -238,7 +235,7 @@
     .shell{grid-template-columns:minmax(0,1fr)}
     .main{padding-bottom:70px}
     .hdr{padding:0 14px}
-    .notice{margin:10px 10px 0}
+    .simcap{margin:10px 10px 0}
     .sb{position:fixed;top:auto;height:auto;flex-direction:row;align-items:center;border-right:0;bottom:0;left:0;right:0;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--background);z-index:20}
     .sb .av,.sb-id,.sb a.it.x,.sb a.it span{display:none}
     .sb{overflow:visible}
@@ -292,7 +289,7 @@
       <h1>Statements</h1>
       <a class="help" href="#sim" aria-label="Help"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.5"/><path d="M12 16.6v.1"/></svg></a>
     </div>
-    <div class="notice"><i></i><b>Simulation</b><span id="simWho">· potential earnings, not real account figures</span><span id="simEst"></span><a href="#sim">See the details</a></div>
+    <p class="simcap"><span id="simWho">Simulated figures, not real account earnings</span> <span id="simEst"></span></p>
 
     <div class="cols" id="stats">
       <div class="lcol">
@@ -726,7 +723,7 @@ async function boot(){
     $('#goalIn').oninput = () => { P.goal = +$('#goalIn').value || 0; render(); changed(); };
     $('#topIn').oninput = () => { const v = +$('#topIn').value; if (v > 0) { P.topPct = Math.min(100, v); render(); changed(); } };
     $('#topIn').onblur = () => { $('#topIn').value = (+P.topPct || 0.2).toFixed(2); };
-    $('#simWho').textContent = '· potential earnings, not real account figures · admin view';
+    $('#simWho').textContent = 'Simulated figures, not real account earnings · admin view';
     await loadModel($('#modelSel').value);
   } else {
     await loadModel(me.id);

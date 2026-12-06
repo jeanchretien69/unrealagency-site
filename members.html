@@ -442,6 +442,9 @@
   .td-sec span{font-size:12px;color:var(--muted)}
   .td-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--surface);transition:opacity .4s,transform .4s}
   .td-row.bye{opacity:0;transform:translateX(24px)}
+  .td-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;position:sticky;top:70px;z-index:4;background:var(--surface);padding:6px 0}
+  .td-selmode .td-row[data-row]{cursor:pointer}.td-selmode .td-row[data-row] input{accent-color:var(--bad)}
+  .td-row.td-pick{border-color:var(--bad);background:var(--badbg)}
   .td-row input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--pink);flex:none}
   .td-main{flex:1;min-width:0}
   .td-t{font-weight:600}
@@ -1416,7 +1419,7 @@ document.querySelectorAll('#side button').forEach(b => b.onclick = () => b.datas
   });
 })();
 const AI_SUBS = [['train','🧠 Train AI',() => me?.role === 'admin'],['brains','⚡ AI brains',() => me?.role === 'admin'],['personas','🎀 Personas',() => can('personas')]];
-const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your to-do list on top, your private business plan below.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
+const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
 
 function mnavClose(){ document.body.classList.remove('mopen'); $('#mnav').setAttribute('aria-expanded', 'false'); }
 $('#mnav').onclick = () => { const o = document.body.classList.toggle('mopen'); $('#mnav').setAttribute('aria-expanded', String(o)); };
@@ -1519,63 +1522,94 @@ const TD_B = [['now','🔥 Now'],['today','☀️ Today'],['week','📅 This wee
 const TD_BY = { auto:'⚡ auto (tracked)', claude:'🤖 done by Claude', me:'✋ you' };
 const tdOpen = k => { try { return localStorage.getItem('unreal-td-' + k) === '1'; } catch(e){ return false; } };
 const tdSet = (k, on) => { try { localStorage.setItem('unreal-td-' + k, on ? '1' : '0'); } catch(e){} };
-async function todoView(){
+let tdSel = null; // null = normal mode; Set of ids = select mode
+async function todoView(force){
   let v = $('#view');
   if (!$('#tdArea')) {
-    v.innerHTML = `<div id="tdArea"><p class="muted">Loading…</p></div>
-      <details class="card" id="planBox" style="margin-top:22px;padding:14px 16px" ${tdOpen('plan') ? 'open' : ''}><summary style="cursor:pointer;font-weight:800;font-size:17px">📋 My plan</summary><div id="planHost" style="margin-top:12px"></div></details>`;
+    v.innerHTML = `<details class="card" id="planBox" style="margin:0 0 16px;padding:14px 16px" ${tdOpen('plan') ? 'open' : ''}><summary style="cursor:pointer;font-weight:800;font-size:17px">📋 My plan</summary><div id="planHost" style="margin-top:12px"></div></details>
+      <div id="tdArea"><p class="muted">Loading…</p></div>`;
     const pb = $('#planBox'), load = () => { if (!pb.dataset.loaded) { pb.dataset.loaded = 1; planView($('#planHost')); } };
     pb.ontoggle = () => { tdSet('plan', pb.open); if (pb.open) load(); };
     if (pb.open) load();
+    tdSel = null;
   }
+  // the 1-min auto refresh never redraws while you are selecting or just clicked something
+  if (!force && (tdSel || Date.now() - (window._tdLast || 0) < 20000) && $('#tdList')) { clearTimeout(window._tdT); window._tdT = setTimeout(() => { if (tab === 'todo') todoView(); }, 60000); return; }
   v = $('#tdArea');
   const { data, error } = await sb.from('my_todos').select('*').order('sort').order('created_at');
   if (error) return v.innerHTML = `<div class="msg err">${esc(error.message)}</div>`;
-  const today = workday();
+  const TD = data || [];
   const dayOf = d => d ? workday(new Date(d).getTime()) : '';
-  const open = data.filter(x => !x.done), doneToday = data.filter(x => x.done && dayOf(x.done_at) === today);
-  const auto = doneToday.filter(x => x.done_by !== 'me').length;
-  const allDone = data.filter(x => x.done).sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
   const row = x => {
     const a = x.auto || null;
     const pct = !a ? 0 : a.type === 'aw' ? Math.min(100, Math.round(100 * (x.progress || 0) / (a.minutes || 1))) : Math.min(100, Math.round(x.progress || 0));
     const atag = !a ? '' : a.type === 'aw' ? `⚡ auto · ${Math.round(x.progress||0)}/${a.minutes} min on ${esc(a.label || a.match)}` : a.type === 'x' ? `⚡ auto · ${pct}% · X tracker @${esc(a.account)}` : `⚡ auto · ${pct}% · ${esc(a.n)} ${esc(a.table)} today`;
-    return `<div class="td-row" data-row="${x.id}"><input type="checkbox" data-done="${x.id}" aria-label="Done: ${esc(x.title)}">
+    return `<div class="td-row" data-row="${x.id}"><input type="checkbox" data-done="${x.id}" aria-label="${esc(x.title)}">
       <div class="td-main"><span class="td-t">${esc(x.title)}</span>${x.note ? `<span class="td-n">${esc(x.note)}</span>` : ''}
         <div class="td-tags"><span class="td-tag">${esc(x.area)}</span>${x.daily ? '<span class="td-tag">every day</span>' : ''}${a ? `<span class="td-tag auto">${atag}</span>` : ''}</div>
         ${a ? `<div class="td-prog"><i style="width:${pct}%"></i></div>` : ''}</div>
       <div class="td-act"><select data-move="${x.id}" aria-label="Move">${TD_B.map(b => `<option value="${b[0]}" ${b[0]===x.bucket?'selected':''}>${b[1]}</option>`).join('')}</select><button class="btn ghost sm" data-del="${x.id}" aria-label="Delete">✕</button></div></div>`;
   };
-  v.innerHTML = `
-    <div class="stats" style="margin-bottom:12px">
-      <button class="btn sm ${tdOpen('today') ? '' : 'ghost'}" id="tdTgToday">✅ Done today (${doneToday.length})</button>
-      <button class="btn sm ghost" id="tdTgAll">📚 Everything done (${allDone.length})</button>
-    </div>
-    ${tdOpen('today') ? `<div class="card td-dtoday" style="margin-bottom:14px;padding:12px 16px">${doneToday.map(x => `<div class="td-row td-done"><div class="td-main"><span class="td-t">${esc(x.title)}</span>
-        <span class="td-n">${esc(TD_BY[x.done_by] || '✋ you')} · ${new Date(x.done_at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}${x.proof ? ' · ' + esc(x.proof) : ''}</span></div>
-        <button class="btn ghost sm" data-undo="${x.id}">Undo</button></div>`).join('') || '<p class="muted" style="margin:0">Nothing yet today.</p>'}</div>` : ''}
-    <div class="td-kpis">
-      <div><b>${open.length}</b><span>left to do</span></div>
-      <div><b>${doneToday.length}</b><span>done today</span></div>
-      <div><b>${auto}</b><span>done by AI / tracking</span></div>
-      <div><b>${open.filter(x => x.auto).length}</b><span>auto-checking now</span></div>
-    </div>
-    ${TD_B.map(b => { const it = open.filter(x => x.bucket === b[0]); return it.length ? `<div class="td-sec"><h3>${b[1]}</h3><span>${it.length}</span></div>` + it.map(row).join('') : ''; }).join('') || '<div class="card empty" style="margin-top:16px">🎉 Nothing left. Go enjoy your day.</div>'}
-    ${allDone.length ? `<details class="card" id="tdAll" style="margin-top:18px" ${tdOpen('all') ? 'open' : ''}><summary style="cursor:pointer"><b>📚 Everything done (${allDone.length})</b></summary>
+  const drawList = () => {
+    const open = TD.filter(x => !x.done);
+    $('#tdList').innerHTML = TD_B.map(b => { const it = open.filter(x => x.bucket === b[0]); return it.length ? `<div class="td-sec"><h3>${b[1]}</h3><span>${it.length}</span></div>` + it.map(row).join('') : ''; }).join('') || '<div class="card empty" style="margin-top:16px">🎉 Nothing left. Go enjoy your day.</div>';
+    wireList();
+  };
+  const drawArchive = () => {
+    const allDone = TD.filter(x => x.done).sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
+    const box = $('#tdArch'), wasOpen = box ? box.open : tdOpen('all');
+    $('#tdArchHost').innerHTML = allDone.length ? `<details class="card" id="tdArch" style="margin-top:22px" ${wasOpen ? 'open' : ''}><summary style="cursor:pointer"><b>📦 Archive (${allDone.length})</b></summary>
       ${Object.entries(allDone.reduce((g, x) => { (g[dayOf(x.done_at)] = g[dayOf(x.done_at)] || []).push(x); return g; }, {})).map(([d, it]) => `<h3 style="margin:14px 0 4px;font-size:14px">${esc(new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'short', timeZone:'UTC' }))} <span class="muted" style="font-weight:400">· ${it.length}</span></h3>
         ${it.map(x => `<div class="td-row td-done"><div class="td-main"><span class="td-t">${esc(x.title)}</span><span class="td-n">${esc(TD_BY[x.done_by] || '✋ you')} · ${new Date(x.done_at).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}${x.proof ? ' · ' + esc(x.proof) : ''}</span></div><button class="btn ghost sm" data-undo="${x.id}">Undo</button></div>`).join('')}`).join('')}
-    </details>` : ''}`;
-  v.querySelectorAll('[data-done]').forEach(b => b.onchange = async () => {
-    const r = b.closest('.td-row'); r.classList.add('bye');
-    const { error } = await sb.from('my_todos').update({ done:true, done_at:new Date().toISOString(), done_by:'me', proof:null }).eq('id', b.dataset.done);
-    if (error) toast(error.message); setTimeout(todoView, 350);
-  });
-  v.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => { const { error } = await sb.from('my_todos').update({ done:false, done_at:null, done_by:null, proof:null }).eq('id', b.dataset.undo); if (error) toast(error.message); todoView(); });
-  v.querySelectorAll('[data-move]').forEach(s => s.onchange = async () => { const { error } = await sb.from('my_todos').update({ bucket:s.value }).eq('id', s.dataset.move); if (error) toast(error.message); todoView(); });
-  v.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Delete this task?')) return; const { error } = await sb.from('my_todos').delete().eq('id', b.dataset.del); toast(error ? error.message : 'Deleted'); todoView(); });
-  $('#tdTgToday').onclick = () => { tdSet('today', !tdOpen('today')); todoView(); };
-  $('#tdTgAll').onclick = () => { const d = $('#tdAll'); if (!d) return; d.open = true; tdSet('all', true); d.scrollIntoView({ behavior:'smooth', block:'start' }); };
-  if ($('#tdAll')) $('#tdAll').ontoggle = e => tdSet('all', e.target.open);
+    </details>` : '';
+    const arch = $('#tdArch'); if (arch) arch.ontoggle = e => tdSet('all', e.target.open);
+    $('#tdArchHost').querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => {
+      window._tdLast = Date.now(); const x = TD.find(t => String(t.id) === b.dataset.undo); if (!x) return;
+      Object.assign(x, { done:false, done_at:null, done_by:null, proof:null }); drawList(); drawArchive();
+      const { error } = await sb.from('my_todos').update({ done:false, done_at:null, done_by:null, proof:null }).eq('id', x.id); if (error) toast(error.message);
+    });
+  };
+  const drawBar = () => {
+    const n = tdSel ? tdSel.size : 0;
+    $('#tdBar').innerHTML = tdSel
+      ? `<button class="btn sm ghost" id="tdAllSel">Select all</button><span class="muted" style="font-size:13px">${n} selected</span><button class="btn sm" id="tdDelSel" ${n ? '' : 'disabled'} style="background:var(--bad);border-color:var(--bad)">🗑 Delete ${n || ''}</button><button class="btn sm ghost" id="tdDoneSel" ${n ? '' : 'disabled'}>✅ Done ${n || ''}</button><button class="btn sm ghost" id="tdCancel">Cancel</button>`
+      : `<button class="btn sm ghost" id="tdSelect">☑️ Select</button>`;
+    $('#tdArea').classList.toggle('td-selmode', !!tdSel);
+    if (!tdSel) { $('#tdSelect').onclick = () => { tdSel = new Set(); drawBar(); syncBoxes(); }; return; }
+    $('#tdCancel').onclick = () => { tdSel = null; drawBar(); syncBoxes(); };
+    $('#tdAllSel').onclick = () => { const ids = TD.filter(x => !x.done).map(x => String(x.id)); tdSel = tdSel.size === ids.length ? new Set() : new Set(ids); drawBar(); syncBoxes(); };
+    const bulk = async (kind) => {
+      const ids = [...tdSel]; if (!ids.length) return;
+      if (kind === 'del' && !confirm(`Delete ${ids.length} task${ids.length > 1 ? 's' : ''}?`)) return;
+      window._tdLast = Date.now();
+      const q = kind === 'del' ? sb.from('my_todos').delete().in('id', ids) : sb.from('my_todos').update({ done:true, done_at:new Date().toISOString(), done_by:'me', proof:null }).in('id', ids);
+      const { error } = await q; if (error) return toast(error.message);
+      if (kind === 'del') { for (let i = TD.length - 1; i >= 0; i--) if (ids.includes(String(TD[i].id))) TD.splice(i, 1); }
+      else TD.forEach(x => { if (ids.includes(String(x.id))) Object.assign(x, { done:true, done_at:new Date().toISOString(), done_by:'me' }); });
+      toast(kind === 'del' ? `${ids.length} deleted` : `${ids.length} moved to the Archive`);
+      tdSel = null; drawBar(); drawList(); drawArchive();
+    };
+    $('#tdDelSel').onclick = () => bulk('del'); $('#tdDoneSel').onclick = () => bulk('done');
+  };
+  const syncBoxes = () => $('#tdList').querySelectorAll('[data-done]').forEach(b => { b.checked = !!(tdSel && tdSel.has(b.dataset.done)); b.closest('.td-row').classList.toggle('td-pick', b.checked); });
+  const wireList = () => {
+    const L = $('#tdList');
+    L.querySelectorAll('[data-done]').forEach(b => b.onchange = async () => {
+      window._tdLast = Date.now();
+      if (tdSel) { b.checked ? tdSel.add(b.dataset.done) : tdSel.delete(b.dataset.done); b.closest('.td-row').classList.toggle('td-pick', b.checked); drawBar(); return; }
+      // done → slide away and go to the Archive at the bottom, no page reload
+      const x = TD.find(t => String(t.id) === b.dataset.done); const r = b.closest('.td-row'); r.classList.add('bye');
+      Object.assign(x, { done:true, done_at:new Date().toISOString(), done_by:'me', proof:null });
+      setTimeout(() => { drawList(); drawArchive(); }, 380);
+      const { error } = await sb.from('my_todos').update({ done:true, done_at:x.done_at, done_by:'me', proof:null }).eq('id', x.id); if (error) toast(error.message);
+    });
+    L.querySelectorAll('.td-row[data-row] .td-main').forEach(m => m.onclick = () => { if (!tdSel) return; const b = m.parentElement.querySelector('[data-done]'); b.checked = !b.checked; b.onchange(); });
+    L.querySelectorAll('[data-move]').forEach(s2 => s2.onchange = async () => { window._tdLast = Date.now(); const x = TD.find(t => String(t.id) === s2.dataset.move); x.bucket = s2.value; drawList(); const { error } = await sb.from('my_todos').update({ bucket:s2.value }).eq('id', x.id); if (error) toast(error.message); });
+    L.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { window._tdLast = Date.now(); const i = TD.findIndex(t => String(t.id) === b.dataset.del); const r = b.closest('.td-row'); r.classList.add('bye'); setTimeout(() => { TD.splice(i, 1); drawList(); }, 380); const { error } = await sb.from('my_todos').delete().eq('id', b.dataset.del); toast(error ? error.message : 'Deleted'); });
+    syncBoxes();
+  };
+  v.innerHTML = `<div class="td-bar" id="tdBar"></div><div id="tdList"></div><div id="tdArchHost"></div>`;
+  drawBar(); drawList(); drawArchive();
   clearTimeout(window._tdT); window._tdT = setTimeout(() => { if (tab === 'todo') todoView(); }, 60000);
 }
 

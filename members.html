@@ -2826,7 +2826,7 @@ async function draftsView(){
   v.querySelectorAll('[data-d]').forEach(el => {
     const id = el.dataset.d;
     el.querySelector('[data-view]').onclick = async () => { const box = el.querySelector('[data-frame]'); if (!box.hidden){ box.hidden = true; return; } const h = await get(id); el.querySelector('iframe').srcdoc = h.replace(/<head>/i, '<head><base href="https://unrealagency.ai/">'); box.hidden = false; };
-    el.querySelector('[data-dl]').onclick = async () => { const h = await get(id); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type:'text/html' })); a.download = 'unreal-home-saved.html'; document.body.appendChild(a); a.click(); a.remove(); };
+    el.querySelector('[data-dl]').onclick = async () => { const h = await get(id); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type:'text/html' })); a.download = (el.querySelector('h2').textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unreal-saved') + '.html'; document.body.appendChild(a); a.click(); a.remove(); };
   });
 }
 

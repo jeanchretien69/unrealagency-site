@@ -56,7 +56,6 @@
   .notice i{width:6px;height:6px;border-radius:50%;background:var(--pink);flex:none}
   .notice b{font-weight:500;text-transform:uppercase;color:#d98cb0}
   .notice a{margin-left:auto;color:var(--text-secondary);text-decoration:underline}
-  .sth h2 .proj{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--border);border-radius:4px;font-size:11px;font-weight:500;line-height:16px;text-transform:none;color:#d98cb0;vertical-align:top}
   .hdr .help{margin-left:auto;display:flex;color:var(--text-primary)}
   .hdr .help svg{width:20px;height:20px}
 
@@ -152,6 +151,31 @@
   .goal b{color:var(--text-primary);font-weight:500}
   .goal .bar{height:6px;border-radius:3px;background:#24262a;margin-top:6px;overflow:hidden}
   .goal .bar i{display:block;height:100%;background:var(--pink);width:0}
+  .mo{margin-top:16px;border:1px solid var(--border);border-radius:6px;padding:0 14px}
+  .mo>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;font-size:14px;font-weight:500;color:var(--text-primary)}
+  .mo>summary::-webkit-details-marker{display:none}
+  .mo>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--text-secondary);border-bottom:2px solid var(--text-secondary);transform:rotate(45deg);margin:-4px 4px 0 0;flex:none}
+  .mo[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+  .mo>summary em{margin-left:auto;font-style:normal;font-size:12px;font-weight:400;color:var(--text-secondary)}
+  .mo-help{font-size:12px;color:var(--text-secondary);margin:0 0 10px;line-height:1.45}
+  .mo-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--text-secondary)}
+  .mo-copy{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .mo select{background:var(--background);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;height:30px;padding:0 8px;font:13px var(--sans)}
+  .mo-btn{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--border);font-size:12px;color:var(--text-primary)}
+  .mo-btn:hover{border-color:var(--pink)}
+  .mo-m{border-top:1px solid var(--divider)}
+  .mo-h{display:grid;grid-template-columns:minmax(0,1fr) 190px 150px 28px;gap:10px;align-items:center;min-height:46px}
+  .mo-h b{font-size:14px;font-weight:500}
+  .mo-h b i{font-style:normal;display:inline-block;margin-left:8px;padding:0 6px;border-radius:4px;font-size:11px;line-height:16px;color:#d98cb0;border:1px solid rgba(255,95,162,.35);vertical-align:1px}
+  .mo-h .pv{font-size:13px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text-primary)}
+  .mo-h .pv span{display:block;font-size:11px;color:var(--text-secondary)}
+  .mo-h select{width:100%}
+  .mo-tg{width:28px;height:28px;border-radius:50%;border:1px solid var(--border);display:grid;place-items:center;color:var(--text-secondary)}
+  .mo-tg::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px}
+  .mo-m.open .mo-tg::before{transform:rotate(225deg);margin-top:3px}
+  .mo-b{display:none;padding:0 0 12px}
+  .mo-m.open .mo-b{display:block}
+  .mo-b .sl{margin-top:0}
   .disc{margin-top:16px;padding:12px 14px;border-radius:6px;border:1px solid rgba(255,95,162,.35);font-size:13px;color:#f2c6d9;line-height:1.45}
   .disc b{color:#fff;font-weight:500}
   .reset{font-size:12px;color:var(--pink);text-decoration:underline;cursor:pointer;text-transform:none}
@@ -180,6 +204,9 @@
     .sl{grid-template-columns:1fr}
     .funnel{grid-template-columns:repeat(2,1fr)}
     .sim{margin:18px 10px 40px;padding:16px 14px}
+    .mo{padding:0 10px}
+    .mo-h{grid-template-columns:minmax(0,1fr) auto 28px;row-gap:6px;padding:8px 0}
+    .mo-h select{grid-column:1/-1;grid-row:2}
   }
 </style>
 
@@ -227,7 +254,7 @@
       </div>
 
       <div id="right">
-        <div class="sth"><h2 id="secTitle">Earning statistics<span class="proj">Projected earnings</span></h2><small>Date/Time shown in UTC time zone</small></div>
+        <div class="sth"><h2 id="secTitle">Projected earnings</h2><small>Date/Time shown in UTC time zone</small></div>
         <div id="pStat">
           <div class="box all open" id="chart">
             <div class="bt"><span>All time</span><span class="r"><span id="allNet">$0.00</span><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div>
@@ -255,6 +282,15 @@
       <div class="sl" id="sliders"></div>
       <div class="funnel" id="funnel"></div>
       <div class="goal" id="goal"></div>
+      <details class="mo" id="moBox">
+        <summary><span>Performance mensuelle personnalisée</span><em id="moCount"></em></summary>
+        <p class="mo-help">Chaque mois peut avoir ses propres réglages. Un mois en « Paramètres globaux » suit les curseurs du haut. Les fans gardés passent d'un mois à l'autre.</p>
+        <div class="mo-tools">
+          <button type="button" class="mo-btn" id="moReset">Tout remettre aux paramètres globaux</button>
+          <span class="mo-copy">Copier <select id="moFrom"></select> vers <select id="moTo"></select> <button type="button" class="mo-btn" id="moCopy">Copier</button></span>
+        </div>
+        <div id="moList"></div>
+      </details>
       <div class="disc"><b>Ceci est une simulation.</b> Les chiffres ne sont pas réels : ils montrent ce que tes revenus pourraient devenir selon ton nombre de Reels, tes heures de travail et combien chaque fan paie en moyenne. Ce ne sont pas des revenus passés ni une garantie.</div>
     </section>
   </main>
@@ -298,17 +334,34 @@ const PRESETS = [
   ['Fan à 50 $ · 30–40 k', { hours:6, reels:5, spend:50, views:4000, visit:2, conv:2.5, days:24, ret:70 }],
 ];
 const MIX = { sub:.22, msg:.48, tip:.20, post:.10 };
+/* monthly performance: P.monthly = { 'YYYY-M': { preset, v:{days,hours,reels,views,spend,visit,conv,ret} } } — a month with no entry uses the global sliders */
+const MK = ['days','hours','reels','views','spend','visit','conv','ret'];
+const MSL = MK.map(k => SL.find(s => s.k === k));
+const MPRE = [
+  ['global', 'Paramètres globaux', null],
+  ['inactive', 'Inactive', { days:0, hours:0, reels:0 }],
+  ['low', 'Faible activité', { days:15, hours:1, reels:1, views:2000, visit:1.5, conv:2, ret:55 }],
+  ['normal', 'Activité normale', { days:22, hours:4, reels:3, views:3000, visit:2, conv:2.5, ret:65 }],
+  ['high', 'Haute activité', { days:26, hours:8, reels:5, views:5000, visit:2, conv:2.5, ret:70 }],
+  ['top', 'Performance exceptionnelle', { days:28, hours:10, reels:8, views:10000, visit:2.5, conv:3, ret:75 }],
+  ['custom', 'Personnalisée', null],
+];
+const MPN = Object.fromEntries(MPRE.map(x => [x[0], x[1]]));
+const mKey = i => { const n = new Date(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + i, 1)); return d.getUTCFullYear() + '-' + d.getUTCMonth(); };
+const clone = o => JSON.parse(JSON.stringify(o));
+// the values a month really uses: its own settings if it has some, otherwise the global sliders
+const monthParams = (p, i) => { const e = p.monthly && p.monthly[mKey(i)]; return e ? { ...p, ...e.v } : p; };
 
 function project(p){
   const now = new Date(), y0 = now.getUTCFullYear(), m0 = now.getUTCMonth();
-  const cap = 0.35 + 0.65 * Math.min(p.hours, 8) / 8;
   let fans = +p.start; const out = [];
   for (let i = 0; i < 12; i++){
-    const reels = p.reels * p.days, views = reels * p.views, visitors = views * p.visit / 100, fresh = visitors * p.conv / 100;
-    fans = fans * p.ret / 100 + fresh;
-    const gross = fans * p.spend * cap;
+    const q = monthParams(p, i), cap = 0.35 + 0.65 * Math.min(q.hours, 8) / 8;
+    const reels = q.reels * q.days, views = reels * q.views, visitors = views * q.visit / 100, fresh = visitors * q.conv / 100;
+    fans = fans * q.ret / 100 + fresh;   // kept fans carry over, even in a month with no new fans
+    const gross = fans * q.spend * cap;
     const d = new Date(Date.UTC(y0, m0 + i, 1));
-    out.push({ y:d.getUTCFullYear(), m:d.getUTCMonth(), reels, views, visitors, fresh, fans, gross,
+    out.push({ y:d.getUTCFullYear(), m:d.getUTCMonth(), key:mKey(i), reels, views, visitors, fresh, fans, gross,
       sub:gross*MIX.sub, msg:gross*MIX.msg, tip:gross*MIX.tip, post:gross*MIX.post, ref:0, net:gross*.8 });
   }
   return out;
@@ -359,7 +412,68 @@ function render(){
   const goal = +P.goal || 0, best = Math.max(...all.map(x => x.gross));
   $('#goal').innerHTML = goal ? `Objectif : <b>${money(goal)}</b> / mois brut · cette simulation atteint <b>${money(best)}</b>${best >= goal ? ' ✓' : ''}<div class="bar"><i style="width:${Math.min(100, best / goal * 100)}%"></i></div>` : '';
   $('#reset').hidden = admin || !local;
+  moPreview(all);
 }
+
+/* ---------- monthly performance panel (inside the simulator only) ---------- */
+let moOpen = new Set();
+function moEntry(key){ return P.monthly && P.monthly[key]; }
+function moSet(key, e){ P.monthly = { ...(P.monthly || {}) }; if (e) P.monthly[key] = e; else delete P.monthly[key]; }
+function buildMonths(){
+  const all = project(P);
+  const opts = all.map((x, i) => `<option value="${i}">${MONTHS[x.m]} ${x.y}</option>`).join('');
+  $('#moFrom').innerHTML = opts; $('#moTo').innerHTML = opts + '<option value="all">tous les mois</option>';
+  $('#moTo').value = '1';
+  $('#moList').innerHTML = all.map((x, i) => {
+    const e = moEntry(x.key), q = monthParams(P, i);
+    return `<div class="mo-m${moOpen.has(x.key) ? ' open' : ''}" data-i="${i}" data-key="${x.key}">
+      <div class="mo-h"><b>${MONTHS[x.m]} ${x.y}<i data-tag ${e ? '' : 'hidden'}>${e ? esc(MPN[e.preset]) : ''}</i></b>
+        <select data-pre aria-label="Réglage du mois">${MPRE.map(p2 => `<option value="${p2[0]}" ${(e ? e.preset : 'global') === p2[0] ? 'selected' : ''}>${p2[1]}</option>`).join('')}</select>
+        <div class="pv" data-pv></div><button type="button" class="mo-tg" data-tg aria-label="Régler ce mois"></button></div>
+      <div class="mo-b"><div class="sl">${MSL.map(s2 => `<label><div class="top"><span>${s2.l}</span><b data-v="${s2.k}">${s2.f(q[s2.k])}</b></div><input type="range" min="${s2.min}" max="${s2.max}" step="${s2.step}" data-k="${s2.k}" value="${q[s2.k]}"></label>`).join('')}</div></div></div>`;
+  }).join('');
+  $('#moList').querySelectorAll('.mo-m').forEach(row => {
+    const key = row.dataset.key, i = +row.dataset.i;
+    row.querySelector('[data-tg]').onclick = () => { row.classList.toggle('open'); row.classList.contains('open') ? moOpen.add(key) : moOpen.delete(key); };
+    row.querySelector('[data-pre]').onchange = e => {
+      const id = e.target.value, pre = MPRE.find(x => x[0] === id);
+      const base = {}; MK.forEach(k => base[k] = +P[k]);                   // start from the global sliders
+      if (id === 'global') moSet(key, null);
+      else if (id === 'custom') moSet(key, { preset:'custom', v: moEntry(key) ? { ...moEntry(key).v } : base });
+      else moSet(key, { preset:id, v:{ ...base, ...pre[2] } });
+      if (id === 'custom') { row.classList.add('open'); moOpen.add(key); }
+      buildMonths(); render(); changed();
+    };
+    row.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => {
+      const cur = moEntry(key), v = cur ? { ...cur.v } : Object.fromEntries(MK.map(k => [k, +P[k]]));
+      v[inp.dataset.k] = +inp.value; moSet(key, { preset:'custom', v });
+      row.querySelector(`[data-v="${inp.dataset.k}"]`).textContent = MSL.find(s2 => s2.k === inp.dataset.k).f(+inp.value);
+      row.querySelector('[data-pre]').value = 'custom';
+      render(); changed();
+    });
+  });
+  moPreview(all);
+}
+// light refresh: previews, tags and the sliders of months that follow the global settings
+function moPreview(all){
+  if (!$('#moList') || !$('#moList').children.length) return;
+  const n = Object.keys(P.monthly || {}).filter(k => all.some(x => x.key === k)).length;
+  $('#moCount').textContent = n ? `${n} mois personnalisé${n > 1 ? 's' : ''}` : 'tous les mois suivent les paramètres globaux';
+  $('#moList').querySelectorAll('.mo-m').forEach(row => {
+    const i = +row.dataset.i, x = all[i], e = moEntry(row.dataset.key), prev = all[i - 1];
+    const trend = !prev ? '' : x.net > prev.net * 1.005 ? '▲' : x.net < prev.net * 0.995 ? '▼' : '＝';
+    row.querySelector('[data-pv]').innerHTML = `${money(x.net)} net ${trend}<span>${money(x.gross)} brut · ${Math.round(x.fans).toLocaleString('fr-CA')} fans</span>`;
+    const tag = row.querySelector('[data-tag]'); tag.hidden = !e; tag.textContent = e ? MPN[e.preset] : '';
+    if (!e) { const q = monthParams(P, i); row.querySelectorAll('input[type=range]').forEach(inp => { inp.value = q[inp.dataset.k]; row.querySelector(`[data-v="${inp.dataset.k}"]`).textContent = MSL.find(s2 => s2.k === inp.dataset.k).f(q[inp.dataset.k]); }); }
+  });
+}
+$('#moReset').onclick = () => { if (!Object.keys(P.monthly || {}).length) return; if (!confirm('Remettre les 12 mois aux paramètres globaux?')) return; P.monthly = {}; buildMonths(); render(); changed(); };
+$('#moCopy').onclick = () => {
+  const from = +$('#moFrom').value, to = $('#moTo').value, src = moEntry(mKey(from));
+  const targets = to === 'all' ? [...Array(12).keys()].filter(i => i !== from) : [+to];
+  targets.forEach(i => { if (i === from) return; moSet(mKey(i), src ? clone(src) : null); });
+  buildMonths(); render(); changed();
+};
 
 function buildRange(){
   const all = project(P), opt = all.map((x, i) => `<option value="${i}">${MONTHS[x.m].slice(0, 3)} 1, ${x.y}</option>`).join('');
@@ -392,12 +506,12 @@ async function save(){
 async function loadModel(id){
   modelId = id; local = false; openMonths.clear();
   const { data } = await sb.from('sim_scenarios').select('params').eq('model_id', id).maybeSingle();
-  saved = { ...BASE, ...(data?.params || {}) }; P = { ...saved };
+  saved = { ...BASE, ...(data?.params || {}) }; P = clone(saved);
   $('#goalIn').value = P.goal; range = [0, 11];
-  buildRange(); syncSliders(); render();
+  buildRange(); syncSliders(); buildMonths(); render();
   if (chan) sb.removeChannel(chan);
   chan = sb.channel('sim-' + id).on('postgres_changes', { event:'*', schema:'public', table:'sim_scenarios', filter:'model_id=eq.' + id }, pl => {
-    if (admin) return; saved = { ...BASE, ...(pl.new?.params || {}) }; P = { ...saved }; local = false; syncSliders(); render();
+    if (admin) return; saved = { ...BASE, ...(pl.new?.params || {}) }; P = clone(saved); local = false; syncSliders(); buildMonths(); render();
   }).subscribe();
 }
 
@@ -429,11 +543,11 @@ async function boot(){
     await loadModel(me.id);
   }
 }
-$('#reset').onclick = () => { P = { ...saved }; local = false; syncSliders(); render(); };
+$('#reset').onclick = () => { P = clone(saved); local = false; syncSliders(); buildMonths(); render(); };
 $('#signout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/members'; };
 $('#menu').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault();
   $('#menu').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a));
-  const p = a.dataset.p, titles = { earn:'Earnings', pay:'Payout requests', stat:'Earning statistics', cb:'Chargebacks', ref:'Referrals' };
+  const p = a.dataset.p, titles = { earn:'Earnings', pay:'Payout requests', stat:'Projected earnings', cb:'Chargebacks', ref:'Referrals' };
   $('#secTitle').textContent = titles[p];
   if (p === 'stat' || p === 'earn'){ $('#pStat').hidden = false; $('#pOther').hidden = true; if (p === 'earn') $('#months').scrollIntoView({ behavior:'smooth' }); }
   else { $('#pStat').hidden = true; $('#pOther').hidden = false; $('#pOther').innerHTML = `<div class="other">No ${titles[p].toLowerCase()} in this simulation.</div>`; } });

@@ -150,6 +150,20 @@
   .sim .adminbar select,.sim .adminbar input{background:var(--background);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;height:34px;padding:0 10px;font:14px var(--sans)}
   .sim .adminbar input{width:110px}
   .sim .saved{margin-left:auto;font-size:12px;color:var(--text-secondary)}
+  .pp{margin:14px 0 4px;padding:12px;border:1px solid var(--border);border-radius:6px}
+  .pp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pp-prev{width:44px;height:44px;border-radius:50%;background:var(--pink2);display:grid;place-items:center;font-weight:500;color:#fff;overflow:hidden;flex:none}
+  .pp-prev img{width:100%;height:100%;object-fit:cover;display:block}
+  .pp-t{display:flex;flex-direction:column;font-size:13px;color:var(--text-primary);margin-right:auto}
+  .pp-t b{font-weight:500}.pp-t span{font-size:12px;color:var(--text-secondary)}
+  .pp-btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--border);font-size:13px;color:var(--text-primary);cursor:pointer}
+  .pp-btn:hover{border-color:var(--pink)}.pp-btn.ok{background:var(--pink2);border-color:var(--pink2);color:#fff}
+  .pp-ed{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .pp-view{position:relative;width:200px;height:200px;border-radius:50%;overflow:hidden;background:#000;cursor:grab;touch-action:none;flex:none;box-shadow:0 0 0 1px var(--border)}
+  .pp-view img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none}
+  .pp-ctl{display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--text-secondary);min-width:200px}
+  .pp-ctl label{display:flex;flex-direction:column;gap:6px}.pp-ctl input[type=range]{accent-color:var(--pink);width:220px;max-width:100%}
+  .pp-acts{display:flex;gap:8px;flex-wrap:wrap}
   .pres{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
   .pres button{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--border);font-size:13px;color:var(--text-primary)}
   .pres button:hover{border-color:var(--pink)}
@@ -255,7 +269,6 @@
     <a class="it" href="#sim"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Simulation</span></a>
     <a class="it x" href="#" id="signout"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></a>
     <a class="np" href="#sim"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>MORE REELS</span></a>
-    <div class="brand">UN<b>REAL</b> AGEN<b>CY</b></div>
   </nav>
 
   <main class="main">
@@ -310,6 +323,19 @@
         Objectif / mois $<input id="goalIn" type="number" min="0" step="500">
         <label title="Cible hypothétique affichée en haut à gauche, pas un classement vérifié">Cible « top % des créatrices » <input id="topIn" type="number" min="0.01" max="100" step="0.01" style="width:80px"> %</label>
         <span class="saved" id="saved">—</span>
+      </div>
+      <div class="pp" id="pp" hidden>
+        <div class="pp-row"><span class="pp-prev" id="ppPrev"></span>
+          <div class="pp-t"><b>Photo de profil de la modèle</b><span>JPG, PNG ou WebP · photo autorisée seulement · s'affiche en haut à gauche</span></div>
+          <label class="pp-btn">Choisir une photo<input type="file" id="ppFile" accept="image/jpeg,image/png,image/webp" hidden></label>
+          <button type="button" class="pp-btn" id="ppAdj" hidden>Ajuster</button><button type="button" class="pp-btn" id="ppDel" hidden>Retirer</button>
+          <span class="saved" id="ppMsg"></span></div>
+        <div class="pp-ed" id="ppEd" hidden>
+          <div class="pp-view" id="ppView"><img id="ppImg" alt="" draggable="false"></div>
+          <div class="pp-ctl"><span>Glisse la photo pour la placer</span>
+            <label>Zoom<input type="range" id="ppZoom" min="1" max="4" step="0.01" value="1"></label>
+            <div class="pp-acts"><button type="button" class="pp-btn ok" id="ppSave">Enregistrer la photo</button><button type="button" class="pp-btn" id="ppCancel">Annuler</button></div></div>
+        </div>
       </div>
       <div class="pres" id="pres"></div>
       <div class="sl" id="sliders"></div>
@@ -600,9 +626,55 @@ async function save(){
   $('#saved').textContent = error ? 'Erreur : ' + error.message : 'Enregistré · en direct sur son tableau ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
 }
 
+/* ---------- model profile picture (admin uploads in the simulator; shown in the top-left avatar) ---------- */
+let AV = { avatar:null, src:null, crop:null }, avLetter = 'U';
+function paintAvatar(){
+  const html = AV.avatar ? `<img src="${AV.avatar}" alt="">` : esc(avLetter);
+  $('#av').innerHTML = html; $('#ppPrev').innerHTML = html;
+  $('#ppAdj').hidden = !AV.src; $('#ppDel').hidden = !AV.avatar;
+}
+const PPV = 200; let ED = null;   // editor: image, its size and the crop {cx, cy, z}
+function edLayout(){
+  const { img, w, h, c } = ED, sc = PPV / Math.min(w, h) * c.z, iw = w * sc, ih = h * sc;
+  c.cx = Math.min(1 - PPV / 2 / iw, Math.max(PPV / 2 / iw, c.cx)); c.cy = Math.min(1 - PPV / 2 / ih, Math.max(PPV / 2 / ih, c.cy));
+  Object.assign($('#ppImg').style, { width: iw + 'px', height: ih + 'px', transform: `translate(${PPV / 2 - c.cx * iw}px,${PPV / 2 - c.cy * ih}px)` });
+}
+function openEditor(src, crop){
+  const img = new Image();
+  img.onload = () => { ED = { img, w: img.naturalWidth, h: img.naturalHeight, src, c: { cx:.5, cy:.5, z:1, ...(crop || {}) } };
+    $('#ppImg').src = src; $('#ppZoom').value = ED.c.z; $('#ppEd').hidden = false; edLayout(); };
+  img.src = src;
+}
+// downscale the original (max 800 px) so it stays light, keep it for later adjustments
+function readFile(f){ return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+  const k = Math.min(1, 800 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+  cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); ok(cv.toDataURL('image/jpeg', .88)); }; im.onerror = ko; im.src = r.result; }; r.onerror = ko; r.readAsDataURL(f); }); }
+function cropOut(){ const { img, w, h, c } = ED, O = 256, sc = O / Math.min(w, h) * c.z, cv = document.createElement('canvas'); cv.width = cv.height = O;
+  cv.getContext('2d').drawImage(img, O / 2 - c.cx * w * sc, O / 2 - c.cy * h * sc, w * sc, h * sc); return cv.toDataURL('image/jpeg', .88); }
+async function saveAvatar(next){
+  $('#ppMsg').textContent = 'Enregistrement…';
+  const { error } = await sb.from('sim_scenarios').upsert({ model_id: modelId, params: P, avatar: next.avatar, avatar_src: next.src, avatar_crop: next.crop, updated_at: new Date().toISOString(), updated_by: me.id });
+  if (error) { $('#ppMsg').textContent = 'Erreur : ' + error.message; return; }
+  AV = next; paintAvatar(); $('#ppMsg').textContent = next.avatar ? 'Photo enregistrée pour cette modèle' : 'Photo retirée';
+}
+$('#ppFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $('#ppMsg').textContent = 'JPG, PNG ou WebP seulement'; return; }
+  try { openEditor(await readFile(f), null); $('#ppMsg').textContent = ''; } catch (err) { $('#ppMsg').textContent = 'Image illisible'; } };
+$('#ppAdj').onclick = () => { if (AV.src) openEditor(AV.src, AV.crop); };
+$('#ppDel').onclick = () => { if (confirm('Retirer la photo de profil de cette modèle?')) { $('#ppEd').hidden = true; ED = null; saveAvatar({ avatar:null, src:null, crop:null }); } };
+$('#ppCancel').onclick = () => { $('#ppEd').hidden = true; ED = null; };
+$('#ppSave').onclick = () => { if (!ED) return; const crop = { cx:ED.c.cx, cy:ED.c.cy, z:ED.c.z }; saveAvatar({ avatar: cropOut(), src: ED.src, crop }); $('#ppEd').hidden = true; ED = null; };
+$('#ppZoom').oninput = () => { if (ED) { ED.c.z = +$('#ppZoom').value; edLayout(); } };
+{ let drag = null; const v = $('#ppView');
+  v.addEventListener('pointerdown', e => { if (!ED) return; drag = [e.clientX, e.clientY]; v.setPointerCapture(e.pointerId); v.style.cursor = 'grabbing'; });
+  v.addEventListener('pointermove', e => { if (!drag || !ED) return; const sc = PPV / Math.min(ED.w, ED.h) * ED.c.z;
+    ED.c.cx -= (e.clientX - drag[0]) / (ED.w * sc); ED.c.cy -= (e.clientY - drag[1]) / (ED.h * sc); drag = [e.clientX, e.clientY]; edLayout(); });
+  const end = () => { drag = null; v.style.cursor = ''; }; v.addEventListener('pointerup', end); v.addEventListener('pointercancel', end); }
+
 async function loadModel(id){
   const first = modelId === null; modelId = id; local = false;
-  const { data } = await sb.from('sim_scenarios').select('params').eq('model_id', id).maybeSingle();
+  const { data } = await sb.from('sim_scenarios').select('params,avatar,avatar_src,avatar_crop').eq('model_id', id).maybeSingle();
+  AV = { avatar: data?.avatar || null, src: data?.avatar_src || null, crop: data?.avatar_crop || null }; $('#ppEd').hidden = true; ED = null; $('#ppMsg').textContent = ''; paintAvatar();
   saved = { ...BASE, ...(data?.params || {}) }; delete saved.startMonth; P = clone(saved);
   $('#goalIn').value = P.goal; $('#topIn').value = (+P.topPct || 0.2).toFixed(2);
   if (first) { range = [0, 11]; buildRange(); }   // full rolling 12 months by default; later changes never touch the range
@@ -610,6 +682,7 @@ async function loadModel(id){
   if (chan) sb.removeChannel(chan);
   chan = sb.channel('sim-' + id).on('postgres_changes', { event:'*', schema:'public', table:'sim_scenarios', filter:'model_id=eq.' + id }, pl => {
     if (admin) return; saved = { ...BASE, ...(pl.new?.params || {}) }; P = clone(saved); local = false; syncSliders(); buildMonths(); render();
+    if (pl.new && 'avatar' in pl.new) { AV = { avatar: pl.new.avatar || null, src: pl.new.avatar_src || null, crop: pl.new.avatar_crop || null }; paintAvatar(); }
   }).subscribe();
 }
 
@@ -624,8 +697,8 @@ async function boot(){
   if (!admin && !(me.approved && (me.perms || []).includes('earnings'))) return gate(`Ton accès à ce tableau n'est pas encore ouvert.<br><a href="/members">Retour</a>`);
   $('#app').hidden = false;
   const nm = me.full_name || me.email || '';
-  $('#av').textContent = (nm[0] || 'U').toUpperCase();
-  $('#adminbar').hidden = !admin;
+  avLetter = (nm[0] || 'U').toUpperCase(); $('#av').textContent = avLetter;
+  $('#adminbar').hidden = !admin; $('#pp').hidden = !admin;
   buildSliders();
   if (admin){
     const { data: people } = await sb.from('profiles').select('id,full_name,email,perms,role,approved').order('full_name');

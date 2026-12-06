@@ -104,7 +104,14 @@
   #months .box{margin-bottom:12px}
 
   /* chart */
-  .chart{margin:0 5px;border-top:1px solid var(--divider)}
+  .chart{margin:0 5px;border-top:1px solid var(--divider);position:relative}
+  .chart svg{touch-action:pan-y}
+  .ctip{position:absolute;left:0;top:0;z-index:3;width:170px;padding:12px;background:#161618;border:1px solid #36363A;border-radius:6px;font:400 11px/15px Roboto,Arial,sans-serif;color:#F4F5F6;pointer-events:none;will-change:transform}
+  .ctip[hidden]{display:none}
+  .ctip .d{height:15px;margin-bottom:4px}
+  .ctip .r{display:flex;align-items:center;height:15px}
+  .ctip .r i{width:6px;height:6px;border-radius:50%;margin-right:6px;flex:none}
+  .ctip .r b{margin-left:auto;font-weight:400;font-variant-numeric:tabular-nums}
   .chart svg{width:100%;height:191px}
 
   /* date selector */
@@ -275,7 +282,7 @@
           <div class="box all open" id="chart">
             <div class="bt"><span>All time</span><span class="r"><span id="allNet">$0.00</span><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div>
             <div class="bb">
-              <div class="chart"><svg id="chartSvg" viewBox="0 0 598 191"></svg></div>
+              <div class="chart"><svg id="chartSvg" viewBox="0 0 598 191"></svg><div class="ctip" id="ctip" hidden></div></div>
               <div class="range"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1"/></svg>
                 <div class="t">From <select id="from"></select> To <select id="to"></select></div></div>
               <div class="rows" id="allRows"></div>
@@ -417,8 +424,50 @@ function chart(list){
   const grid = [0, 1, 2, 3].map(g => { const y = Math.round(T + (B - T) * g / 3) + .5; return `<line x1="${L}" x2="${Rr}" y1="${y}" y2="${y}" stroke="var(--chart-grid)" stroke-width="1"/>`; }).join('');
   const stp = Math.max(1, Math.round(list.length / 5)), ticks = list.map((x, i) => (i % stp === 0 && list.length - 1 - i >= stp / 2 + .5) || i === list.length - 1 ? i : -1).filter(i => i >= 0);
   const lab = ticks.map(i => { const d = list[i], x = Math.round(X(i)) + (i === list.length - 1 ? -.5 : .5); return `<line x1="${x}" x2="${x}" y1="${B}" y2="${B + 4}" stroke="var(--border)"/><text x="${X(i)}" y="${B + 17}" fill="var(--text-secondary)" font-size="11" font-weight="400" text-anchor="${i === list.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" font-family="Roboto, Arial, sans-serif">01 ${MONTHS[d.m].slice(0, 3)} ${String(d.y).slice(2)}</text>`; }).join('');
-  svg.innerHTML = grid + `<path d="${path(0)}" fill="none" stroke="var(--chart-purple)" stroke-width="2" stroke-linecap="round"/><path d="${path(1)}" fill="none" stroke="var(--chart-blue)" stroke-width="2" stroke-linecap="round"/>` + lab;
+  svg.innerHTML = grid + `<path d="${path(0)}" fill="none" stroke="var(--chart-purple)" stroke-width="2" stroke-linecap="round"/><path d="${path(1)}" fill="none" stroke="var(--chart-blue)" stroke-width="2" stroke-linecap="round"/>` + lab
+    + `<g id="hov" visibility="hidden" pointer-events="none"><line id="hovL" y1="${T}" y2="${B}" stroke="#36363A" stroke-width="1"/><circle id="hovA" r="4" fill="var(--chart-purple)" stroke="#fff" stroke-width="1"/><circle id="hovB" r="4" fill="var(--chart-blue)" stroke="#fff" stroke-width="1"/></g>`;
+  CH = { list, pts, X, Y, W, n: list.length };
+  if (hovI !== null) hovShow(hovI, hovPt);
 }
+/* ---------- chart hover: crosshair + tooltip with the cumulative simulated breakdown up to that date ---------- */
+let CH = null, hovI = null, hovPt = null;
+const TIPC = [['Subscriptions','sub','#2196F3'],['Tips','tip','#00BCD4'],['Posts','post','#E91E63'],['Messages','msg','#FF7043'],['Referrals','ref','#9575CD'],['Streams','stream','#FFA500']];
+function hovShow(i, pt){
+  if (!CH || !CH.n) return;
+  i = Math.max(0, Math.min(CH.n - 1, i)); hovI = i; hovPt = pt;
+  const x = CH.X(i), svg = $('#chartSvg'), tip = $('#ctip');
+  $('#hovL').setAttribute('x1', x); $('#hovL').setAttribute('x2', x);
+  $('#hovA').setAttribute('cx', x); $('#hovA').setAttribute('cy', CH.Y(CH.pts[i][0]));
+  $('#hovB').setAttribute('cx', x); $('#hovB').setAttribute('cy', CH.Y(CH.pts[i][1]));
+  $('#hov').setAttribute('visibility', 'visible');
+  // same numbers as the chart lines: net, summed from the first month of the range to this one
+  const c = { sub:0, tip:0, post:0, msg:0, ref:0, stream:0 };
+  CH.list.slice(0, i + 1).forEach(m => { c.sub += m.sub * .8; c.tip += m.tip * .8; c.post += m.post * .8; c.msg += m.msg * .8; c.ref += m.ref * .8; c.stream += (m.stream || 0) * .8; });
+  const d = CH.list[i];
+  tip.innerHTML = `<div class="d">01 ${MONTHS[d.m].slice(0, 3)} ${String(d.y).slice(2)}</div>` + TIPC.map(t => `<div class="r"><i style="background:${t[2]}"></i>${t[0]}<b>${money(c[t[1]])}</b></div>`).join('');
+  tip.hidden = false;
+  // follow the cursor, flip / clamp so it never leaves the chart box
+  const host = tip.parentElement, r0 = host.getBoundingClientRect(), sv = svg.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  const box = { left: r0.left + host.clientLeft, top: r0.top + host.clientTop, width: host.clientWidth, height: host.clientHeight };   // inside the top border
+  const cx = pt ? pt[0] - box.left : (sv.left - box.left) + x * sv.width / CH.W, cy = pt ? pt[1] - box.top : sv.height / 2;
+  let lx = cx + 14; if (lx + tw > box.width) lx = cx - tw - 14; lx = Math.max(0, Math.min(box.width - tw, lx));
+  let ty = cy - th / 2; ty = Math.max(0, Math.min(Math.max(0, box.height - th), ty));
+  tip.style.transform = `translate(${Math.round(lx)}px,${Math.round(ty)}px)`;
+}
+function hovHide(){ hovI = null; hovPt = null; $('#ctip').hidden = true; const g = $('#hov'); if (g) g.setAttribute('visibility', 'hidden'); }
+function hovFrom(e){
+  if (!CH || !CH.n) return;
+  const sv = $('#chartSvg').getBoundingClientRect(), vx = (e.clientX - sv.left) * CH.W / sv.width;
+  const i = CH.n === 1 ? 0 : Math.round(vx / CH.W * (CH.n - 1));
+  hovShow(i, [e.clientX, e.clientY]);
+}
+{ const svg = $('#chartSvg');
+  svg.addEventListener('pointermove', hovFrom);
+  svg.addEventListener('pointerdown', hovFrom);
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hovHide(); });
+  svg.addEventListener('pointercancel', hovHide);
+  document.addEventListener('pointerdown', e => { if (hovI !== null && !e.target.closest('#chartSvg')) hovHide(); }); }
+
 let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => lastList && chart(lastList), 120); });
 
 function render(){

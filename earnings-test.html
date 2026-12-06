@@ -69,10 +69,6 @@
   /* messages demo bar */
   .msgbar{position:fixed;right:32px;bottom:6px;z-index:1000;width:370px;height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#161618;border:1px solid #36363A;border-radius:6px;font:500 14px Roboto,Arial,sans-serif;color:#F4F5F6;box-sizing:border-box}
   .msgbar .lbl{text-transform:uppercase}
-  .msgbar .cnt{min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#00AFF0;color:#fff;font-size:11px;line-height:18px;text-align:center}
-  .msgbar .av3{margin-left:auto;display:flex}
-  .msgbar .av3 img{width:36px;height:36px;border-radius:50%;border:2px solid #161618;object-fit:cover;display:block}
-  .msgbar .av3 img+img{margin-left:-5px}
   /* balance card (273px tall) */
   .bal{border:1px solid var(--border);border-radius:6px;overflow:hidden}
   .bal .bh{height:52px;background:var(--balance-background);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px;font-size:14px;font-weight:500;line-height:16px;text-transform:uppercase;white-space:nowrap}
@@ -337,10 +333,7 @@
       <div class="disc"><b>Ceci est une simulation.</b> Les chiffres ne sont pas réels : ils montrent ce que tes revenus pourraient devenir selon ton nombre de Reels, tes heures de travail et combien chaque fan paie en moyenne. Ce ne sont pas des revenus passés ni une garantie.</div>
     </section>
   </main>
-  <div class="msgbar" aria-label="Messages (demo preview)" title="Demo preview, not real messages">
-    <span class="lbl">Demo messages</span><span class="cnt" title="Demo counter">26</span>
-    <span class="av3" aria-hidden="true"><img src="/vendor/avatars/demo-1.jpg" alt=""><img src="/vendor/avatars/demo-2.jpg" alt=""><img src="/vendor/avatars/demo-3.jpg" alt=""></span>
-  </div>
+  <div class="msgbar" aria-label="Messages"><span class="lbl">Messages</span></div>
 </div>
 
 <script type="module">

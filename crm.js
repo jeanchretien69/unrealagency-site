@@ -216,7 +216,7 @@ function agenda(sb, body) {
     <div class="cr-cal"><div class="hd"><button type="button" class="cr-btn" data-m="-1">‹</button><span>${monthName}</span><button type="button" class="cr-btn" data-m="1">›</button></div>
       <div class="g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<div class="dn">${x}</div>`).join('')}${cells}</div>
       ${selDay ? '<div style="margin-top:8px"><button type="button" class="cr-btn" id="crAll">Voir toutes les relances</button></div>' : ''}</div>
-    ${groups.filter(g => g[1].length || selDay).map(([t, items], gi) => `<div class="cr-sec${!selDay && gi === 0 ? ' late' : ''}">${t} · ${items.length}</div>${items.map(c => itemHtml(c, !selDay && gi === 0)).join('') || '<p class="cr-mut">Rien ce jour-là.</p>'}`).join('')}`;
+    ${groups.filter(g => g[1].length || selDay).map(([t, items]) => { const lt = !selDay && t.startsWith('🔴'); return `<div class="cr-sec${lt ? ' late' : ''}">${t} · ${items.length}</div>${items.map(c => itemHtml(c, lt)).join('') || '<p class="cr-mut">Rien ce jour-là.</p>'}`; }).join('')}`;
   body.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const d = new Date(Date.UTC(calM[0], calM[1] + +b.dataset.m, 1)); calM = [d.getUTCFullYear(), d.getUTCMonth()]; agenda(sb, body); });
   body.querySelectorAll('[data-day]').forEach(d => d.onclick = () => { selDay = selDay === d.dataset.day ? null : d.dataset.day; agenda(sb, body); });
   const all = body.querySelector('#crAll'); if (all) all.onclick = () => { selDay = null; agenda(sb, body); };

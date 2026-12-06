@@ -173,8 +173,6 @@
   .mo-big div{background:#18191c;border-radius:6px;padding:10px;font-size:11px;color:var(--text-secondary);text-transform:uppercase}
   .mo-big b{display:block;margin-top:4px;font-size:18px;font-weight:500;color:var(--text-primary);text-transform:none;font-variant-numeric:tabular-nums}
   .mo-big div:first-child b{color:#f2c6d9}
-  .mo-sync{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 10px;font-size:13px;color:var(--text-secondary)}
-  .mo-sync label{display:flex;gap:8px;align-items:center;cursor:pointer}.mo-sync input{accent-color:var(--pink);width:16px;height:16px}
   .est{font-size:12px;font-weight:400;color:var(--text-secondary)}
   .mo-all{margin-bottom:12px}
   #right{scroll-margin-top:64px}
@@ -306,7 +304,6 @@
         <div class="mo-pick">
           <label>Mois à regarder<select id="moPick"></select></label>
         </div>
-        <div class="mo-sync"><label><input type="checkbox" id="moTop" checked> Montrer le mois choisi en haut dans Statements quand je le règle</label><button type="button" class="mo-btn" id="moUp">↑ Voir en haut</button></div>
         <div id="moFocus"></div>
         <details class="mo-all" id="moAll"><summary>Voir et régler les 12 mois</summary>
           <div class="mo-tools">
@@ -476,28 +473,18 @@ function buildMonths(){
       if (id === 'global') moSet(key, null);
       else if (id === 'custom') moSet(key, { preset:'custom', v: moEntry(key) ? { ...moEntry(key).v } : base });
       else moSet(key, { preset:id, v:{ ...base, ...pre[2] } });
-      if (row.closest('#moFocus')) moShowTop();
       buildMonths(); render(); changed();
     };
     row.querySelectorAll('input[type=range]').forEach(inp => inp.oninput = () => {
       const cur = moEntry(key), v = cur ? { ...cur.v } : Object.fromEntries(MK.map(k => [k, +P[k]]));
       v[inp.dataset.k] = +inp.value; moSet(key, { preset:'custom', v });
       document.querySelectorAll(`#moBox .mo-m[data-key="${key}"] [data-pre]`).forEach(s3 => s3.value = 'custom');
-      if (row.closest('#moFocus') && range[0] !== moFocusI) moShowTop();
       render(); changed();
     });
   });
   moPreview(all);
 }
-function moShowTop(){
-  if (!$('#moTop').checked) return;
-  const x = project(P)[moFocusI];
-  range = [moFocusI, moFocusI]; $('#from').value = moFocusI; $('#to').value = moFocusI;
-  openMonths.add(x.y + '-' + x.m);
-}
-$('#moPick').onchange = () => { moFocusI = +$('#moPick').value; buildMonths(); moShowTop(); render(); };
-$('#moTop').onchange = () => { if ($('#moTop').checked) moShowTop(); else { range = [0, 11]; $('#from').value = 0; $('#to').value = 11; } render(); };
-$('#moUp').onclick = () => { moShowTop(); render(); $('#right').scrollIntoView({ behavior:'smooth', block:'start' }); };
+$('#moPick').onchange = () => { moFocusI = +$('#moPick').value; buildMonths(); };
 // light refresh: previews, tags and the sliders of months that follow the global settings
 function moPreview(all){
   if (!$('#moList') || !$('#moList').children.length) return;
@@ -552,11 +539,12 @@ async function save(){
 }
 
 async function loadModel(id){
-  modelId = id; local = false; openMonths.clear();
+  const first = modelId === null; modelId = id; local = false;
   const { data } = await sb.from('sim_scenarios').select('params').eq('model_id', id).maybeSingle();
   saved = { ...BASE, ...(data?.params || {}) }; delete saved.startMonth; P = clone(saved);
-  $('#goalIn').value = P.goal; range = [0, 11];
-  buildRange(); syncSliders(); buildMonths(); render();
+  $('#goalIn').value = P.goal;
+  if (first) { range = [0, 11]; buildRange(); }   // full rolling 12 months by default; later changes never touch the range
+  syncSliders(); buildMonths(); render();
   if (chan) sb.removeChannel(chan);
   chan = sb.channel('sim-' + id).on('postgres_changes', { event:'*', schema:'public', table:'sim_scenarios', filter:'model_id=eq.' + id }, pl => {
     if (admin) return; saved = { ...BASE, ...(pl.new?.params || {}) }; P = clone(saved); local = false; syncSliders(); buildMonths(); render();

@@ -62,6 +62,18 @@
   .cols{display:grid;grid-template-columns:301px minmax(0,1fr);column-gap:32px;padding:17px 25px 40px 16px}
   .lcol{margin-top:2px}
 
+  /* top-creator target card */
+  .topc{display:flex;align-items:center;gap:14px;height:52px;margin-bottom:12px;padding:0 16px;background:#122832;border:1px solid #294653;border-radius:6px;color:#F4F5F6;font:500 12px/16px Roboto,Arial,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+  .topc svg{width:22px;height:22px;flex:none;fill:#FFA500}
+  .topc b{font-weight:500}
+  /* messages demo bar */
+  .msgbar{position:fixed;right:32px;bottom:6px;z-index:1000;width:370px;height:54px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#161618;border:1px solid #36363A;border-radius:6px;font:500 14px Roboto,Arial,sans-serif;color:#F4F5F6;box-sizing:border-box}
+  .msgbar .lbl{text-transform:uppercase}
+  .msgbar .cnt{min-width:20px;height:18px;padding:0 6px;border-radius:9px;background:#00AFF0;color:#fff;font-size:11px;line-height:18px;text-align:center}
+  .msgbar .demo{font-size:11px;font-weight:400;color:var(--text-secondary)}
+  .msgbar .av3{margin-left:auto;display:flex}
+  .msgbar .av3 i{width:36px;height:36px;border-radius:50%;border:2px solid #161618;display:grid;place-items:center;font-style:normal;font-size:13px;color:#F4F5F6;object-fit:cover}
+  .msgbar .av3 i+i{margin-left:-5px}
   /* balance card (273px tall) */
   .bal{border:1px solid var(--border);border-radius:6px;overflow:hidden}
   .bal .bh{height:52px;background:var(--balance-background);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px;font-size:14px;font-weight:500;line-height:16px;text-transform:uppercase;white-space:nowrap}
@@ -208,6 +220,7 @@
   @media (max-width:1100px){ .shell{grid-template-columns:72px minmax(0,1fr)} .sb{padding:14px 10px;align-items:center} .sb a.it span,.sb .np span,.sb .brand{display:none} .sb a.it{padding:11px} .sb .np{width:44px} .sb .av{margin:2px 0 14px} }
   @media (max-width:900px){ .cols{grid-template-columns:minmax(0,1fr);row-gap:20px} .lcol{max-width:420px} }
   @media (max-width:700px){
+    .msgbar{display:none}
     html,body{overflow-x:clip}
     .shell{grid-template-columns:minmax(0,1fr)}
     .main{padding-bottom:70px}
@@ -260,6 +273,7 @@
 
     <div class="cols" id="stats">
       <div class="lcol">
+        <div class="topc" id="topc" title="Hypothetical performance target set in the simulator, not a verified ranking"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.95 6.3 6.85.8-5.08 4.7 1.35 6.8L12 17.4l-6.07 3.4 1.35-6.8L2.2 9.3l6.85-.8z"/></svg><span>Estimated top <b id="topPct">0.20</b>% of all creators</span></div>
         <div class="bal">
           <div class="bh">Current balance <span class="v"><span id="curBal">$0.00</span><svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 15 6-6 6 6"/></svg></span></div>
           <div class="pend"><span class="l">Pending balance<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg></span><span class="v" id="pendBal">$0.00</span></div>
@@ -299,6 +313,7 @@
       <div class="adminbar" id="adminbar" hidden>
         Modèle <select id="modelSel"></select>
         Objectif / mois $<input id="goalIn" type="number" min="0" step="500">
+        <label title="Cible hypothétique affichée en haut à gauche, pas un classement vérifié">Cible « top % des créatrices » <input id="topIn" type="number" min="0.01" max="100" step="0.01" style="width:80px"> %</label>
         <span class="saved" id="saved">—</span>
       </div>
       <div class="pres" id="pres"></div>
@@ -323,6 +338,10 @@
       <div class="disc"><b>Ceci est une simulation.</b> Les chiffres ne sont pas réels : ils montrent ce que tes revenus pourraient devenir selon ton nombre de Reels, tes heures de travail et combien chaque fan paie en moyenne. Ce ne sont pas des revenus passés ni une garantie.</div>
     </section>
   </main>
+  <div class="msgbar" aria-label="Messages (demo preview)" title="Demo preview, not real messages">
+    <span class="lbl">Messages</span><span class="cnt" title="Demo counter">26</span><span class="demo">demo</span>
+    <span class="av3" aria-hidden="true"><i style="background:#3b2a4d">A</i><i style="background:#1f3a4d">J</i><i style="background:#4d2a35">M</i></span>
+  </div>
 </div>
 
 <script type="module">
@@ -353,7 +372,7 @@ const SL = [
   { k:'ret',    l:'Rétention mensuelle des fans', min:0, max:95, step:1, f:v => v + ' %' },
   { k:'start',  l:'Fans payants actuels (point de départ)', min:0, max:2000, step:5, f:v => v, admin:true },
 ];
-const BASE = { hours:2, reels:1, spend:20, views:3000, visit:1.5, conv:2, days:20, ret:65, start:45, goal:5000 };
+const BASE = { hours:2, reels:1, spend:20, views:3000, visit:1.5, conv:2, days:20, ret:65, start:45, goal:5000, topPct:0.2 };
 const PRESETS = [
   ['Faible activité',   { hours:1, reels:1, spend:15, views:2000, visit:1.5, conv:2,   days:15, ret:55 }],
   ['Activité modérée',  { hours:4, reels:3, spend:15, views:3000, visit:2,   conv:2.5, days:22, ret:65 }],
@@ -472,6 +491,7 @@ let rzT; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(
 
 function render(){
   const all = project(P), list = all.slice(range[0], range[1] + 1), t = sum(list);
+  $('#topPct').textContent = (Math.min(100, Math.max(0.01, +P.topPct || 0.2))).toFixed(2);   // hypothetical target, per model
   const cur = all[CUR]; $('#simEst').textContent = `· ${MONTHS[cur.m]} ${cur.y} is a full-month estimate`;
   $('#allNet').textContent = money(t.net);
   $('#allRows').innerHTML = rowsHtml(t);
@@ -592,7 +612,7 @@ async function loadModel(id){
   const first = modelId === null; modelId = id; local = false;
   const { data } = await sb.from('sim_scenarios').select('params').eq('model_id', id).maybeSingle();
   saved = { ...BASE, ...(data?.params || {}) }; delete saved.startMonth; P = clone(saved);
-  $('#goalIn').value = P.goal;
+  $('#goalIn').value = P.goal; $('#topIn').value = (+P.topPct || 0.2).toFixed(2);
   if (first) { range = [0, 11]; buildRange(); }   // full rolling 12 months by default; later changes never touch the range
   syncSliders(); buildMonths(); render();
   if (chan) sb.removeChannel(chan);
@@ -623,6 +643,8 @@ async function boot(){
     if (want && models.some(u => u.id === want)) $('#modelSel').value = want;
     $('#modelSel').onchange = () => { history.replaceState(null, '', '?model=' + $('#modelSel').value); loadModel($('#modelSel').value); };
     $('#goalIn').oninput = () => { P.goal = +$('#goalIn').value || 0; render(); changed(); };
+    $('#topIn').oninput = () => { const v = +$('#topIn').value; if (v > 0) { P.topPct = Math.min(100, v); render(); changed(); } };
+    $('#topIn').onblur = () => { $('#topIn').value = (+P.topPct || 0.2).toFixed(2); };
     $('#simWho').textContent = '· potential earnings, not real account figures · admin view';
     await loadModel($('#modelSel').value);
   } else {

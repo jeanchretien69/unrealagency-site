@@ -37,14 +37,18 @@
   .sb{position:sticky;top:0;height:100vh;padding:14px 18px 20px;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:2px}
   .sb .av{width:40px;height:40px;border-radius:50%;background:var(--pink2);display:grid;place-items:center;font-weight:500;font-size:16px;color:#fff;margin:2px 0 14px 6px;overflow:hidden}
   .sb .av img{width:100%;height:100%;object-fit:cover}
-  .sb a.it{display:flex;align-items:center;gap:16px;padding:11px 8px;border-radius:6px;font-size:16px;font-weight:400;line-height:18px;color:var(--text-secondary)}
-  .sb a.it svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;flex:none}
-  .sb a.it:hover{background:#18191c}
-  .sb a.it.on{color:var(--text-primary);font-weight:500}
-  .sb .np{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:20px;background:var(--pink);color:#fff;font-weight:500;font-size:14px;text-transform:uppercase}
-  .sb .np svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
-  .sb .brand{margin-top:auto;padding:12px 8px 0;font-weight:700;font-size:13px;color:var(--text-secondary)}
-  .sb .brand b{color:var(--pink)}
+  .sb{overflow-y:auto;scrollbar-width:none;z-index:40}
+  .sb-id{margin:-6px 0 10px 6px;font-size:11px;font-weight:500;line-height:14px;letter-spacing:.04em;text-transform:uppercase;color:#d98cb0;white-space:nowrap}
+  .sb a.it{display:flex;align-items:center;gap:24px;height:56px;padding:0 4px;font:500 18px/20px Roboto,Arial,sans-serif;color:#8A97A5;white-space:nowrap;flex:none}
+  .sb a.it svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .sb a.it:hover{color:#F4F5F6}
+  .sb a.it.on{color:#F4F5F6}
+  .sb a.it.off{opacity:.45;cursor:default}.sb a.it.off:hover{color:#8A97A5}
+  .sb-more{position:relative}
+  .sb-pop{position:absolute;left:0;bottom:100%;z-index:30;margin-bottom:4px;width:200px;padding:6px;background:#161618;border:1px solid #36363A;border-radius:6px}
+  .sb-pop a{display:flex;align-items:center;gap:12px;height:40px;padding:0 10px;border-radius:4px;font:500 15px Roboto,Arial,sans-serif;color:#F4F5F6}
+  .sb-pop a:hover{background:#1f1f22}
+  .sb-pop svg{width:20px;height:20px;stroke:#8A97A5;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
   /* page */
   .main{min-height:100vh;min-width:0}
@@ -226,7 +230,7 @@
   .gate a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:18px;background:var(--pink);color:#fff;font-weight:500}
 
   /* responsive */
-  @media (max-width:1100px){ .shell{grid-template-columns:72px minmax(0,1fr)} .sb{padding:14px 10px;align-items:center} .sb a.it span,.sb .np span,.sb .brand{display:none} .sb a.it{padding:11px} .sb .np{width:44px} .sb .av{margin:2px 0 14px} }
+  @media (max-width:1100px){ .shell{grid-template-columns:72px minmax(0,1fr)} .sb{padding:14px 10px;align-items:center;overflow:visible} .sb a.it span,.sb-id{display:none} .sb a.it{padding:0 12px} .sb .av{margin:2px 0 14px} .sb-pop{left:100%;bottom:0;margin:0 0 0 6px} }
   @media (max-width:900px){ .cols{grid-template-columns:minmax(0,1fr);row-gap:20px} .lcol{max-width:420px} }
   @media (max-width:700px){
     .msgbar{display:none}
@@ -236,8 +240,10 @@
     .hdr{padding:0 14px}
     .notice{margin:10px 10px 0}
     .sb{position:fixed;top:auto;height:auto;flex-direction:row;align-items:center;border-right:0;bottom:0;left:0;right:0;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--background);z-index:20}
-    .sb .av,.sb .np,.sb .brand,.sb a.it.x,.sb a.it span{display:none}
-    .sb a.it{padding:8px;color:var(--text-secondary)} .sb a.it.on{color:var(--text-primary)}
+    .sb .av,.sb-id,.sb a.it.x,.sb a.it span{display:none}
+    .sb{overflow:visible}
+    .sb a.it{height:auto;padding:8px}
+    .sb-pop{left:auto;right:0;top:auto;bottom:100%;margin:0 0 8px}
     .cols{padding:12px 10px 24px}
     .lcol{max-width:none}
     .sth{flex-wrap:wrap;height:auto;gap:4px;padding-bottom:12px}
@@ -262,13 +268,22 @@
 <div class="shell" id="app" hidden>
   <nav class="sb" aria-label="Main">
     <div class="av" id="av">N</div>
-    <a class="it" href="/"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-    <a class="it x" href="/members"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 3-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.3-.3 4.4 1.2 5 4.3"/></svg><span>Members</span></a>
-    <a class="it on" href="#stats"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span>Statements</span></a>
-    <a class="it" href="#chart"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m6.5 15 4-4 3 3 4.5-5"/></svg><span>Statistics</span></a>
-    <a class="it" href="#sim"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Simulation</span></a>
-    <a class="it x" href="#" id="signout"><svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg><span>Sign out</span></a>
-    <a class="np" href="#sim"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>MORE REELS</span></a>
+    <div class="sb-id">Unreal Agency · Simulator</div>
+    <a class="it" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+    <a class="it x off" aria-disabled="true" title="Not available yet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Notifications</span></a>
+    <a class="it x" href="/members#aimsgs" data-adm><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9.5L4 20z"/></svg><span>Messages</span></a>
+    <a class="it x" href="/members#photos" data-adm><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Content</span></a>
+    <a class="it x" href="/members#mega" data-adm><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 16-5-5-8 8"/></svg><span>Media library</span></a>
+    <a class="it x" href="/members#team" data-adm><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M12 13v3.2h2.4"/></svg><span>Scheduled content</span></a>
+    <a class="it on" href="#stats"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span>Statements</span></a>
+    <a class="it" href="#chart"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m6.5 15 4-4 3 3 4.5-5"/></svg><span>Statistics</span></a>
+    <a class="it x" href="/members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Profile</span></a>
+    <div class="sb-more"><a class="it" href="#" id="moreBtn" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span>More</span></a>
+      <div class="sb-pop" id="morePop" hidden>
+        <a href="/members"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.7-3.2 3-5 5.5-5s4.8 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2c2.3-.3 4.4 1.2 5 4.3"/></svg>Members</a>
+        <a href="#sim" id="moreSim"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Simulation</a>
+        <a href="#" id="signout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>Sign out</a>
+      </div></div>
   </nav>
 
   <main class="main">
@@ -699,6 +714,7 @@ async function boot(){
   const nm = me.full_name || me.email || '';
   avLetter = (nm[0] || 'U').toUpperCase(); $('#av').textContent = avLetter;
   $('#adminbar').hidden = !admin; $('#pp').hidden = !admin;
+  if (!admin) document.querySelectorAll('.sb a[data-adm]').forEach(a => { a.removeAttribute('href'); a.classList.add('off'); a.setAttribute('aria-disabled', 'true'); a.title = 'Not available yet'; a.onclick = e => e.preventDefault(); });
   buildSliders();
   if (admin){
     const { data: people } = await sb.from('profiles').select('id,full_name,email,perms,role,approved').order('full_name');
@@ -717,6 +733,10 @@ async function boot(){
   }
 }
 $('#reset').onclick = () => { P = clone(saved); local = false; syncSliders(); buildMonths(); render(); };
+$('#moreBtn').onclick = e => { e.preventDefault(); const p = $('#morePop'); p.hidden = !p.hidden; $('#moreBtn').setAttribute('aria-expanded', String(!p.hidden)); };
+document.addEventListener('click', e => { if (!e.target.closest('.sb-more')) { $('#morePop').hidden = true; $('#moreBtn').setAttribute('aria-expanded', 'false'); } });
+$('#moreSim').onclick = () => { $('#morePop').hidden = true; };
+document.querySelectorAll('.sb a.it.off').forEach(a => a.onclick = e => e.preventDefault());
 $('#signout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/members'; };
 $('#menu').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault();
   $('#menu').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a));

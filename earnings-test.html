@@ -272,7 +272,7 @@
     .mo-pick select{min-width:0;width:100%}.mo-pick label{flex:1 1 140px}
   }
 </style>
-
+<style id="dashTheme"></style>
 </head>
 <body>
 <div id="gate" class="gate" hidden></div>
@@ -403,6 +403,7 @@
 
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { buildCss, navHtml } from './dash-theme.js?v=1';
 const sb = createClient('https://ljhpdqttcxwgufcejfor.supabase.co', 'sb_publishable_Nu7S4SnvuTFRg1ODn4VVrA_hCH5X1wY');
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -789,7 +790,7 @@ async function boot(){
   const nm = me.full_name || me.email || '';
   avLetter = (nm[0] || 'U').toUpperCase(); $('#av').textContent = avLetter;
   $('#adminbar').hidden = !admin; $('#pp').hidden = !admin;
-  if (!admin) document.querySelectorAll('.sb a[data-adm]').forEach(a => { a.removeAttribute('href'); a.classList.add('off'); a.setAttribute('aria-disabled', 'true'); a.title = 'Not available yet'; a.onclick = e => e.preventDefault(); });
+  await loadDesign(); gateNav();
   buildSliders();
   if (admin){
     const { data: people } = await sb.from('profiles').select('id,full_name,email,perms,role,approved').order('full_name');
@@ -807,11 +808,40 @@ async function boot(){
     await loadModel(me.id);
   }
 }
+/* ---------- 🎨 visual design (members → Dashboard Editor). No design applied = the built-in look above, untouched ---------- */
+const PREVIEW = new URLSearchParams(location.search).has('preview');
+const NAV0 = [...document.querySelectorAll('.sb > a.it')].map(a => a.outerHTML).join('');
+function gateNav(){
+  if (!admin) document.querySelectorAll('.sb a[data-adm]').forEach(a => { a.removeAttribute('href'); a.classList.add('off'); a.setAttribute('aria-disabled', 'true'); a.title = 'Not available yet'; a.onclick = e => e.preventDefault(); });
+  document.querySelectorAll('.sb a.it.off').forEach(a => a.onclick = e => e.preventDefault());
+}
+function applyDesign(cfg){
+  $('#dashTheme').textContent = cfg ? buildCss(cfg) : '';
+  document.querySelectorAll('.sb > a.it').forEach(a => a.remove());
+  $('.sb-more').insertAdjacentHTML('beforebegin', cfg ? navHtml(cfg) : NAV0);
+  gateNav();
+  if (lastList) chart(lastList);
+}
+async function loadDesign(){
+  if (PREVIEW) return;   // the editor sends the design it is editing
+  try {
+    const { data: st } = await sb.from('dash_settings').select('value').eq('key', 'test_active').maybeSingle();
+    const id = st?.value?.id; if (!id) return;
+    const { data: d } = await sb.from('dash_designs').select('config').eq('id', id).maybeSingle();
+    if (d?.config) applyDesign(d.config);
+  } catch (e) {}
+}
+// live preview from the editor (same site only)
+if (PREVIEW) {
+  addEventListener('message', e => { if (e.origin !== location.origin) return;
+    if (e.data?.type === 'dash-preview') applyDesign(e.data.config || null);
+    if (e.data?.type === 'dash-scroll') document.getElementById(String(e.data.id))?.scrollIntoView({ block: 'center' }); });
+  try { parent.postMessage({ type: 'dash-ready' }, location.origin); } catch (e) {}
+}
 $('#reset').onclick = () => { P = clone(saved); local = false; syncSliders(); buildMonths(); render(); };
 $('#moreBtn').onclick = e => { e.preventDefault(); const p = $('#morePop'); p.hidden = !p.hidden; $('#moreBtn').setAttribute('aria-expanded', String(!p.hidden)); };
 document.addEventListener('click', e => { if (!e.target.closest('.sb-more')) { $('#morePop').hidden = true; $('#moreBtn').setAttribute('aria-expanded', 'false'); } });
 $('#moreSim').onclick = () => { $('#morePop').hidden = true; };
-document.querySelectorAll('.sb a.it.off').forEach(a => a.onclick = e => e.preventDefault());
 $('#signout').onclick = async e => { e.preventDefault(); await sb.auth.signOut(); location.href = '/members'; };
 $('#menu').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault();
   $('#menu').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a));

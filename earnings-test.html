@@ -219,6 +219,20 @@
   .mo-b{display:none;padding:0 0 12px}
   .mo-m.open .mo-b{display:block}
   .mo-b .sl{margin-top:0}
+  .cf-ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;margin-bottom:6px}
+  .cf-ctl .sl{display:block;margin:0}
+  .cf-ctl select{width:100%;height:34px}
+  .cf-ctl .sel-l{display:block;padding:10px 0;font-size:13px;color:var(--text-secondary)}
+  .cf-ctl .sel-l span{display:block;margin-bottom:8px}
+  .cf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+  .cf-grid div{background:#18191c;border-radius:6px;padding:10px;font-size:11px;color:var(--text-secondary);text-transform:uppercase}
+  .cf-grid b{display:block;margin-top:4px;font-size:18px;font-weight:500;color:var(--text-primary);text-transform:none;font-variant-numeric:tabular-nums}
+  .cf-grid small{display:block;margin-top:3px;font-size:11px;text-transform:none;line-height:1.35}
+  .cf-grid .hl b{color:#f2c6d9}
+  .cf-eq{font-size:13px;color:var(--text-secondary);line-height:1.5;margin:2px 0 8px}
+  .cf-eq b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums}
+  .cf-wd{font-size:12px;color:var(--text-secondary);line-height:1.6}
+  .cf-wd b{color:var(--text-primary);font-weight:500;font-variant-numeric:tabular-nums}
   .disc{margin-top:16px;padding:12px 14px;border-radius:6px;border:1px solid rgba(255,95,162,.35);font-size:13px;color:#f2c6d9;line-height:1.45}
   .disc b{color:#fff;font-weight:500}
   .reset{font-size:12px;color:var(--pink);text-decoration:underline;cursor:pointer;text-transform:none}
@@ -254,6 +268,7 @@
     .mo-h{grid-template-columns:minmax(0,1fr) auto 28px;row-gap:6px;padding:8px 0}
     .mo-h select{grid-column:1/-1;grid-row:2}
     #moFocus .mo-big{grid-template-columns:1fr 1fr}
+    .cf-grid{grid-template-columns:1fr 1fr}.cf-ctl{grid-template-columns:1fr}
     .mo-pick select{min-width:0;width:100%}.mo-pick label{flex:1 1 140px}
   }
 </style>
@@ -353,6 +368,18 @@
       <div class="sl" id="sliders"></div>
       <div class="funnel" id="funnel"></div>
       <div class="goal" id="goal"></div>
+      <details class="mo" id="cfBox" open>
+        <summary><span>Solde, paiements en attente et retraits</span><em id="cfAsOf"></em></summary>
+        <p class="mo-help">Revenus générés ≠ argent que tu peux retirer. Chaque vente simulée reste <b>en attente</b> pendant le délai de libération, puis passe dans le <b>solde disponible</b> (« Current balance »). Les retraits déjà faits sortent du solde disponible. Les montants en haut se calculent avec ces hypothèses et se mettent à jour selon la date du jour.</p>
+        <div class="cf-ctl">
+          <div class="sl"><label><div class="top"><span>Délai de libération des paiements</span><b id="cfClrV"></b></div><input type="range" id="cfClr" min="0" max="30" step="1"></label></div>
+          <label class="sel-l"><span>Retraits précédents (simulés)</span><select id="cfMode"><option value="monthly">Chaque mois, le 1er</option><option value="weekly">Chaque semaine, le lundi</option><option value="none">Aucun retrait</option></select></label>
+          <div class="sl" id="cfPctW"><label><div class="top"><span>Part du solde disponible retirée</span><b id="cfPctV"></b></div><input type="range" id="cfPct" min="10" max="100" step="5"></label></div>
+        </div>
+        <div class="cf-grid" id="cfGrid"></div>
+        <div class="cf-eq" id="cfEq"></div>
+        <div class="cf-wd" id="cfWd"></div>
+      </details>
       <details class="mo" id="moBox" open>
         <summary><span>Performance mensuelle personnalisée</span><em id="moCount"></em></summary>
         <p class="mo-help">Choisis un mois et règle ce qu'elle a fait (ou ferait) ce mois-là : heures, Reels, jours… Le résultat du mois s'affiche tout de suite. Ex. : « si en octobre tu avais fait 6 h par jour, tu aurais fait X $ ». Un mois en « Paramètres globaux » suit les curseurs du haut, et les fans gardés passent d'un mois à l'autre.</p>
@@ -402,7 +429,7 @@ const SL = [
   { k:'ret',    l:'Rétention mensuelle des fans', min:0, max:95, step:1, f:v => v + ' %' },
   { k:'start',  l:'Fans payants actuels (point de départ)', min:0, max:2000, step:5, f:v => v, admin:true },
 ];
-const BASE = { hours:2, reels:1, spend:20, views:3000, visit:1.5, conv:2, days:20, ret:65, start:45, goal:5000, topPct:0.2 };
+const BASE = { hours:2, reels:1, spend:20, views:3000, visit:1.5, conv:2, days:20, ret:65, start:45, goal:5000, topPct:0.2, clear:7, wdMode:'monthly', wdPct:100 };
 const PRESETS = [
   ['Faible activité',   { hours:1, reels:1, spend:15, views:2000, visit:1.5, conv:2,   days:15, ret:55 }],
   ['Activité modérée',  { hours:4, reels:3, spend:15, views:3000, visit:2,   conv:2.5, days:22, ret:65 }],
@@ -447,6 +474,58 @@ function project(p){
   }
   return out;
 }
+
+/* ---------- cash flow: when simulated earnings become withdrawable ----------
+   each month's net is earned evenly over its days (UTC); the current month only up to now
+   cleared(t)   = everything earned up to t − clearance period
+   pending      = earned up to now − cleared(now)
+   withdrawals  = on each scheduled date, a share of what was available then (min $20)
+   current bal. = cleared(now) − all previous withdrawals                                  */
+const DAY = 864e5;
+const fdate = t => new Date(t).toLocaleDateString('fr-CA', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
+function cashflow(p, all, now = Date.now()){
+  const clrD = Math.max(0, Math.min(30, Math.round(+(p.clear ?? 7)))), clr = clrD * DAY;
+  const mode = ['monthly','weekly','none'].includes(p.wdMode) ? p.wdMode : 'monthly', pct = Math.max(10, Math.min(100, +(p.wdPct ?? 100))) / 100;
+  const sp = all.map(x => ({ a: Date.UTC(x.y, x.m, 1), b: Date.UTC(x.y, x.m + 1, 1), net: x.net }));
+  const E = t => sp.reduce((s2, z) => s2 + z.net * Math.max(0, Math.min(1, (t - z.a) / (z.b - z.a))), 0);   // earned up to t
+  const t0 = sp[0].a, dates = [];
+  if (mode === 'weekly') { for (let t = t0 + ((8 - new Date(t0).getUTCDay()) % 7) * DAY; ; t += 7 * DAY) { dates.push(t); if (t > now) break; } }
+  if (mode === 'monthly') { for (let i = 1; ; i++) { const t = Date.UTC(all[0].y, all[0].m + i, 1); dates.push(t); if (t > now) break; } }
+  let out = 0; const wds = [];
+  dates.filter(t => t <= now).forEach(t => { const amt = Math.floor((E(t - clr) - out) * pct * 100) / 100; if (amt >= 20) { out += amt; wds.push({ t, amt }); } });
+  const gen = E(now), cleared = E(now - clr), c = sp[CUR];
+  const nx = dates.find(t => t > now), nxAmt = nx ? Math.floor((E(Math.min(nx, c.b) - clr) - out) * pct * 100) / 100 : 0;
+  return { now, clrD, mode, pct, gen, cleared, pending: gen - cleared, avail: cleared - out, out, wds,
+    mtd: E(now) - E(c.a), full: c.net, mtdDays: Math.max(0, (Math.min(now, c.b) - c.a) / DAY), dim: (c.b - c.a) / DAY,
+    soon: E(Math.min(now, now + DAY - clr)) - cleared, next: nx && nxAmt >= 20 ? { t: nx, amt: nxAmt } : null };
+}
+function cashRender(all){
+  const f = cashflow(P, all), cur = all[CUR], mo = new Date(Date.UTC(cur.y, cur.m, 15)).toLocaleDateString('fr-CA', { month:'long', timeZone:'UTC' }).replace(/^./, c3 => c3.toUpperCase());
+  $('#curBal').textContent = money(f.avail); $('#pendBal').textContent = money(f.pending);
+  $('#cfAsOf').textContent = 'calculé au ' + new Date(f.now).toLocaleString('fr-CA', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'UTC' }) + ' UTC';
+  const pctTxt = Math.round(f.pct * 100) + ' %';
+  $('#cfGrid').innerHTML = [
+    [`${mo} · généré à ce jour`, money(f.mtd), `${f.mtdDays.toFixed(1).replace('.', ',')} jours sur ${f.dim}`, 'hl'],
+    [`${mo} · estimation du mois complet`, money(f.full), 'projection si le rythme continue'],
+    ['En attente (pending)', money(f.pending), f.clrD ? `gains des ${f.clrD} dernier${f.clrD > 1 ? 's' : ''} jour${f.clrD > 1 ? 's' : ''}, pas encore libérés` : 'délai de 0 jour : tout est libéré'],
+    ['Disponible (current balance)', money(f.avail), 'libéré, moins les retraits déjà faits', 'hl'],
+    ['Déjà retiré · 12 mois', money(f.out), f.wds.length ? `${f.wds.length} retrait${f.wds.length > 1 ? 's' : ''} simulé${f.wds.length > 1 ? 's' : ''}` : 'aucun retrait simulé'],
+    ['Libéré dans les 24 h', money(Math.max(0, f.soon)), 'passe d\'« en attente » à « disponible »'],
+    ['Dernier retrait', f.wds.length ? money(f.wds[f.wds.length - 1].amt) : '—', f.wds.length ? fdate(f.wds[f.wds.length - 1].t) : ''],
+    ['Prochain retrait (estimation)', f.next ? money(f.next.amt) : '—', f.next ? fdate(f.next.t) : f.mode === 'none' ? 'aucun retrait prévu' : 'moins de 20 $ disponibles'],
+  ].map(c2 => `<div${c2[3] ? ` class="${c2[3]}"` : ''}>${c2[0]}<b>${c2[1]}</b><small>${c2[2]}</small></div>`).join('');
+  $('#cfEq').innerHTML = `Généré à ce jour sur les 12 mois affichés (net) <b>${money(f.gen)}</b> = déjà retiré <b>${money(f.out)}</b> + disponible <b>${money(f.avail)}</b> + en attente <b>${money(f.pending)}</b><br>Le total « All time » en haut est plus élevé : il compte ${mo.toLowerCase()} au complet (estimation), pas seulement les gains à ce jour.`;
+  $('#cfWd').innerHTML = f.wds.length ? 'Derniers retraits simulés : ' + f.wds.slice(-4).reverse().map(w => `${fdate(w.t)} <b>${money(w.amt)}</b>`).join(' · ') + ` · minimum 20 $, ${pctTxt} du solde disponible à chaque fois` : '';
+}
+function syncCf(){
+  $('#cfClr').value = P.clear ?? 7; $('#cfClrV').textContent = `${P.clear ?? 7} jour${(P.clear ?? 7) > 1 ? 's' : ''} (hypothèse)`;
+  $('#cfMode').value = P.wdMode || 'monthly';
+  $('#cfPct').value = P.wdPct ?? 100; $('#cfPctV').textContent = (P.wdPct ?? 100) + ' %';
+  $('#cfPctW').style.visibility = (P.wdMode || 'monthly') === 'none' ? 'hidden' : '';
+}
+$('#cfClr').oninput = () => { P.clear = +$('#cfClr').value; syncCf(); render(); changed(); };
+$('#cfMode').onchange = () => { P.wdMode = $('#cfMode').value; syncCf(); render(); changed(); };
+$('#cfPct').oninput = () => { P.wdPct = +$('#cfPct').value; syncCf(); render(); changed(); };
 
 /* ---------- state ---------- */
 let me = null, admin = false, modelId = null, saved = { ...BASE }, P = { ...BASE }, local = false, chan = null, saveT = null;
@@ -526,8 +605,7 @@ function render(){
   $('#allNet').textContent = money(t.net);
   $('#allRows').innerHTML = rowsHtml(t);
   chart(list);
-  const last = list[list.length - 1] || all[0];
-  $('#curBal').textContent = money(last.net * .75); $('#pendBal').textContent = money(last.net * .25);
+  cashRender(all);   // balances come from the whole simulated timeline, not from the chart range
   $('#months').innerHTML = list.slice().reverse().map(x => { const key = x.y + '-' + x.m;
     return `<div class="box${openMonths.has(key) ? ' open' : ''}" data-k="${key}"><div class="bt"><span>${MONTHS[x.m]}, ${x.y}</span><span class="r">${money(x.net)}<svg class="ic" viewBox="0 0 24 24" style="stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></span></div><div class="bb"><div class="rows">${rowsHtml(x)}</div></div></div>`; }).join('');
   $('#months').querySelectorAll('.box').forEach(b => b.querySelector('.bt').onclick = () => { b.classList.toggle('open'); b.classList.contains('open') ? openMonths.add(b.dataset.k) : openMonths.delete(b.dataset.k); });
@@ -625,7 +703,7 @@ function buildSliders(){
   $('#pres').querySelectorAll('button').forEach(b => b.onclick = () => { Object.assign(P, PRESETS[+b.dataset.i][1]); syncSliders(); render(); changed(); });
   syncSliders();
 }
-function syncSliders(){ SL.forEach(s => { const i = $(`#sliders input[data-k="${s.k}"]`); if (i){ i.value = P[s.k]; $('#v_' + s.k).textContent = s.f(P[s.k]); } }); }
+function syncSliders(){ syncCf(); SL.forEach(s => { const i = $(`#sliders input[data-k="${s.k}"]`); if (i){ i.value = P[s.k]; $('#v_' + s.k).textContent = s.f(P[s.k]); } }); }
 
 /* admin: every change is saved (debounced) and pushed live to the model's open dashboard; model: changes stay on her screen only */
 function changed(){
@@ -742,6 +820,10 @@ $('#menu').querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefaul
   if (p === 'stat' || p === 'earn'){ $('#pStat').hidden = false; $('#pOther').hidden = true; if (p === 'earn') $('#months').scrollIntoView({ behavior:'smooth' }); }
   else { $('#pStat').hidden = true; $('#pOther').hidden = false; $('#pOther').innerHTML = `<div class="other">No ${titles[p].toLowerCase()} in this simulation.</div>`; } });
 document.querySelector('.all .bt').onclick = () => $('#chart').classList.toggle('open');
+// follow the clock: balances every minute; a new month rebuilds the rolling 12 months
+let lastKey = mKey(CUR);
+setInterval(() => { if (!modelId) return; const k = mKey(CUR);
+  if (k !== lastKey) { lastKey = k; buildRange(); buildMonths(); render(); } else cashRender(project(P)); }, 60000);
 boot();
 </script>
 </body>

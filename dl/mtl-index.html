@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Téléphone Montréal</title>
+<script>if (window.top !== window.self) document.documentElement.classList.add('emb');</script>
+<style>
+  :root { --bg:#0b0b10; --card:#15151d; --line:#262633; --fg:#f5f5fa; --muted:#9a9ab0; --pink:#ff4fa3; --pink2:#ff86c1; --ok:#34d399; --warn:#fbbf24; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; overflow: hidden; }
+  .app { display: flex; height: 100%; }
+  .stage { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .phone { position: relative; max-width: 100%; max-height: 100%; display: flex; border-radius: 18px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--line); }
+  canvas#screen { display: block; max-width: 100%; max-height: calc(100vh - 28px); width: auto; height: auto; touch-action: none; cursor: pointer; outline: none; background: #000; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 24px; background: rgba(0,0,0,.88); color: #fff; }
+  .overlay.hidden { display: none; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--pink); animation: spin .9s linear infinite; }
+  .overlay.err .spinner { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay .msg { font-weight: 600; font-size: 15px; }
+  .overlay .sub { color: var(--muted); font-size: 13px; max-width: 280px; }
+  .bar { width: 64px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-left: 1px solid var(--line); background: var(--card); overflow-y: auto; }
+  .bar button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; }
+  .bar button:hover { border-color: var(--pink); background: rgba(255,79,163,.08); }
+  .bar button:active { transform: scale(.94); }
+  .bar svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .bar .sep { width: 28px; height: 1px; background: var(--line); margin: 4px 0; }
+  .bar .dot { margin-top: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+  .bar .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .ripple { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; pointer-events: none; border: 3px solid #ff4d94; background: rgba(255,77,148,.25); animation: rip .45s ease-out forwards; }
+  @keyframes rip { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+  #kbd { position: fixed; left: -9999px; top: 0; width: 1px; height: 1px; opacity: 0; }
+  .toast { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: #000c; color: #fff; padding: 8px 14px; border-radius: 20px; font-size: 12px; pointer-events: none; transition: opacity .25s; max-width: calc(100% - 24px); text-align: center; }
+  .toast.hide { opacity: 0; }
+  /* inside the Phone control page: phone only, same as the other phones (keys are in the tile header) */
+  html.emb, html.emb body { background: #000; }
+  html.emb .bar { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+  html.emb .stage { padding: 0; }
+  html.emb .phone { box-shadow: none; }
+  html.emb canvas#screen { max-height: 100vh; }
+  @media (max-width: 700px) {
+    html:not(.emb) .app { flex-direction: column; }
+    html:not(.emb) .stage { padding: 8px; }
+    html:not(.emb) canvas#screen { max-height: calc(100vh - 86px); }
+    html:not(.emb) .bar { width: 100%; height: 62px; flex-direction: row; justify-content: center; border-left: 0; border-top: 1px solid var(--line); padding: 8px; overflow-x: auto; }
+    .bar .sep { display: none; }
+    .bar .dot { margin: 0 0 0 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div class="phone">
+      <canvas id="screen" width="720" height="1560" tabindex="-1"></canvas>
+      <div id="overlay" class="overlay"><div class="spinner"></div><div class="msg" id="ovMsg"></div><div class="sub" id="ovSub"></div></div>
+    </div>
+    <div id="toast" class="toast hide"></div>
+  </div>
+  <nav class="bar" id="bar">
+    <button data-act="back" data-tip="back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-act="home" data-tip="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg></button>
+    <button data-act="apps" data-tip="apps"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg></button>
+    <div class="sep"></div>
+    <button data-act="kbd" data-tip="kbd"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></button>
+    <button data-act="notif" data-tip="notif"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+    <button data-act="volup" data-tip="volup"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+    <button data-act="voldown" data-tip="voldown"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></button>
+    <button data-act="rotate" data-tip="rotate"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+    <button data-act="power" data-tip="power"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></button>
+    <div class="sep"></div>
+    <button data-act="full" data-tip="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="dot" id="dot"></div>
+  </nav>
+</div>
+<textarea id="kbd" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<script>
+  // keys from the Phone control tile header (◀ ⬤ ▣), same as the other phones
+  addEventListener('message', function (e) {
+    if (e.origin !== 'https://unrealagency.ai' && e.origin !== 'https://www.unrealagency.ai') return;
+    var d = e.data || {};
+    if (d.type !== 'unreal-phone' || d.action !== 'key') return;
+    var act = { back: 'back', home: 'home', recent: 'apps', apps: 'apps' }[d.key];
+    var b = act && document.querySelector('#bar button[data-act="' + act + '"]');
+    if (b) b.click();
+  });
+</script>
+<script src="player.js"></script>
+</body>
+</html>

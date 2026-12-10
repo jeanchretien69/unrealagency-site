@@ -170,14 +170,14 @@ export async function crmView(sb) {
   v.innerHTML = `
     <div class="cr-k">${k.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="cr-bar">
-      ${[['agenda', '📅 À texter'], ['board', '🗂 Pipeline'], ['table', '📋 Tableau'], ['play', '📖 Playbook']].map(([k2, t]) => `<button type="button" class="cr-tab${VIEW === k2 ? ' on' : ''}" data-v="${k2}">${t}</button>`).join('')}
+      ${[['agenda', '📅 À texter'], ['board', '🗂 Pipeline'], ['table', '📋 Tableau'], ['comm', '🤝 Commissions'], ['play', '📖 Playbook']].map(([k2, t]) => `<button type="button" class="cr-tab${VIEW === k2 ? ' on' : ''}" data-v="${k2}">${t}</button>`).join('')}
       <button type="button" class="cr-add" id="crAdd">＋ Prospect</button>
     </div>
     <div id="crBody"></div>`;
   v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; try { localStorage.setItem('cr-view', VIEW); } catch (e) {} crmView(sb); });
   v.querySelector('#crAdd').onclick = () => openCard(sb, null);
   const body = v.querySelector('#crBody');
-  ({ agenda, board, table, play })[VIEW](sb, body);
+  ({ agenda, board, table, comm, play })[VIEW] ? ({ agenda, board, table, comm, play })[VIEW](sb, body) : agenda(sb, body);
 }
 
 /* ---------- 📅 agenda + month calendar ---------- */
@@ -278,6 +278,40 @@ function table(sb, body) {
   const qi = body.querySelector('.cr-q'); qi.oninput = e => { q = e.target.value; const pos = e.target.selectionStart; table(sb, body); const n = body.querySelector('.cr-q'); n.focus(); n.setSelectionRange(pos, pos); };
   body.querySelectorAll('[data-s]').forEach(th => th.onclick = () => { if (sortK === th.dataset.s) sortD = -sortD; else { sortK = th.dataset.s; sortD = 1; } table(sb, body); });
   wireItems(sb, body);
+}
+
+/* ---------- 🤝 commissions: sales on partners' Snaps (ex. Philippe) where Gael gets a % ---------- */
+async function comm(sb, body) {
+  body.innerHTML = '<p class="cr-mut">Chargement…</p>';
+  const { data, error } = await sb.from('snap_commissions').select('*').order('day', { ascending: false }).order('id', { ascending: false });
+  if (error) { body.innerHTML = `<p>Erreur : ${esc(error.message)}</p>`; return; }
+  const R = data || [], sum = k => R.reduce((a, r) => a + (+r[k] || 0), 0);
+  const owed = sum('cut') - sum('received');
+  body.innerHTML = `
+    <div class="cr-money"><div><b>${money(sum('sale'))}</b><span>💰 Ventes des clients</span></div><div><b>${money(sum('cut'))}</b><span>🤝 Ma part</span></div><div><b>${money(sum('received'))}</b><span>💵 Reçu</span></div><div><b>${money(owed)}</b><span>⏳ On me doit</span></div></div>
+    <div class="cr-tblw"><table class="cr-tbl"><thead><tr><th>Date</th><th>Client</th><th>Snap de</th><th class="r">Vente</th><th class="r">%</th><th class="r">Ma part</th><th class="r">Reçu</th><th></th></tr></thead><tbody>
+    ${R.map(r => `<tr><td>${esc(r.day)}</td><td><b>${esc(r.client)}</b>${r.note ? `<div class="cr-mut" style="white-space:normal;font-size:12px">${esc(r.note)}</div>` : ''}</td><td>${esc(r.partner)}</td><td class="r">${money(r.sale)}</td><td class="r">${+r.pct} %</td><td class="r">${money(r.cut)}</td><td class="r">${+r.received >= +r.cut ? '✅ ' : ''}${money(r.received)}</td><td><button type="button" class="cr-btn" data-cdel="${r.id}">✕</button></td></tr>`).join('') || '<tr><td colspan="8" class="cr-mut">Aucune vente.</td></tr>'}
+    </tbody></table></div>
+    <div class="cr-sec">＋ Ajouter une vente</div>
+    <div class="cr-f">
+      <label>Client<input id="cCl" placeholder="ex. Steve Gagnon"></label>
+      <label>Snap de<input id="cPa" value="Philippe"></label>
+      <label>Vente du client ($)<input id="cSa" type="number" step="0.01" inputmode="decimal"></label>
+      <label>Ma part (%)<input id="cPc" type="number" step="0.01" value="33.33" inputmode="decimal"></label>
+      <label>Reçu ($)<input id="cRe" type="number" step="0.01" inputmode="decimal"><div class="hint" id="cHint"></div></label>
+      <label>Date<input id="cDa" type="date" value="${new Date().toLocaleDateString('en-CA', { timeZone: TH })}"></label>
+      <label class="full">Note<input id="cNo"></label>
+    </div>
+    <button type="button" class="cr-save" id="cAdd">Ajouter</button>`;
+  const $ = s => body.querySelector(s), cut = () => Math.round((+$('#cSa').value || 0) * (+$('#cPc').value || 0)) / 100;
+  const hint = () => { $('#cHint').textContent = `Ma part = ${money(cut())}`; }; $('#cSa').oninput = hint; $('#cPc').oninput = hint; hint();
+  $('#cAdd').onclick = async () => {
+    if (!$('#cCl').value.trim()) return $('#cCl').focus();
+    const c = cut(), rv = $('#cRe').value === '' ? 0 : +$('#cRe').value;
+    const { error: e } = await sb.from('snap_commissions').insert({ client: $('#cCl').value.trim(), partner: $('#cPa').value.trim() || 'Philippe', sale: +$('#cSa').value || 0, pct: +$('#cPc').value || 0, cut: c, received: rv, day: $('#cDa').value || undefined, note: $('#cNo').value.trim() || null });
+    if (e) { $('#cHint').textContent = 'Erreur : ' + e.message; return; } comm(sb, body);
+  };
+  body.querySelectorAll('[data-cdel]').forEach(b => b.onclick = async () => { if (b.dataset.sure) { await sb.from('snap_commissions').delete().eq('id', b.dataset.cdel); comm(sb, body); } else { b.dataset.sure = 1; b.textContent = 'Sûr?'; } });
 }
 
 function play(sb, body) { body.innerHTML = `<div class="cr-play">${PLAY}</div>`; }

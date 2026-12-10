@@ -1141,7 +1141,7 @@
         </div></div>
         <div class="grp" data-g="team"><div class="gh" role="button" tabindex="0" aria-expanded="true">Team & accounts<i>▾</i></div><div class="gb">
           <button data-tab="twitter" data-perm="twitter" hidden>🐦 Twitter</button>
-          <button data-tab="sms" data-perm="sms" hidden>📱 SMS phone<span class="nb" id="nbSms" hidden></span></button>
+          <span id="nbSms" hidden></span>
           <button data-tab="phone" data-perm="phone" hidden>🕹 Phone control</button>
           <button data-tab="dropp" data-perm="dropp" hidden>💸 Dropp</button>
         </div></div>
@@ -1258,7 +1258,6 @@ document.querySelectorAll('[data-signout]').forEach(b => b.onclick = () => sb.au
 let me = null, settings = {}, tab = 'personas';
 const PERMS = [
   { k:'twitter', l:'🐦 Twitter', sub:[] },
-  { k:'sms', l:'📱 SMS phone', sub:[] },
   { k:'phone', l:'🕹 Phone control', sub:[] },
   { k:'dropp', l:'💸 Dropp', sub:[['dropp.links','Links'],['dropp.content','Content'],['dropp.sales','Sales'],['dropp.wallet','Wallet'],['dropp.extras','Tips & wishlists']] },
   { k:'quotes', l:'💬 Quotes', sub:[] },
@@ -1271,7 +1270,7 @@ const PERMS = [
   { k:'ask', l:'💬 Ask', sub:[] },
   { k:'earnings', l:'📈 Statements (simulation)', sub:[] },
 ];
-const can = p => me && (me.role === 'admin' || (me.perms || []).includes(p));
+const can = p => p !== 'sms' && me && (me.role === 'admin' || (me.perms || []).includes(p)); // SMS phone section removed (Dec 10, 2026)
 
 async function boot(session){
   $('#boot').hidden = true;
@@ -1430,6 +1429,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') mnavClose();
 // menus are drawn by CSS (::before), so the browser's Cmd+F only finds text on the page itself
 function noFind(root){ if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() && !(n.parentElement && n.parentElement.closest('.nf,script,style,input,textarea,[contenteditable]')) ? 1 : 2 }); const list = []; while (w.nextNode()) list.push(w.currentNode); list.forEach(n => { const sp = document.createElement('span'); sp.className = 'nf'; sp.dataset.label = n.data; n.replaceWith(sp); }); }
 function show(t){
+  if (t === 'sms') t = 'supervision';
   noFind(document.getElementById('side')); noFind(document.querySelector('header.nav')); noFind(document.getElementById('mnav'));
   if (t !== 'sms') document.body.classList.remove('smsopen');
   if (t === 'aistudio') t = (() => { try { const l = localStorage.getItem('unreal-ai-sub'); if (AI_SUBS.some(x => x[0] === l && x[2]())) return l; } catch(e){} return AI_SUBS.find(x => x[2]())[0]; })();

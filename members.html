@@ -4324,13 +4324,22 @@ async function phoneWallView(){
       try { await sb.from('phone_devices').insert(row); } catch(e){} names = [...(names || []), row]; } }
   const isOn = k => !plug || k === 'mtl' || (/^ios-/.test(k) ? !!plug.ios[k] : plug.usb.some(d => d.serial === k));
   const sig = () => plug ? (names || []).map(n => n.serial + (isOn(n.serial) ? 1 : 0)).join() : '';
-  const macPhones = (names || []).filter(n => n.serial !== 'mtl' && isOn(n.serial));
-  const offList = (names || []).filter(n => !isOn(n.serial));
-  const off = $('#pwOff'); off.hidden = !offList.length; off.innerHTML = offList.length ? `<b>🔌 Unplugged:</b>${offList.map(n => `<span>${esc(n.name || n.serial)}</span>`).join('')}<b style="font-weight:400">· plug it into the Mac and it shows up here by itself</b>` : '';
-  const tiles = [...macPhones.map(n => ({ key: n.serial, url: mac ? (() => { const u = new URL(mac); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else u.searchParams.set('d', n.serial); return u.toString(); })() : '' })), ...((names || []).some(n => n.serial === 'mtl') ? [{ key: 'mtl', url: mtl }] : [])];
-  $('#pwSt').textContent = `${tiles.length} phone${tiles.length === 1 ? '' : 's'} live · click = tap · drag = swipe · right-click = Back${mac.startsWith('http://localhost') ? ' · ⚡ direct' : ''}`;
+  const urlOf = n => n.serial === 'mtl' ? mtl : mac ? (() => { const u = new URL(mac); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else u.searchParams.set('d', n.serial); return u.toString(); })() : '';
+  // tile order: Mac phones by sort, Montréal last
+  const ordered = () => [...(names || []).filter(n => n.serial !== 'mtl'), ...(names || []).filter(n => n.serial === 'mtl')];
+  const renderOff = () => { const offList = (names || []).filter(n => !isOn(n.serial)); const off = $('#pwOff'); if (!off) return; off.hidden = !offList.length;
+    off.innerHTML = offList.length ? `<b>🔌 Unplugged:</b>${offList.map(n => `<span>${esc(n.name || n.serial)}</span>`).join('')}<b style="font-weight:400">· plug it into the Mac and it shows up here by itself</b>` : ''; };
+  const setCount = () => { const n = $('#pwGrid').children.length; $('#pwSt').textContent = `${n} phone${n === 1 ? '' : 's'} live · click = tap · drag = swipe · right-click = Back${mac.startsWith('http://localhost') ? ' · ⚡ direct' : ''}`; };
+  renderOff();
+  const tiles = ordered().filter(n => isOn(n.serial)).map(n => ({ key: n.serial, url: urlOf(n) }));
   const oneMode = innerWidth <= 700 && tiles.length > 1; let pwPick = ''; try { pwPick = localStorage.getItem('pw-pick') || ''; } catch(e){} if (!tiles.some(t => t.key === pwPick)) pwPick = tiles[0] ? tiles[0].key : '';
-  $('#pwGrid').innerHTML = tiles.map(t => `<div class="pw-t" data-k="${esc(t.key)}"><div class="pw-h"><div class="pw-n">${plug && t.key !== 'mtl' ? '<i></i>' : ''}${esc(nm(t.key))}</div><div class="pw-k"><span>${t.url && !t.key.startsWith('ios-') ? `<button type="button" data-pk="back" title="Back">◀</button><button type="button" data-pk="home" title="Home">⬤</button><button type="button" data-pk="recent" title="Recent apps">▣</button>` : ''}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">New tab ↗</a>` : ''}</div></div>${t.url ? `<iframe ${oneMode && t.key !== pwPick ? 'data-src' : 'data-live="1" src'}="${esc(t.url)}" title="${esc(nm(t.key))}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>` : '<div class="pw-msg">Not reachable right now.</div>'}</div>`).join('');
+  const tileHtml = t => `<div class="pw-t" data-k="${esc(t.key)}"><div class="pw-h"><div class="pw-n">${plug && t.key !== 'mtl' ? '<i></i>' : ''}${esc(nm(t.key))}</div><div class="pw-k"><span>${t.url && !t.key.startsWith('ios-') ? `<button type="button" data-pk="back" title="Back">◀</button><button type="button" data-pk="home" title="Home">⬤</button><button type="button" data-pk="recent" title="Recent apps">▣</button>` : ''}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">New tab ↗</a>` : ''}</div></div>${t.url ? `<iframe ${oneMode && t.key !== pwPick ? 'data-src' : 'data-live="1" src'}="${esc(t.url)}" title="${esc(nm(t.key))}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>` : '<div class="pw-msg">Not reachable right now.</div>'}</div>`;
+  const wireTile = el => {
+    const f = el.querySelector('iframe'); if (f) f.addEventListener('load', () => { const ph = {}; (names || []).forEach(n => ph[n.serial] = { name: n.name, sort: n.sort }); try { f.contentWindow.postMessage({ type:'unreal-phone', action:'names', names: ph }, new URL(f.src).origin); } catch(e){} });
+    el.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const fr = b.closest('.pw-t').querySelector('iframe'); try { fr.contentWindow.postMessage({ type:'unreal-phone', action:'key', key: b.dataset.pk }, new URL(fr.src).origin); } catch(e){} }); };
+  $('#pwGrid').innerHTML = tiles.map(tileHtml).join('');
+  $('#pwGrid').querySelectorAll('.pw-t').forEach(wireTile);
+  setCount();
   if (oneMode) {
     const g = $('#pwGrid'); g.classList.add('pw-one');
     const bar = document.createElement('div'); bar.className = 'pw-pick'; bar.innerHTML = tiles.map(t => `<button type="button" data-pp="${esc(t.key)}">📱 ${esc(nm(t.key))}</button>`).join(''); g.before(bar);
@@ -4342,11 +4351,27 @@ async function phoneWallView(){
     bar.querySelectorAll('button').forEach(b => b.onclick = () => sel(b.dataset.pp)); sel(pwPick);
   }
   size();
-  // names for each phone page's switcher
-  $('#pwGrid').querySelectorAll('iframe').forEach(f => f.addEventListener('load', () => { const ph = {}; (names || []).forEach(n => ph[n.serial] = { name: n.name, sort: n.sort }); try { f.contentWindow.postMessage({ type:'unreal-phone', action:'names', names: ph }, new URL(f.src).origin); } catch(e){} }));
-  $('#pwGrid').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const f = b.closest('.pw-t').querySelector('iframe'); try { f.contentWindow.postMessage({ type:'unreal-phone', action:'key', key: b.dataset.pk }, new URL(f.src).origin); } catch(e){} });
-  if (plug) { const was = sig(); clearInterval(window.__pwPlugT); window.__pwPlugT = setInterval(async () => { if (tab !== 'phone' || !$('#pwGrid')) return clearInterval(window.__pwPlugT); const p2 = await readPlug(); if (!p2) return; plug = p2;
-    const known = new Set((names || []).map(n => n.serial)); if (sig() !== was || p2.usb.some(d => !known.has(d.serial))) { clearInterval(window.__pwPlugT); phoneWallView(); } }, 15000); }
+  // Dec 11: plug / unplug updates ONLY the tile that changed — the other phones keep playing, nothing visibly refreshes.
+  // A change must be seen twice in a row (10 s apart) so a loose cable doesn't make tiles blink.
+  if (plug) { let pending = '', hits = 0; clearInterval(window.__pwPlugT);
+    const onKeys = p => (names || []).filter(n => n.serial === 'mtl' || (/^ios-/.test(n.serial) ? !!p.ios[n.serial] : p.usb.some(d => d.serial === n.serial))).map(n => n.serial);
+    window.__pwPlugT = setInterval(async () => {
+      if (tab !== 'phone' || !$('#pwGrid')) return clearInterval(window.__pwPlugT);
+      const p2 = await readPlug(); if (!p2) return;
+      const known = new Set((names || []).map(n => n.serial));
+      if (p2.usb.some(d => !known.has(d.serial))) { clearInterval(window.__pwPlugT); return phoneWallView(); } // a brand-new phone: add it (rare)
+      const g = $('#pwGrid'), shown = [...g.querySelectorAll('.pw-t')].map(el => el.dataset.k), want = onKeys(p2), key = [...want].sort().join();
+      if (key === [...shown].sort().join()) { pending = ''; return; }
+      if (pending !== key) { pending = key; return; }
+      pending = ''; plug = p2;
+      if (oneMode) { clearInterval(window.__pwPlugT); return phoneWallView(); }
+      g.querySelectorAll('.pw-t').forEach(el => { if (!want.includes(el.dataset.k)) el.remove(); });
+      const order = ordered().map(n => n.serial);
+      for (const n of ordered()) if (want.includes(n.serial) && !shown.includes(n.serial)) {
+        const tmp = document.createElement('div'); tmp.innerHTML = tileHtml({ key: n.serial, url: urlOf(n) }); const el = tmp.firstElementChild;
+        const after = [...g.children].find(c => order.indexOf(c.dataset.k) > order.indexOf(n.serial)); g.insertBefore(el, after || null); wireTile(el); }
+      renderOff(); setCount(); size();
+    }, 10000); }
 }
 const phModeBar = mode => me?.role === 'admin' ? `<span class="ph-mode"><button type="button" class="btn sm ${mode === 'one' ? '' : 'ghost'}" data-phmode="one">📱 One phone</button><button type="button" class="btn sm ${mode === 'wall' ? '' : 'ghost'}" data-phmode="wall">🖥 All phones</button></span>` : '';
 const phModeWire = () => document.querySelectorAll('[data-phmode]').forEach(b => b.onclick = () => { try { localStorage.setItem('ph-mode', b.dataset.phmode); } catch(e){} show('phone'); });

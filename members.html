@@ -4402,17 +4402,58 @@ const FARM_CLIPS = [
   ['51501', 'river-escape', 'No signal, no problem 🌲', 'Nature sounds'],
   ['52278', 'style-edit', 'Red boots season ❤️ would you wear this?', 'Runway mix'],
   ['99841', 'night-glow', 'City lights after midnight ✨', 'Lofi night'],
+  ['100276', 'sweet-tooth-club', 'Sprinkles rain on a Sunday 🍩 who wants a bite?', 'Original audio'],
+  ['100511', 'street-festivals', 'Lion dance at the night market tonight 🦁🏮 the energy was crazy', 'Festival drums'],
+  ['100626', 'gift-wrap-goals', 'Wrapping game this year: 10/10 🎁 save for ideas', 'Holiday classics'],
+  ['1166', 'calm-sea-club', 'Just the horizon and nothing else 🌊', 'Ocean sounds'],
+  ['1184', 'purple-season', 'Jacaranda season is too short 💜', 'Soft guitar'],
+  ['1208', 'beach-walks-daily', 'Barefoot mornings only ☀️🏖️', 'Summer pop'],
+  ['1220', 'wave-hunters', 'Checking the swell before sunrise 🏄 who\'s coming?', 'Original audio'],
+  ['1221', 'white-linen-days', 'Linen dress + palm trees = whole mood 🤍🌴', 'Island chill'],
+  ['1222', 'golden-shore', 'Chasing the last light on the beach 🌅', 'Original audio'],
+  ['1223', 'beach-workout-club', 'No gym, no problem 💪 beach session done', 'Workout mix'],
+  ['1224', 'besties-abroad', 'Same sunset, same best friend, 10 years later 🫶', 'Throwback'],
+  ['1227', 'city-dancer', 'Dancing like nobody\'s watching (they were) 😂', 'Original audio'],
+  ['1231', 'neon-nights-co', 'Neon signs and late nights ✨', 'Synthwave'],
+  ['1259', 'poolside-only', 'Pool > beach. Fight me 😎', 'Original audio'],
+  ['1261', 'lazy-sundays', 'Doing absolutely nothing today and loving it 💦', 'Chill beats'],
+  ['1272', 'swim-diaries', 'First swim of the day hits different 🏊‍♀️', 'Original audio'],
+  ['1273', 'water-asmr', 'Underwater light is unreal 💙 sound on', 'Ambient'],
+  ['1468', 'tiny-wild-world', 'Look at this little guy 🐸 nature is wild', 'Nature sounds'],
+  ['1546', 'black-cat-energy', 'That stare when you open the fridge 🐈‍⬛', 'Original audio'],
+  ['1547', 'cat-lunch-time', 'Lunch is served, your majesty 😹', 'Funny moments'],
+  ['1793', 'cozy-corners', 'Setting the mood for a slow night in 🕯️', 'Lofi night'],
+  ['1870', 'dreamy-gardens', 'Golden hour in the garden 💜', 'Soft piano'],
+  ['2381', 'tech-closeups', 'Inside the machine 🔌 who knows what this board does?', 'Electronic'],
+  ['2923', 'night-football', 'Late night kickabout under the lights ⚽', 'Stadium chants'],
+  ['47330', 'nail-art-daily', 'New set, who dis 💅 pink or nude next?', 'Trending sound'],
+  ['49097', 'soft-portraits', 'Some light just hits right ✨', 'Original audio'],
+  ['50812', 'night-shift-dev', '3am and the code finally works 💻☕', 'Lofi coding'],
+  ['51183', 'selfcare-sunday', 'Sunday reset routine 🧖‍♀️ step by step', 'Self-care mix'],
+  ['51187', 'glow-routine', 'Face roller every morning, 30 days in ✨', 'Original audio'],
+  ['51255', 'foodie-nights', 'Ramen night with the girls 🍜 best decision', 'Restaurant vibes'],
+  ['51263', 'blue-hour-mood', 'Lost in the music tonight 💙', 'Deep house'],
+  ['51377', 'cozy-christmas', 'Gift exchange chaos 🎄😂 every year', 'Holiday classics'],
+  ['51631', 'bubbles-and-toasts', 'Cheers to the weekend 🥂', 'Party mix'],
+  ['52082', 'garage-gym-life', 'Rest day? Never heard of it 🏋️', 'Gym motivation'],
+  ['52285', 'fire-and-flow', 'Fire in slow motion 🔥 hypnotizing', 'Original audio'],
 ];
 async function farmShowcase(wrap, world, setSt){
   const N = (() => { try { return +localStorage.getItem('fm-slots') || 30; } catch(e){ return 30; } })();
   setSt('Loading the reels…');
   const clips = FARM_CLIPS.map(([id, user, cap, song]) => { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = `/farm-reels/${id}.mp4`;
-    v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); v.play().catch(() => {}); return { v, user, cap, song }; });
+    v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); return { v, user, cap, song }; });
   const DPR = 2, CW = 200, CH = 412;
   world.innerHTML = Array.from({ length: N }, (_, i) => `<div class="fm-t live warm"><div class="fm-sc"><canvas width="${CW * DPR}" height="${CH * DPR}" style="width:100%;height:100%;display:block"></canvas></div><div class="fm-n"><i></i>Phone ${i + 1}</div><div class="fm-w"><span class="fm-ws">🔥 warming</span></div></div>`).join('');
   const K = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
   const stats = clips.map(() => ({ likes: K(Math.floor(800 + Math.random() * 240000)), com: K(Math.floor(20 + Math.random() * 3000)), sh: K(Math.floor(10 + Math.random() * 9000)) }));
-  const P = [...world.children].map((el, i) => ({ el, cv: el.querySelector('canvas'), ws: el.querySelector('.fm-ws'), cur: Math.floor(Math.random() * clips.length), nxt: 0, swipeAt: performance.now() + 1500 + Math.random() * 9000, swipe: -1, reels: Math.floor(Math.random() * 40), likes: Math.floor(Math.random() * 4), heart: -1, liked: false, hx: 0, hy: 0 }));
+  // every phone shows a different reel: a reel on screen (or coming next) is never picked by another phone
+  const order = clips.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const busy = new Set(), want = i => { busy.add(i); const v = clips[i].v; if (v.paused) { try { v.currentTime = Math.random() * Math.max(0, (v.duration || 6) - 1); } catch(e){} v.play().catch(() => {}); } };
+  const drop = i => { busy.delete(i); setTimeout(() => { if (!busy.has(i)) clips[i].v.pause(); }, 600); };
+  const free = () => { const f = clips.map((_, i) => i).filter(i => !busy.has(i)); return f.length ? f[Math.floor(Math.random() * f.length)] : -1; };
+  const P = [...world.children].map((el, i) => ({ el, cv: el.querySelector('canvas'), ws: el.querySelector('.fm-ws'), cur: order[i % order.length], nxt: -1, swipeAt: performance.now() + 1500 + Math.random() * 9000, swipe: -1, reels: Math.floor(Math.random() * 40), likes: Math.floor(Math.random() * 4), heart: -1, liked: false, hx: 0, hy: 0 }));
+  P.forEach(p => want(p.cur)); window.__fmP = P;
   const cover = (x, v, dx, dy, w, h) => { const vw = v.videoWidth || 9, vh = v.videoHeight || 16, s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s; try { x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, dx, dy, w, h); } catch(e){} };
   // icons drawn as simple outlines, Reels-style
   const heart = (x, cx, cy, s, fill) => { x.beginPath(); x.moveTo(cx, cy + s * .35); x.bezierCurveTo(cx - s * .9, cy - s * .2, cx - s * .45, cy - s * .75, cx, cy - s * .3); x.bezierCurveTo(cx + s * .45, cy - s * .75, cx + s * .9, cy - s * .2, cx, cy + s * .35); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } else x.stroke(); };
@@ -4424,8 +4465,9 @@ async function farmShowcase(wrap, world, setSt){
     const R = wrap.getBoundingClientRect(), clock = new Date().toTimeString().slice(0, 5);
     for (const p of P) { const r = p.el.getBoundingClientRect(); if (r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
       const x = p.cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
-      if (p.swipe < 0 && now > p.swipeAt) { p.swipe = now; p.nxt = (p.cur + 1 + Math.floor(Math.random() * (clips.length - 1))) % clips.length; }
-      let t = 0; if (p.swipe >= 0) { t = Math.min(1, (now - p.swipe) / 420); if (t >= 1) { p.cur = p.nxt; p.swipe = -1; p.liked = false; p.swipeAt = now + 3500 + Math.random() * 10000; p.reels++; if (Math.random() < 0.15) { p.heart = now; p.liked = true; p.likes++; p.hx = CW * (0.35 + Math.random() * 0.3); p.hy = CH * (0.35 + Math.random() * 0.2); } t = 0; } }
+      if (p.nxt < 0 && now > p.swipeAt - 1500) { const f = free(); if (f >= 0) { p.nxt = f; want(f); } else p.swipeAt = now + 3000; }
+      if (p.swipe < 0 && p.nxt >= 0 && now > p.swipeAt) p.swipe = now;
+      let t = 0; if (p.swipe >= 0) { t = Math.min(1, (now - p.swipe) / 420); if (t >= 1) { drop(p.cur); p.cur = p.nxt; p.nxt = -1; p.swipe = -1; p.liked = false; p.swipeAt = now + 3500 + Math.random() * 10000; p.reels++; if (Math.random() < 0.15) { p.heart = now; p.liked = true; p.likes++; p.hx = CW * (0.35 + Math.random() * 0.3); p.hy = CH * (0.35 + Math.random() * 0.2); } t = 0; } }
       const e = t * t * (3 - 2 * t), y = -e * (CH - 34);
       x.fillStyle = '#000'; x.fillRect(0, 0, CW, CH);
       x.save(); x.beginPath(); x.rect(0, 0, CW, CH - 34); x.clip();
@@ -4451,7 +4493,7 @@ async function farmShowcase(wrap, world, setSt){
         x.font = '400 8.5px system-ui'; const ln = wrapText(x, c.cap, CW - 52, 2); ln.forEach((l, i) => x.fillText(i === 1 && ln.length === 2 ? (l.length > 26 ? l.slice(0, 24) : l) + '… more' : l, 12, by + 20 + i * 11));
         x.font = '400 8px system-ui'; x.fillText('♫ ' + c.user + ' · ' + c.song, 12, by + 45);
       };
-      drawReel(p.cur, y, p.liked); if (t > 0) drawReel(p.nxt, y + CH - 34, false);
+      drawReel(p.cur, y, p.liked); if (t > 0 && p.nxt >= 0) drawReel(p.nxt, y + CH - 34, false);
       x.restore();
       // bottom nav bar
       x.fillStyle = '#000'; x.fillRect(0, CH - 34, CW, 34); x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 1.5;

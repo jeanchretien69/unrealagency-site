@@ -4597,6 +4597,7 @@ async function phoneFarmView(){
   wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
   addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { fillH(); fit(); } });
   if (MODE === 'show') {
+    $('#fmSlots').textContent = `▦ ${SLOTS} phones`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots', SLOTS === 30 ? '25' : '30'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
     const setSt = t => { const e = document.getElementById('fmSt'); if (e) e.textContent = t; };
     world.style.gridTemplateColumns = `repeat(${bestColsN(SLOTS)}, 200px)`;
     window.__fmShowStop = await farmShowcase(wrap, world, setSt);

@@ -4567,13 +4567,11 @@ async function phoneFarmView(){
 .fm-ov iframe{border:0;background:#000;border-radius:18px;height:calc(100vh - 90px);width:calc((100vh - 90px) * .486);max-width:96vw}
 `; document.head.appendChild(st); }
   v.innerHTML = `<div class="fm-wrap" id="fmWrap"><div class="fm-hud"><div class="fm-st" id="fmSt">Loading phones…</div><div class="fm-bt">
-    <button type="button" id="fmMode">🔧 Real phones</button><button type="button" id="fmSlots">▦ 30 slots</button><button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
+    <button type="button" id="fmSlots">▦ 30 slots</button><button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
     <div class="fm-world" id="fmWorld"></div></div>`;
   const wrap = $('#fmWrap'), world = $('#fmWorld');
-  let MODE = 'show'; try { MODE = localStorage.getItem('fm-mode') || 'show'; } catch(e){}
+  const MODE = 'show'; // Farm tab = showcase only (Dec 13: Real phones button removed)
   if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; }
-  $('#fmMode').textContent = MODE === 'show' ? '🔧 Real phones' : '🎬 Showcase';
-  $('#fmMode').onclick = () => { try { localStorage.setItem('fm-mode', MODE === 'show' ? 'real' : 'show'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
   if (MODE === 'show') { $('#fmAll').hidden = true; $('#fmStop').hidden = true; }
   const fillH = () => { if (wrap.classList.contains('tv')) { wrap.style.height = ''; return; } const top = wrap.getBoundingClientRect().top + scrollY; wrap.style.height = Math.max(560, innerHeight - top - 14) + 'px'; };
   fillH();

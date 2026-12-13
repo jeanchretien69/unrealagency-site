@@ -4432,6 +4432,8 @@ async function phoneFarmView(){
     <button type="button" id="fmSlots">▦ 30 slots</button><button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
     <div class="fm-world" id="fmWorld"></div></div>`;
   const wrap = $('#fmWrap'), world = $('#fmWorld');
+  const fillH = () => { if (wrap.classList.contains('tv')) { wrap.style.height = ''; return; } const top = wrap.getBoundingClientRect().top + scrollY; wrap.style.height = Math.max(560, innerHeight - top - 14) + 'px'; };
+  fillH();
   // phones + where to reach them (same rules as the normal wall)
   const { data: names } = await sb.from('phone_devices').select('serial,name,sort').order('sort');
   let mac = '';
@@ -4489,10 +4491,10 @@ async function phoneFarmView(){
   let idleT = 0;
   const wake = () => { wrap.classList.add('wake'); wrap.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { wrap.classList.remove('wake'); wrap.classList.add('idle'); }, 2500); };
   $('#fmTv').onclick = async () => { if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch(e){} return; } try { await wrap.requestFullscreen(); } catch(e){} };
-  if (!window.__fmFsWired) { window.__fmFsWired = true; document.addEventListener('fullscreenchange', () => { const w = document.getElementById('fmWrap'); if (!w) return; const on = document.fullscreenElement === w; w.classList.toggle('tv', on); const b = document.getElementById('fmTv'); if (b) b.textContent = on ? '✕ Exit TV' : '📺 TV mode'; setTimeout(() => window.__fmFit && window.__fmFit(), 120); }); }
+  if (!window.__fmFsWired) { window.__fmFsWired = true; document.addEventListener('fullscreenchange', () => { const w = document.getElementById('fmWrap'); if (!w) return; const on = document.fullscreenElement === w; w.classList.toggle('tv', on); const b = document.getElementById('fmTv'); if (b) b.textContent = on ? '✕ Exit TV' : '📺 TV mode'; setTimeout(() => { if (!on && w) { const top = w.getBoundingClientRect().top + scrollY; w.style.height = Math.max(560, innerHeight - top - 14) + 'px'; } else if (w) w.style.height = ''; window.__fmFit && window.__fmFit(); }, 120); }); }
   window.__fmFit = fit;
   wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
-  addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) fit(); });
+  addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { fillH(); fit(); } });
   // ---- live thumbnails: only phones on screen, bigger = faster ----
   const st = {}; // serial -> { at, busy, live, url }
   const label = a => a === 'Instagram' ? '📸 Instagram' : a === 'Snapchat' ? '👻 Snapchat' : a === 'TikTok' ? '🎵 TikTok' : a === 'Tinder' ? '🔥 Tinder' : a === 'Home' ? '🏠 Home' : a;

@@ -4378,6 +4378,52 @@ async function phoneWallView(){
       renderOff(); setCount(); size();
     }, 10000); }
 }
+// 🎬 Farm showcase (Dec 13, 2026): 30 phones scrolling reels in a loop, made for filming reels of the farm. Watch-only.
+// Videos = Gael's own reels from 🗄 Mega (Reels/TikTok folders). One <video> per clip, 30 small canvases draw from them.
+async function farmShowcase(wrap, world, setSt){
+  const N = (() => { try { return +localStorage.getItem('fm-slots') || 30; } catch(e){ return 30; } })();
+  setSt('Loading the reels…');
+  let files = [];
+  try { files = await fetch('/api/mega', { headers: await megaAuth() }).then(r => r.json()); } catch(e){}
+  const vids = (files || []).filter(f => /\.(mp4|mov|m4v|webm)$/i.test(f.key) && f.size < 60e6);
+  const pick = [...vids.filter(f => /\/reels\//i.test(f.key)), ...vids.filter(f => /\/tiktok\//i.test(f.key)), ...vids].filter((f, i, a) => a.findIndex(x => x.key === f.key) === i).slice(0, 8);
+  const clips = [];
+  for (const f of pick) { try { const j = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key: f.key }) }).then(r => r.json());
+    if (!j?.url) continue; const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = j.url + '&inline'; v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); v.play().catch(() => {}); clips.push(v); } catch(e){} }
+  if (!clips.length) { setSt('No videos found in 🗄 Mega (put reels in a Reels folder).'); return () => {}; }
+  const names = ['@kaya.bianchi', '@nami.daily', '@hakura.ai', '@jade.vibes', '@papagael', '@sunset.club', '@daily.reels', '@moto.thai', '@beach.mood', '@late.night'];
+  const DPR = 2, CW = 200, CH = 412;
+  world.innerHTML = Array.from({ length: N }, (_, i) => `<div class="fm-t live warm"><div class="fm-sc"><canvas width="${CW * DPR}" height="${CH * DPR}" style="width:100%;height:100%;display:block"></canvas></div><div class="fm-n"><i></i>Phone ${String(i + 1).padStart(2, '0')}</div><div class="fm-w"><span class="fm-ws">🔥 warming</span></div></div>`).join('');
+  const P = [...world.children].map((el, i) => ({ el, cv: el.querySelector('canvas'), ws: el.querySelector('.fm-ws'), cur: i % clips.length, nxt: (i + 1) % clips.length, off: Math.random() * 6, swipeAt: performance.now() + 1500 + Math.random() * 8000, swipe: -1, reels: Math.floor(Math.random() * 40), likes: Math.floor(Math.random() * 4), heart: -1, name: names[i % names.length], hx: 0, hy: 0 }));
+  const cover = (x, v, dx, dy, w, h) => { const vw = v.videoWidth || 9, vh = v.videoHeight || 16, s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s; try { x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, dx, dy, w, h); } catch(e){} };
+  const icon = (x, t, cx, cy, sz) => { x.font = `${sz}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`; x.textAlign = 'center'; x.fillText(t, cx, cy); };
+  let raf = 0, stop = false, last = 0;
+  const frame = now => { if (stop) return; raf = requestAnimationFrame(frame); if (now - last < 33) return; last = now; // ~30 fps
+    const R = wrap.getBoundingClientRect();
+    for (const p of P) { const r = p.el.getBoundingClientRect(); if (r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
+      const x = p.cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (p.swipe < 0 && now > p.swipeAt) { p.swipe = now; p.nxt = (p.cur + 1 + Math.floor(Math.random() * (clips.length - 1 || 1))) % clips.length; }
+      let t = 0; if (p.swipe >= 0) { t = Math.min(1, (now - p.swipe) / 420); if (t >= 1) { p.cur = p.nxt; p.swipe = -1; p.swipeAt = now + 3500 + Math.random() * 10000; p.reels++; if (Math.random() < 0.12) { p.heart = now; p.likes++; p.hx = CW * (0.35 + Math.random() * 0.3); p.hy = CH * (0.35 + Math.random() * 0.2); } t = 0; } }
+      const e = t * t * (3 - 2 * t), y = -e * CH;
+      x.fillStyle = '#000'; x.fillRect(0, 0, CW, CH);
+      cover(x, clips[p.cur], 0, y, CW, CH); if (t > 0) cover(x, clips[p.nxt], 0, y + CH, CW, CH);
+      // overlay: top shade, side icons, name, progress bar
+      let g = x.createLinearGradient(0, CH - 120, 0, CH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = g; x.fillRect(0, CH - 120, CW, 120);
+      x.fillStyle = '#fff'; x.font = '600 9px system-ui'; x.textAlign = 'left'; x.fillText(new Date().toTimeString().slice(0, 5), 14, 14);
+      x.font = '700 12px system-ui'; x.fillStyle = '#fff'; x.fillText('Reels', 14, 34);
+      icon(x, '♡', CW - 18, CH - 150, 18); icon(x, '💬', CW - 18, CH - 118, 14); icon(x, '➤', CW - 18, CH - 88, 15);
+      x.textAlign = 'left'; x.font = '700 11px system-ui'; x.fillText(p.name, 12, CH - 34);
+      x.font = '10px system-ui'; x.globalAlpha = .85; x.fillText('Follow · Original audio', 12, CH - 20); x.globalAlpha = 1;
+      const v = clips[p.cur], pr = v.duration ? ((v.currentTime + p.off) % v.duration) / v.duration : 0; x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(0, CH - 3, CW, 3); x.fillStyle = '#fff'; x.fillRect(0, CH - 3, CW * pr, 3);
+      if (p.heart >= 0) { const k = (now - p.heart) / 900; if (k >= 1) p.heart = -1; else { x.globalAlpha = 1 - k; icon(x, '❤️', p.hx, p.hy - k * 30, 40 + 30 * Math.sin(Math.min(1, k * 3) * Math.PI / 2)); x.globalAlpha = 1; } }
+      p.ws.textContent = `🔥 ${p.reels} reels · ❤ ${p.likes}`;
+    }
+    const tr = P.reduce((a, p) => a + p.reels, 0), tl = P.reduce((a, p) => a + p.likes, 0);
+    setSt(`🛰 ${N} phones · 🔥 ${N} warming up · ${tr} reels · ❤ ${tl} · scroll = zoom · drag = move`);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => { stop = true; cancelAnimationFrame(raf); clips.forEach(v => { v.pause(); v.remove(); }); };
+}
 // 🛰 Farm tab (Dec 13, 2026): the Android phones warming up Instagram accounts, live thumbnails on a zoomable board
 // (wheel/pinch = zoom, drag = move), click one = take over in a big window, 📺 TV mode = clean full screen for a TV.
 // Built to hold 150+ phones: only phones on screen refresh, smaller ones refresh slower. Warm-up runs on the phone reader (/warmup).
@@ -4429,9 +4475,14 @@ async function phoneFarmView(){
 .fm-ov iframe{border:0;background:#000;border-radius:18px;height:calc(100vh - 90px);width:calc((100vh - 90px) * .486);max-width:96vw}
 `; document.head.appendChild(st); }
   v.innerHTML = `<div class="fm-wrap" id="fmWrap"><div class="fm-hud"><div class="fm-st" id="fmSt">Loading phones…</div><div class="fm-bt">
-    <button type="button" id="fmSlots">▦ 30 slots</button><button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
+    <button type="button" id="fmMode">🔧 Real phones</button><button type="button" id="fmSlots">▦ 30 slots</button><button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
     <div class="fm-world" id="fmWorld"></div></div>`;
   const wrap = $('#fmWrap'), world = $('#fmWorld');
+  let MODE = 'show'; try { MODE = localStorage.getItem('fm-mode') || 'show'; } catch(e){}
+  if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; }
+  $('#fmMode').textContent = MODE === 'show' ? '🔧 Real phones' : '🎬 Showcase';
+  $('#fmMode').onclick = () => { try { localStorage.setItem('fm-mode', MODE === 'show' ? 'real' : 'show'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
+  if (MODE === 'show') { $('#fmAll').hidden = true; $('#fmStop').hidden = true; }
   const fillH = () => { if (wrap.classList.contains('tv')) { wrap.style.height = ''; return; } const top = wrap.getBoundingClientRect().top + scrollY; wrap.style.height = Math.max(560, innerHeight - top - 14) + 'px'; };
   fillH();
   // phones + where to reach them (same rules as the normal wall)
@@ -4456,8 +4507,8 @@ async function phoneFarmView(){
   let SLOTS = 30; try { SLOTS = +localStorage.getItem('fm-slots') || 30; } catch(e){}
   const nSlots = Math.max(SLOTS, phones.length);
   // columns that best fill this screen's shape (also a TV)
-  const bestCols = () => { const n = Math.max(1, nSlots), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.06; if (s < bs) { bs = s; best = c; } } return best; };
-  const cols = bestCols();
+  const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.06; if (s < bs) { bs = s; best = c; } } return best; };
+  const cols = bestColsN(nSlots);
   world.style.gridTemplateColumns = `repeat(${cols}, 200px)`;
   world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div><div class="fm-w"><span class="fm-ws">Idle</span><button type="button" class="fm-wb">▶ Warm up</button></div></div>`).join('')
     + Array.from({ length: nSlots - phones.length }, (_, i) => `<div class="fm-t fm-empty"><div class="fm-sc"><div class="ph"><div>＋<br>Slot ${String(phones.length + i + 1).padStart(2, '0')}<br><small>plug a phone</small></div></div></div><div class="fm-n"><i></i>Slot ${String(phones.length + i + 1).padStart(2, '0')}</div><div class="fm-w"><span class="fm-ws">Empty</span></div></div>`).join('');
@@ -4495,6 +4546,14 @@ async function phoneFarmView(){
   window.__fmFit = fit;
   wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
   addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { fillH(); fit(); } });
+  if (MODE === 'show') {
+    const setSt = t => { const e = document.getElementById('fmSt'); if (e) e.textContent = t; };
+    world.style.gridTemplateColumns = `repeat(${bestColsN(SLOTS)}, 200px)`;
+    window.__fmShowStop = await farmShowcase(wrap, world, setSt);
+    requestAnimationFrame(fit);
+    window.__farmT = setInterval(() => { if (tab !== 'farm' || !document.body.contains(wrap)) { clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } } }, 1000);
+    return;
+  }
   // ---- live thumbnails: only phones on screen, bigger = faster ----
   const st = {}; // serial -> { at, busy, live, url }
   const label = a => a === 'Instagram' ? '📸 Instagram' : a === 'Snapchat' ? '👻 Snapchat' : a === 'TikTok' ? '🎵 TikTok' : a === 'Tinder' ? '🔥 Tinder' : a === 'Home' ? '🏠 Home' : a;

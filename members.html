@@ -4317,6 +4317,8 @@ async function phoneWallView(){
   const pass = async body => { try { const r = await sb.functions.invoke('phone-pass', { method:'POST', body }); return r?.data?.url || ''; } catch(e){ return ''; } };
   if (!mac) mac = await pass({});
   const mtl = await pass({ host:'mtl.unrealagency.ai' });
+  // friend's Galaxy S23 on his Windows PC (Dec 13, 2026): its own address phone2.unrealagency.ai
+  const ph2 = (names || []).some(n => n.serial === 'phone2') ? await pass({ host:'phone2.unrealagency.ai' }) : '';
   // plugged right now? (Dec 11) — only when this Mac answers directly: unplugged phones shrink to a chip, a new Android phone gets its own tile by itself
   let plug = null;
   const readPlug = async () => { if (!mac.startsWith('http://localhost')) return null; try { const j = await fetch('http://localhost:8100/health', { cache:'no-store', signal: AbortSignal.timeout(2500) }).then(r => r.json()); return { usb: j.usb || [], ios: j.ios || {} }; } catch(e){ return null; } };
@@ -4324,18 +4326,18 @@ async function phoneWallView(){
   if (plug) { const known = new Set((names || []).map(n => n.serial)); let next = Math.max(0, ...(names || []).map(n => n.sort || 0));
     for (const d of plug.usb) if (!known.has(d.serial)) { const row = { serial: d.serial, name: d.model ? d.model.replace(/^SM N98\d\w*/i, 'Galaxy Note20').replace(/^SM /i, 'Samsung ') : 'New phone', sort: ++next };
       try { await sb.from('phone_devices').insert(row); } catch(e){} names = [...(names || []), row]; } }
-  const isOn = k => !plug || k === 'mtl' || (/^ios-/.test(k) ? !!plug.ios[k] : plug.usb.some(d => d.serial === k));
+  const isOn = k => !plug || k === 'mtl' || k === 'phone2' || (/^ios-/.test(k) ? !!plug.ios[k] : plug.usb.some(d => d.serial === k));
   const sig = () => plug ? (names || []).map(n => n.serial + (isOn(n.serial) ? 1 : 0)).join() : '';
-  const urlOf = n => n.serial === 'mtl' ? mtl : mac ? (() => { const u = new URL(mac); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else u.searchParams.set('d', n.serial); return u.toString(); })() : '';
+  const urlOf = n => n.serial === 'mtl' ? mtl : n.serial === 'phone2' ? ph2 : mac ? (() => { const u = new URL(mac); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else u.searchParams.set('d', n.serial); return u.toString(); })() : '';
   // tile order: Mac phones by sort, Montréal last
-  const ordered = () => [...(names || []).filter(n => n.serial !== 'mtl'), ...(names || []).filter(n => n.serial === 'mtl')];
+  const ordered = () => [...(names || []).filter(n => n.serial !== 'mtl' && n.serial !== 'phone2'), ...(names || []).filter(n => n.serial === 'mtl'), ...(names || []).filter(n => n.serial === 'phone2')];
   const renderOff = () => { const offList = (names || []).filter(n => !isOn(n.serial)); const off = $('#pwOff'); if (!off) return; off.hidden = !offList.length;
     off.innerHTML = offList.length ? `<b>🔌 Unplugged:</b>${offList.map(n => `<span>${esc(n.name || n.serial)}</span>`).join('')}<b style="font-weight:400">· plug it into the Mac and it shows up here by itself</b>` : ''; };
   const setCount = () => { const n = $('#pwGrid').children.length; $('#pwSt').textContent = `${n} phone${n === 1 ? '' : 's'} live · click = tap · drag = swipe · right-click = Back${mac.startsWith('http://localhost') ? ' · ⚡ direct' : ''}`; };
   renderOff();
   const tiles = ordered().filter(n => isOn(n.serial)).map(n => ({ key: n.serial, url: urlOf(n) }));
   const oneMode = innerWidth <= 700 && tiles.length > 1; let pwPick = ''; try { pwPick = localStorage.getItem('pw-pick') || ''; } catch(e){} if (!tiles.some(t => t.key === pwPick)) pwPick = tiles[0] ? tiles[0].key : '';
-  const tileHtml = t => `<div class="pw-t" data-k="${esc(t.key)}"><div class="pw-h"><div class="pw-n">${plug && t.key !== 'mtl' ? '<i></i>' : ''}${esc(nm(t.key))}</div><div class="pw-k"><span>${t.url && !t.key.startsWith('ios-') ? `<button type="button" data-pk="back" title="Back">◀</button><button type="button" data-pk="home" title="Home">⬤</button><button type="button" data-pk="recent" title="Recent apps">▣</button>` : ''}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">New tab ↗</a>` : ''}</div></div>${t.url ? `<iframe ${oneMode && t.key !== pwPick ? 'data-src' : 'data-live="1" src'}="${esc(t.url)}" title="${esc(nm(t.key))}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>` : '<div class="pw-msg">Not reachable right now.</div>'}</div>`;
+  const tileHtml = t => `<div class="pw-t" data-k="${esc(t.key)}"><div class="pw-h"><div class="pw-n">${plug && t.key !== 'mtl' && t.key !== 'phone2' ? '<i></i>' : ''}${esc(nm(t.key))}</div><div class="pw-k"><span>${t.url && !t.key.startsWith('ios-') ? `<button type="button" data-pk="back" title="Back">◀</button><button type="button" data-pk="home" title="Home">⬤</button><button type="button" data-pk="recent" title="Recent apps">▣</button>` : ''}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">New tab ↗</a>` : ''}</div></div>${t.url ? `<iframe ${oneMode && t.key !== pwPick ? 'data-src' : 'data-live="1" src'}="${esc(t.url)}" title="${esc(nm(t.key))}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>` : '<div class="pw-msg">Not reachable right now.</div>'}</div>`;
   const wireTile = el => {
     const f = el.querySelector('iframe'); if (f) f.addEventListener('load', () => { const ph = {}; (names || []).forEach(n => ph[n.serial] = { name: n.name, sort: n.sort }); try { f.contentWindow.postMessage({ type:'unreal-phone', action:'names', names: ph }, new URL(f.src).origin); } catch(e){} });
     el.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const fr = b.closest('.pw-t').querySelector('iframe'); try { fr.contentWindow.postMessage({ type:'unreal-phone', action:'key', key: b.dataset.pk }, new URL(fr.src).origin); } catch(e){} }); };

@@ -4293,7 +4293,7 @@ async function shopView(){
 // 🕹 Phone control (admin): all 3 phones side by side, each fully controllable (click = tap, drag = swipe, right-click = Back)
 async function phoneWallView(){
   const v = $('#view');
-  v.innerHTML = `<div class="pw-top"><span class="muted" id="pwSt">Loading phones…</span><span><button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button></span></div><div class="pw-off" id="pwOff" hidden></div><div class="pw-grid" id="pwGrid"></div>
+  v.innerHTML = `<div class="pw-top"><span class="muted" id="pwSt">Loading phones…</span><span><button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button> <button class="btn sm" id="pwFarm" type="button">🛰 Farm view</button></span></div><div class="pw-off" id="pwOff" hidden></div><div class="pw-grid" id="pwGrid"></div>
 `;
   if (!document.getElementById('pwCss6')) { document.getElementById('pwCss5')?.remove(); document.getElementById('pwCss4')?.remove(); document.getElementById('pwCss')?.remove(); document.getElementById('pwCss2')?.remove(); document.getElementById('pwCss3')?.remove(); const st = document.createElement('style'); st.id = 'pwCss6'; st.textContent = `.pw-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.pw-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.pw-t{background:#000;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;width:calc(var(--ph,700px) * 0.486)}.pw-h{display:flex;flex-direction:column;align-items:stretch;padding:7px 10px 6px;color:#fff;background:#111;gap:5px}.pw-n{font-weight:800;font-size:14.5px;line-height:1.2;color:#fff;display:flex;align-items:center;gap:6px}.pw-n i{width:8px;height:8px;border-radius:50%;background:#3ad07a;flex:none;font-style:normal}.pw-h .pw-k{justify-content:space-between}.pw-k span{display:flex;gap:5px}.pw-off{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}.pw-off b{color:var(--muted,#999);font-weight:600}.pw-off span{border:1px dashed #555;border-radius:999px;padding:5px 11px;color:#bbb;white-space:nowrap}.pw-h a{color:#ff7ab0;font-size:12px;text-decoration:none;white-space:nowrap}.pw-k{display:flex;gap:5px;align-items:center}.pw-k button{background:#24242c;color:#fff;border:0;border-radius:8px;width:28px;height:24px;cursor:pointer;font-size:12px}.pw-k button:hover{background:#ff4d94}.pw-t iframe{border:0;display:block;width:100%;height:var(--ph,700px);background:#000}.pw-msg{color:#aaa;height:var(--ph,700px);display:grid;place-items:center;padding:16px;text-align:center;font-size:13px}.pw-pick{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}.pw-pick button{flex:none;border:1px solid #444;background:#1a1a1f;color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pw-pick button.on{background:#ff4d94;border-color:#ff4d94}.pw-t[hidden]{display:none}@media (max-width:700px){#pwBig,#pwSmall{display:none}.pw-top{margin-bottom:8px}body.pw-fs #pwSt{display:none}body.pw-fs .pw-top{justify-content:flex-end}}.pw-note{margin-top:14px}.pw-nh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pw-note textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line,#eee);border-radius:12px;padding:10px;box-sizing:border-box}body.pw-fs header.nav,body.pw-fs #side,body.pw-fs #mnav,body.pw-fs #app>.top,body.pw-fs .pw-note{display:none!important}body.pw-fs main.wrap{max-width:none!important;width:100%!important;padding:8px!important;margin:0!important}body.pw-fs #app{padding:0!important}body.pw-fs .pw-top{margin-bottom:6px}body.pw-fs .app{display:block!important}body.pw-fs .pw-top,body.pw-fs .pw-top .muted{color:#ccc!important}body.pw-fs .pw-top .btn{color:#fff!important;border-color:#555!important;background:#1a1a1f!important}body.pw-fs .maincol{width:100%!important;max-width:none!important}body.pw-fs{background:#000}`; document.head.appendChild(st); }
   // size: phones as tall as the screen allows (all 3 side by side), no black bars — the tile has the phone's own shape
@@ -4302,6 +4302,7 @@ async function phoneWallView(){
     const byH = one ? innerHeight - (fs ? 125 : 120) : innerHeight - (fs ? 80 : g.getBoundingClientRect().top + scrollY + 50); const byW = ((g.clientWidth || innerWidth) - 14 * (n - 1)) / n / 0.486 - 4;
     g.style.setProperty('--ph', Math.max(300, Math.round(Math.min(byH, byW) * zoom)) + 'px'); };
   const setZ = z => { zoom = Math.max(0.5, Math.min(1, z)); try { localStorage.setItem('pw-zoom', zoom); } catch(e){} size(); };
+  $('#pwFarm').onclick = () => { try { localStorage.setItem('ph-mode', 'farm'); } catch(e){} clearInterval(window.__pwPlugT); show('phone'); };
   $('#pwBig').onclick = () => setZ(zoom + 0.1); $('#pwSmall').onclick = () => setZ(zoom - 0.1);
   const fsSet = on => { document.body.classList.toggle('pw-fs', on); const b = $('#pwFs'); if (b) b.textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; window.scrollTo(0, 0); setTimeout(size, 80); };
   $('#pwFs').onclick = async () => { const el = document.documentElement; if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch(e){} return; } if (document.body.classList.contains('pw-fs')) return fsSet(false); try { if (!el.requestFullscreen) throw 0; await el.requestFullscreen(); } catch(e){ fsSet(true); } };
@@ -4377,10 +4378,135 @@ async function phoneWallView(){
       renderOff(); setCount(); size();
     }, 10000); }
 }
+// 🛰 Phone farm (Dec 13, 2026): every phone as a live thumbnail on a zoomable board (wheel/pinch = zoom, drag = move),
+// click one = full control in a big window (for reels), 📺 TV mode = clean full screen for a TV. Built to hold 150+ phones:
+// only phones on screen refresh, and smaller ones refresh slower.
+async function phoneFarmView(){
+  clearInterval(window.__pwPlugT); clearInterval(window.__farmT);
+  const v = $('#view');
+  if (!document.getElementById('farmCss1')) { const st = document.createElement('style'); st.id = 'farmCss1'; st.textContent = `
+.fm-wrap{position:relative;height:calc(100vh - 150px);min-height:420px;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 30% 20%,#1b1424,#08080b 60%);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.fm-wrap.drag{cursor:grabbing}
+.fm-world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;display:grid;gap:26px;padding:30px}
+.fm-t{width:200px;position:relative;cursor:pointer;transition:transform .15s}
+.fm-t:hover{transform:translateY(-3px)}
+.fm-sc{width:200px;height:412px;border-radius:26px;background:#000;border:5px solid #1d1d24;overflow:hidden;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.fm-sc img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.fm-sc img.on{opacity:1}
+.fm-sc .ph{position:absolute;inset:0;display:grid;place-items:center;color:#777;font-size:13px;text-align:center;padding:14px}
+.fm-t.off .fm-sc img{filter:brightness(.25) grayscale(1)}
+.fm-n{display:flex;align-items:center;gap:6px;margin-top:9px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-n i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+.fm-t.live .fm-n i{background:#3ad07a;box-shadow:0 0 8px #3ad07a}
+.fm-t.off .fm-n i{background:#e5a33b}
+.fm-app{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px}
+.fm-app.ig{background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4)}
+.fm-hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:2}
+.fm-hud>*{pointer-events:auto}
+.fm-st{background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700}
+.fm-bt{display:flex;gap:6px;flex-wrap:wrap}
+.fm-bt button{background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;border:1px solid #333;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fm-bt button:hover{background:#ff4d94;border-color:#ff4d94}
+.fm-wrap.tv{border-radius:0;height:100vh}
+.fm-wrap.tv .fm-hud{opacity:0;transition:opacity .4s}
+.fm-wrap.tv.wake .fm-hud{opacity:1}
+.fm-wrap.tv.idle{cursor:none}
+.fm-ov{position:fixed;inset:0;background:rgba(5,5,8,.88);backdrop-filter:blur(6px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.fm-ov .fm-oh{display:flex;gap:10px;align-items:center;color:#fff;font-weight:800}
+.fm-ov .fm-oh button,.fm-ov .fm-oh a{background:#24242c;color:#fff;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;font-size:13px}
+.fm-ov iframe{border:0;background:#000;border-radius:18px;height:calc(100vh - 90px);width:calc((100vh - 90px) * .486);max-width:96vw}
+`; document.head.appendChild(st); }
+  v.innerHTML = `<div class="fm-wrap" id="fmWrap"><div class="fm-hud"><div class="fm-st" id="fmSt">Loading phones…</div><div class="fm-bt">
+    <button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button><button type="button" id="fmBack">🖥 Normal view</button></div></div>
+    <div class="fm-world" id="fmWorld"></div></div>`;
+  $('#fmBack').onclick = () => { try { localStorage.setItem('ph-mode', 'wall'); } catch(e){} clearInterval(window.__farmT); show('phone'); };
+  const wrap = $('#fmWrap'), world = $('#fmWorld');
+  // phones + where to reach them (same rules as the normal wall)
+  const { data: names } = await sb.from('phone_devices').select('serial,name,sort').order('sort');
+  let mac = '';
+  try { const r = await fetch('http://localhost:8100/health', { signal: AbortSignal.timeout(900), cache: 'no-store' }); if ((await r.json()).ok) mac = 'http://localhost:8100/'; } catch(e){}
+  const pass = async body => { try { const r = await sb.functions.invoke('phone-pass', { method:'POST', body }); return r?.data?.url || ''; } catch(e){ return ''; } };
+  if (!mac) mac = await pass({});
+  const list = names || [];
+  const mtl = list.some(n => n.serial === 'mtl') ? await pass({ host:'mtl.unrealagency.ai' }) : '';
+  const ph2 = list.some(n => n.serial === 'phone2') ? await pass({ host:'phone2.unrealagency.ai' }) : '';
+  let usb = null; if (mac.startsWith('http://localhost')) { try { const j = await fetch('http://localhost:8100/health', { cache:'no-store' }).then(r => r.json()); usb = { a: (j.usb || []).map(d => d.serial), ios: j.ios || {} }; } catch(e){} }
+  const isOn = k => !usb || k === 'mtl' || k === 'phone2' || (/^ios-/.test(k) ? !!usb.ios[k] : usb.a.includes(k));
+  // a remote reader needs its cookie once (hidden visit with the pass), then thumbnails are plain requests
+  const origins = {}; const ready = {};
+  const baseOf = n => n.serial === 'mtl' ? mtl : n.serial === 'phone2' ? ph2 : mac;
+  const prep = async url => { if (!url || url.startsWith('http://localhost')) return; const o = new URL(url).origin; if (ready[o]) return ready[o];
+    return ready[o] = new Promise(ok => { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = url; f.onload = () => { ok(); setTimeout(() => f.remove(), 1500); }; setTimeout(ok, 6000); document.body.appendChild(f); }); };
+  const controlUrl = n => { const b = baseOf(n); if (!b) return ''; const u = new URL(b); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else if (n.serial !== 'mtl' && n.serial !== 'phone2') u.searchParams.set('d', n.serial); return u.toString(); };
+  const phones = list.filter(n => isOn(n.serial));
+  // columns that best fill this screen's shape (also a TV)
+  const bestCols = () => { const n = Math.max(1, phones.length), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 465 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.002; if (s < bs) { bs = s; best = c; } } return best; };
+  const cols = bestCols();
+  world.style.gridTemplateColumns = `repeat(${cols}, 200px)`;
+  world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div></div>`).join('');
+  // ---- zoom / move ----
+  let sc = 1, tx = 0, ty = 0, raf = 0;
+  const apply = () => { raf = 0; world.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${sc})`; };
+  const draw = () => { if (!raf) raf = requestAnimationFrame(apply); };
+  const fit = () => { const W = wrap.clientWidth, H = wrap.clientHeight - 60, w = world.offsetWidth, h = world.offsetHeight; sc = Math.max(0.05, Math.min(1.6, Math.min(W / w, H / h) * 0.96)); tx = (W - w * sc) / 2; ty = 60 + (H - h * sc) / 2; draw(); };
+  const zoomAt = (f, cx, cy) => { const n = Math.max(0.05, Math.min(3, sc * f)); tx = cx - (cx - tx) * (n / sc); ty = cy - (cy - ty) * (n / sc); sc = n; draw(); };
+  wrap.addEventListener('wheel', e => { e.preventDefault(); const r = wrap.getBoundingClientRect(); zoomAt(Math.max(0.8, Math.min(1.25, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)))), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  const pts = new Map(); let moved = 0, pinch = 0;
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('.fm-hud')) return; wrap.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } wrap.classList.add('drag'); });
+  wrap.addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = wrap.getBoundingClientRect(); if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch = d; }
+    else { tx += dx; ty += dy; draw(); } });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) wrap.classList.remove('drag');
+    if (e.type === 'pointerup' && moved < 6 && !pts.size) { const t = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('fm-t')); if (t) openPhone(t.dataset.k); } };
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  wrap.addEventListener('dblclick', e => { if (!e.target.closest('.fm-t') && !e.target.closest('.fm-hud')) fit(); });
+  $('#fmFit').onclick = fit;
+  // ---- click a phone = control it ----
+  const openPhone = k => { const n = list.find(x => x.serial === k); const url = n && controlUrl(n); if (!url) return;
+    const ov = document.createElement('div'); ov.className = 'fm-ov';
+    ov.innerHTML = `<div class="fm-oh">${esc(n.name || k)} <a href="${esc(url)}" target="_blank" rel="noopener">New tab ↗</a> <button type="button">✕ Close (Esc)</button></div><iframe src="${esc(url)}" allow="autoplay; clipboard-read; clipboard-write; fullscreen; local-network-access" referrerpolicy="no-referrer"></iframe>`;
+    const close = () => { ov.remove(); removeEventListener('keydown', esc1); };
+    const esc1 = e => { if (e.key === 'Escape') close(); };
+    ov.querySelector('button').onclick = close; ov.addEventListener('click', e => { if (e.target === ov) close(); }); addEventListener('keydown', esc1);
+    (document.fullscreenElement || document.body).appendChild(ov); };
+  // ---- 📺 TV mode ----
+  let idleT = 0;
+  const wake = () => { wrap.classList.add('wake'); wrap.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { wrap.classList.remove('wake'); wrap.classList.add('idle'); }, 2500); };
+  $('#fmTv').onclick = async () => { if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch(e){} return; } try { await wrap.requestFullscreen(); } catch(e){} };
+  if (!window.__fmFsWired) { window.__fmFsWired = true; document.addEventListener('fullscreenchange', () => { const w = document.getElementById('fmWrap'); if (!w) return; const on = document.fullscreenElement === w; w.classList.toggle('tv', on); const b = document.getElementById('fmTv'); if (b) b.textContent = on ? '✕ Exit TV' : '📺 TV mode'; setTimeout(() => window.__fmFit && window.__fmFit(), 120); }); }
+  window.__fmFit = fit;
+  wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
+  addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) fit(); });
+  // ---- live thumbnails: only phones on screen, bigger = faster ----
+  const st = {}; // serial -> { at, busy, live, url }
+  const label = a => a === 'Instagram' ? '📸 Instagram' : a === 'Snapchat' ? '👻 Snapchat' : a === 'TikTok' ? '🎵 TikTok' : a === 'Tinder' ? '🔥 Tinder' : a === 'Home' ? '🏠 Home' : a;
+  const pull = async el => { const k = el.dataset.k, n = list.find(x => x.serial === k), s = st[k] = st[k] || {}; if (s.busy || k === 'mtl') return; s.busy = true;
+    try { const b = baseOf(n); if (!b) throw 0; await prep(b); const o = new URL(b).origin; let blob, app = '', scr = 'on';
+      if (/^ios-\d+$/.test(k)) { const j = await fetch(`${o}/ios/${k.slice(4)}/screenshot`, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(r => r.json()); if (!j?.value) throw 0; blob = await fetch('data:image/png;base64,' + j.value).then(r => r.blob()); }
+      else { const r = await fetch(`${o}/snap?d=${encodeURIComponent(k === 'phone2' ? (s.serial || '') : k)}`, { credentials: 'include', cache: 'no-store', signal: AbortSignal.timeout(15000) });
+        if (k === 'phone2' && r.status === 404 && !s.serial) { const d = await fetch(`${o}/devices`, { credentials: 'include', cache: 'no-store' }).then(x => x.json()).catch(() => null); s.serial = d?.devices?.[0]?.serial || ''; throw 0; }
+        if (!r.ok) throw 0; app = r.headers.get('X-App') || ''; scr = r.headers.get('X-Screen') || 'on'; blob = await r.blob(); }
+      const img = el.querySelector('img'), url = URL.createObjectURL(blob), pre = new Image(); pre.src = url; try { await pre.decode(); } catch(e){}
+      img.src = url; img.classList.add('on'); if (s.url) URL.revokeObjectURL(s.url); s.url = url;
+      el.querySelector('.ph').hidden = true; el.classList.add('live'); el.classList.toggle('off', scr === 'off');
+      const ap = el.querySelector('.fm-app'); const t = scr === 'off' ? '💤 Asleep' : label(app); ap.hidden = !t; ap.textContent = t || ''; ap.classList.toggle('ig', app === 'Instagram' && scr !== 'off');
+      s.live = true; s.app = scr === 'off' ? 'asleep' : app;
+    } catch(e) { s.live = false; el.classList.remove('live'); const ph = el.querySelector('.ph'); if (!el.querySelector('img.on')) { ph.hidden = false; ph.textContent = 'Not reachable right now'; } }
+    finally { s.at = Date.now(); s.busy = false; } };
+  const tick = () => { if (tab !== 'phone' || !document.body.contains(wrap)) return clearInterval(window.__farmT);
+    const R = wrap.getBoundingClientRect(), tw = 200 * sc; let running = Object.values(st).filter(s => s.busy).length;
+    const every = tw >= 150 ? 1500 : tw >= 70 ? 3500 : 8000;
+    for (const el of world.children) { if (running >= 4) break; const r = el.getBoundingClientRect(); if (r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
+      const s = st[el.dataset.k] || {}; if (s.busy || (s.at && Date.now() - s.at < every)) continue; running++; pull(el); }
+    const vals = Object.values(st), ig = vals.filter(s => s.app === 'Instagram').length, sl = vals.filter(s => s.app === 'asleep').length, live = vals.filter(s => s.live).length;
+    $('#fmSt').textContent = `🛰 ${phones.length} phone${phones.length === 1 ? '' : 's'} · ${live} live · 📸 ${ig} on Instagram · 💤 ${sl} asleep · scroll = zoom · drag = move · click = control`; };
+  requestAnimationFrame(() => { fit(); tick(); });
+  window.__farmT = setInterval(tick, 500);
+}
 const phModeBar = mode => me?.role === 'admin' ? `<span class="ph-mode"><button type="button" class="btn sm ${mode === 'one' ? '' : 'ghost'}" data-phmode="one">📱 One phone</button><button type="button" class="btn sm ${mode === 'wall' ? '' : 'ghost'}" data-phmode="wall">🖥 All phones</button></span>` : '';
 const phModeWire = () => document.querySelectorAll('[data-phmode]').forEach(b => b.onclick = () => { try { localStorage.setItem('ph-mode', b.dataset.phmode); } catch(e){} show('phone'); });
 async function phoneView(){
-  if (me?.role === 'admin') return phoneWallView();
+  if (me?.role === 'admin') { let m = ''; try { m = localStorage.getItem('ph-mode') || ''; } catch(e){} return m === 'farm' ? phoneFarmView() : phoneWallView(); }
   const v = $('#view');
   let notes = ''; try { notes = localStorage.getItem('unreal-phone-notes') || ''; } catch(e){}
   // which phones this person can open: Mac phones (phone.unrealagency.ai) and/or the Montréal phone (mtl.unrealagency.ai)

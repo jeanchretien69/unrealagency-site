@@ -1144,6 +1144,7 @@
           <button data-tab="twitter" data-perm="twitter" hidden>🐦 Twitter</button>
           <span id="nbSms" hidden></span>
           <button data-tab="phone" data-perm="phone" hidden>🕹 Phone control</button>
+          <button data-tab="farm" class="adm" hidden>🛰 Farm</button>
           <button data-tab="dropp" data-perm="dropp" hidden>💸 Dropp</button>
         </div></div>
         <div class="grp" data-g="content"><div class="gh" role="button" tabindex="0" aria-expanded="true">Content<i>▾</i></div><div class="gb">
@@ -1422,7 +1423,7 @@ document.querySelectorAll('#side button').forEach(b => b.onclick = () => b.datas
   });
 })();
 const AI_SUBS = [['train','🧠 Train AI',() => me?.role === 'admin'],['brains','⚡ AI brains',() => me?.role === 'admin'],['personas','🎀 Personas',() => can('personas')]];
-const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
+const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], farm:['Farm','Instagram warm-up on every phone, live. Zoom out to see them all, click one to take over.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
 
 function mnavClose(){ document.body.classList.remove('mopen'); $('#mnav').setAttribute('aria-expanded', 'false'); }
 $('#mnav').onclick = () => { const o = document.body.classList.toggle('mopen'); $('#mnav').setAttribute('aria-expanded', String(o)); };
@@ -1451,7 +1452,7 @@ function show(t){
   // a fresh #view for every page: a slow page that finishes after you already left can't draw over (or crash) the page you're on
   const v0 = $('#view'), v = v0.cloneNode(false); v.innerHTML = '<p class="muted">Loading…</p>'; v0.replaceWith(v);
   const failed = e => { if (tab !== t || !v.isConnected) return; console.error(e); if (!/^\s*Loading…\s*$/.test(v.textContent)) return; v.innerHTML = `<div class="card empty">This page didn't load. <button class="btn sm" id="vRetry" style="margin-left:8px">Try again</button><div class="muted" style="font-size:12px;margin-top:8px">${esc((e && e.message) || String(e))}</div></div>`; const b = v.querySelector('#vRetry'); if (b) b.onclick = () => show(t); };
-  try { const r = ({ dash:()=>dashEditorView(sb, me), crm:()=>crmView(sb), tiktok:()=>tiktokView(sb), snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), supervision:()=>supervisionView(sb, () => tab === 'supervision'), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, phonewall:phoneWallView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t](); if (r && r.catch) r.catch(failed); } catch (e) { failed(e); }
+  try { const r = ({ dash:()=>dashEditorView(sb, me), crm:()=>crmView(sb), tiktok:()=>tiktokView(sb), snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), supervision:()=>supervisionView(sb, () => tab === 'supervision'), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, phonewall:phoneWallView, farm:phoneFarmView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t](); if (r && r.catch) r.catch(failed); } catch (e) { failed(e); }
 }
 
 
@@ -4293,7 +4294,7 @@ async function shopView(){
 // 🕹 Phone control (admin): all 3 phones side by side, each fully controllable (click = tap, drag = swipe, right-click = Back)
 async function phoneWallView(){
   const v = $('#view');
-  v.innerHTML = `<div class="pw-top"><span class="muted" id="pwSt">Loading phones…</span><span><button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button> <button class="btn sm" id="pwFarm" type="button">🛰 Farm view</button></span></div><div class="pw-off" id="pwOff" hidden></div><div class="pw-grid" id="pwGrid"></div>
+  v.innerHTML = `<div class="pw-top"><span class="muted" id="pwSt">Loading phones…</span><span><button class="btn ghost sm" id="pwBig" type="button">Bigger</button> <button class="btn ghost sm" id="pwSmall" type="button">Smaller</button> <button class="btn ghost sm" id="pwFs" type="button">⛶ Full screen</button></span></div><div class="pw-off" id="pwOff" hidden></div><div class="pw-grid" id="pwGrid"></div>
 `;
   if (!document.getElementById('pwCss6')) { document.getElementById('pwCss5')?.remove(); document.getElementById('pwCss4')?.remove(); document.getElementById('pwCss')?.remove(); document.getElementById('pwCss2')?.remove(); document.getElementById('pwCss3')?.remove(); const st = document.createElement('style'); st.id = 'pwCss6'; st.textContent = `.pw-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.pw-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.pw-t{background:#000;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;width:calc(var(--ph,700px) * 0.486)}.pw-h{display:flex;flex-direction:column;align-items:stretch;padding:7px 10px 6px;color:#fff;background:#111;gap:5px}.pw-n{font-weight:800;font-size:14.5px;line-height:1.2;color:#fff;display:flex;align-items:center;gap:6px}.pw-n i{width:8px;height:8px;border-radius:50%;background:#3ad07a;flex:none;font-style:normal}.pw-h .pw-k{justify-content:space-between}.pw-k span{display:flex;gap:5px}.pw-off{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px;font-size:13px}.pw-off b{color:var(--muted,#999);font-weight:600}.pw-off span{border:1px dashed #555;border-radius:999px;padding:5px 11px;color:#bbb;white-space:nowrap}.pw-h a{color:#ff7ab0;font-size:12px;text-decoration:none;white-space:nowrap}.pw-k{display:flex;gap:5px;align-items:center}.pw-k button{background:#24242c;color:#fff;border:0;border-radius:8px;width:28px;height:24px;cursor:pointer;font-size:12px}.pw-k button:hover{background:#ff4d94}.pw-t iframe{border:0;display:block;width:100%;height:var(--ph,700px);background:#000}.pw-msg{color:#aaa;height:var(--ph,700px);display:grid;place-items:center;padding:16px;text-align:center;font-size:13px}.pw-pick{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}.pw-pick button{flex:none;border:1px solid #444;background:#1a1a1f;color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.pw-pick button.on{background:#ff4d94;border-color:#ff4d94}.pw-t[hidden]{display:none}@media (max-width:700px){#pwBig,#pwSmall{display:none}.pw-top{margin-bottom:8px}body.pw-fs #pwSt{display:none}body.pw-fs .pw-top{justify-content:flex-end}}.pw-note{margin-top:14px}.pw-nh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pw-note textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line,#eee);border-radius:12px;padding:10px;box-sizing:border-box}body.pw-fs header.nav,body.pw-fs #side,body.pw-fs #mnav,body.pw-fs #app>.top,body.pw-fs .pw-note{display:none!important}body.pw-fs main.wrap{max-width:none!important;width:100%!important;padding:8px!important;margin:0!important}body.pw-fs #app{padding:0!important}body.pw-fs .pw-top{margin-bottom:6px}body.pw-fs .app{display:block!important}body.pw-fs .pw-top,body.pw-fs .pw-top .muted{color:#ccc!important}body.pw-fs .pw-top .btn{color:#fff!important;border-color:#555!important;background:#1a1a1f!important}body.pw-fs .maincol{width:100%!important;max-width:none!important}body.pw-fs{background:#000}`; document.head.appendChild(st); }
   // size: phones as tall as the screen allows (all 3 side by side), no black bars — the tile has the phone's own shape
@@ -4302,7 +4303,6 @@ async function phoneWallView(){
     const byH = one ? innerHeight - (fs ? 125 : 120) : innerHeight - (fs ? 80 : g.getBoundingClientRect().top + scrollY + 50); const byW = ((g.clientWidth || innerWidth) - 14 * (n - 1)) / n / 0.486 - 4;
     g.style.setProperty('--ph', Math.max(300, Math.round(Math.min(byH, byW) * zoom)) + 'px'); };
   const setZ = z => { zoom = Math.max(0.5, Math.min(1, z)); try { localStorage.setItem('pw-zoom', zoom); } catch(e){} size(); };
-  $('#pwFarm').onclick = () => { try { localStorage.setItem('ph-mode', 'farm'); } catch(e){} clearInterval(window.__pwPlugT); show('phone'); };
   $('#pwBig').onclick = () => setZ(zoom + 0.1); $('#pwSmall').onclick = () => setZ(zoom - 0.1);
   const fsSet = on => { document.body.classList.toggle('pw-fs', on); const b = $('#pwFs'); if (b) b.textContent = on ? '✕ Exit full screen' : '⛶ Full screen'; window.scrollTo(0, 0); setTimeout(size, 80); };
   $('#pwFs').onclick = async () => { const el = document.documentElement; if (document.fullscreenElement) { try { await document.exitFullscreen(); } catch(e){} return; } if (document.body.classList.contains('pw-fs')) return fsSet(false); try { if (!el.requestFullscreen) throw 0; await el.requestFullscreen(); } catch(e){ fsSet(true); } };
@@ -4378,9 +4378,9 @@ async function phoneWallView(){
       renderOff(); setCount(); size();
     }, 10000); }
 }
-// 🛰 Phone farm (Dec 13, 2026): every phone as a live thumbnail on a zoomable board (wheel/pinch = zoom, drag = move),
-// click one = full control in a big window (for reels), 📺 TV mode = clean full screen for a TV. Built to hold 150+ phones:
-// only phones on screen refresh, and smaller ones refresh slower.
+// 🛰 Farm tab (Dec 13, 2026): the Android phones warming up Instagram accounts, live thumbnails on a zoomable board
+// (wheel/pinch = zoom, drag = move), click one = take over in a big window, 📺 TV mode = clean full screen for a TV.
+// Built to hold 150+ phones: only phones on screen refresh, smaller ones refresh slower. Warm-up runs on the phone reader (/warmup).
 async function phoneFarmView(){
   clearInterval(window.__pwPlugT); clearInterval(window.__farmT);
   const v = $('#view');
@@ -4394,6 +4394,7 @@ async function phoneFarmView(){
 .fm-sc img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
 .fm-sc img.on{opacity:1}
 .fm-sc .ph{position:absolute;inset:0;display:grid;place-items:center;color:#777;font-size:13px;text-align:center;padding:14px}
+.fm-sc .ph[hidden],.fm-app[hidden]{display:none}
 .fm-t.off .fm-sc img{filter:brightness(.25) grayscale(1)}
 .fm-n{display:flex;align-items:center;gap:6px;margin-top:9px;color:#fff;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fm-n i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
@@ -4401,6 +4402,13 @@ async function phoneFarmView(){
 .fm-t.off .fm-n i{background:#e5a33b}
 .fm-app{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);color:#fff;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px}
 .fm-app.ig{background:linear-gradient(45deg,#f9a03f,#e1306c,#833ab4)}
+.fm-w{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px}
+.fm-ws{color:#aaa;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-t.warm .fm-ws{color:#ff8ab8}
+.fm-t.warm .fm-sc{border-color:#e1306c;box-shadow:0 0 0 2px rgba(225,48,108,.35),0 10px 30px rgba(0,0,0,.55)}
+.fm-wb{flex:none;background:#24242c;color:#fff;border:0;border-radius:8px;padding:5px 9px;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+.fm-wb:hover{background:#ff4d94}
+.fm-wrap.tv .fm-wb{display:none}
 .fm-hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:2}
 .fm-hud>*{pointer-events:auto}
 .fm-st{background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700}
@@ -4417,9 +4425,8 @@ async function phoneFarmView(){
 .fm-ov iframe{border:0;background:#000;border-radius:18px;height:calc(100vh - 90px);width:calc((100vh - 90px) * .486);max-width:96vw}
 `; document.head.appendChild(st); }
   v.innerHTML = `<div class="fm-wrap" id="fmWrap"><div class="fm-hud"><div class="fm-st" id="fmSt">Loading phones…</div><div class="fm-bt">
-    <button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button><button type="button" id="fmBack">🖥 Normal view</button></div></div>
+    <button type="button" id="fmAll">▶ Warm up all</button><button type="button" id="fmStop">⏸ Stop all</button><button type="button" id="fmFit">⤢ Fit all</button><button type="button" id="fmTv">📺 TV mode</button></div></div>
     <div class="fm-world" id="fmWorld"></div></div>`;
-  $('#fmBack').onclick = () => { try { localStorage.setItem('ph-mode', 'wall'); } catch(e){} clearInterval(window.__farmT); show('phone'); };
   const wrap = $('#fmWrap'), world = $('#fmWorld');
   // phones + where to reach them (same rules as the normal wall)
   const { data: names } = await sb.from('phone_devices').select('serial,name,sort').order('sort');
@@ -4438,12 +4445,12 @@ async function phoneFarmView(){
   const prep = async url => { if (!url || url.startsWith('http://localhost')) return; const o = new URL(url).origin; if (ready[o]) return ready[o];
     return ready[o] = new Promise(ok => { const f = document.createElement('iframe'); f.style.display = 'none'; f.src = url; f.onload = () => { ok(); setTimeout(() => f.remove(), 1500); }; setTimeout(ok, 6000); document.body.appendChild(f); }); };
   const controlUrl = n => { const b = baseOf(n); if (!b) return ''; const u = new URL(b); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else if (n.serial !== 'mtl' && n.serial !== 'phone2') u.searchParams.set('d', n.serial); return u.toString(); };
-  const phones = list.filter(n => isOn(n.serial));
+  const phones = list.filter(n => isOn(n.serial) && !/^ios-/.test(n.serial) && n.serial !== 'mtl');
   // columns that best fill this screen's shape (also a TV)
-  const bestCols = () => { const n = Math.max(1, phones.length), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 465 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.002; if (s < bs) { bs = s; best = c; } } return best; };
+  const bestCols = () => { const n = Math.max(1, phones.length), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.002; if (s < bs) { bs = s; best = c; } } return best; };
   const cols = bestCols();
   world.style.gridTemplateColumns = `repeat(${cols}, 200px)`;
-  world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div></div>`).join('');
+  world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div><div class="fm-w"><span class="fm-ws">Idle</span><button type="button" class="fm-wb">▶ Warm up</button></div></div>`).join('');
   // ---- zoom / move ----
   let sc = 1, tx = 0, ty = 0, raf = 0;
   const apply = () => { raf = 0; world.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${sc})`; };
@@ -4457,7 +4464,8 @@ async function phoneFarmView(){
     if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = wrap.getBoundingClientRect(); if (pinch) zoomAt(d / pinch, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top); pinch = d; }
     else { tx += dx; ty += dy; draw(); } });
   const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = 0; if (!pts.size) wrap.classList.remove('drag');
-    if (e.type === 'pointerup' && moved < 6 && !pts.size) { const t = document.elementsFromPoint(e.clientX, e.clientY).find(el => el.classList && el.classList.contains('fm-t')); if (t) openPhone(t.dataset.k); } };
+    if (e.type === 'pointerup' && moved < 6 && !pts.size) { const els = document.elementsFromPoint(e.clientX, e.clientY), wb = els.find(el => el.classList && el.classList.contains('fm-wb')), t = els.find(el => el.classList && el.classList.contains('fm-t'));
+      if (wb && t) return warmSet(t.dataset.k, wb.dataset.on === '1' ? 'stop' : 'start'); if (t) openPhone(t.dataset.k); } };
   wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
   wrap.addEventListener('dblclick', e => { if (!e.target.closest('.fm-t') && !e.target.closest('.fm-hud')) fit(); });
   $('#fmFit').onclick = fit;
@@ -4493,20 +4501,37 @@ async function phoneFarmView(){
       s.live = true; s.app = scr === 'off' ? 'asleep' : app;
     } catch(e) { s.live = false; el.classList.remove('live'); const ph = el.querySelector('.ph'); if (!el.querySelector('img.on')) { ph.hidden = false; ph.textContent = 'Not reachable right now'; } }
     finally { s.at = Date.now(); s.busy = false; } };
-  const tick = () => { if (tab !== 'phone' || !document.body.contains(wrap)) return clearInterval(window.__farmT);
+  // ---- warm-up: start/stop + status from each phone reader ----
+  const W = {}; // serial -> status
+  const realSerial = k => k === 'phone2' ? ((st[k] || {}).serial || '') : k;
+  const warmSet = async (k, a) => { const n = list.find(x => x.serial === k), b = n && baseOf(n); if (!b) return; await prep(b); const d = realSerial(k); if (!d) return;
+    try { const j = await fetch(`${new URL(b).origin}/warmup?d=${encodeURIComponent(d)}&a=${a}`, { method: 'POST', credentials: 'include', cache: 'no-store' }).then(r => r.json()); Object.assign(W, mapWarm(k === 'phone2' ? 'phone2' : null, j)); paintWarm(); } catch(e){} };
+  const mapWarm = (alias, j) => { const o = {}; for (const [sr, w] of Object.entries(j?.warm || {})) o[alias || sr] = w; return o; };
+  const pollWarm = async () => { const bases = {}; for (const n of phones) { const b = baseOf(n); if (b) (bases[new URL(b).origin] = bases[new URL(b).origin] || { b, alias: n.serial === 'phone2' ? 'phone2' : null }); }
+    for (const { b, alias } of Object.values(bases)) { try { await prep(b); const j = await fetch(`${new URL(b).origin}/warmup`, { credentials: 'include', cache: 'no-store' }).then(r => r.json()); Object.assign(W, mapWarm(alias, j)); } catch(e){} } paintWarm(); };
+  const paintWarm = () => { for (const el of world.children) { const w = W[el.dataset.k], on = !!(w && w.on), s = el.querySelector('.fm-ws'), b = el.querySelector('.fm-wb');
+      const left = w && w.until ? Math.max(0, Math.round((w.until - Date.now()) / 60000)) : 0;
+      s.textContent = !w ? 'Idle' : on ? (w.state === 'warming' ? `🔥 ${w.reels} reels · ❤ ${w.likes} · ${left}m left` : w.state === 'starting' ? '🔥 Starting…' : '⏸ ' + w.state) : w.state === 'done' ? `✅ Done · ${w.reels} reels · ❤ ${w.likes}` : w.state === 'error' ? '⚠ ' + (w.note || 'error') : 'Idle';
+      b.textContent = on ? '⏸ Stop' : '▶ Warm up'; b.dataset.on = on ? '1' : ''; el.classList.toggle('warm', on); } };
+  $('#fmAll').onclick = async () => { for (const n of phones) if (!(W[n.serial] && W[n.serial].on)) await warmSet(n.serial, 'start'); };
+  $('#fmStop').onclick = async () => { for (const n of phones) if (W[n.serial] && W[n.serial].on) await warmSet(n.serial, 'stop'); };
+  let wt = 0;
+  const tick = () => { if (tab !== 'farm' || !document.body.contains(wrap)) return clearInterval(window.__farmT);
+    if (Date.now() - wt > 3000) { wt = Date.now(); pollWarm(); }
     const R = wrap.getBoundingClientRect(), tw = 200 * sc; let running = Object.values(st).filter(s => s.busy).length;
     const every = tw >= 150 ? 1500 : tw >= 70 ? 3500 : 8000;
     for (const el of world.children) { if (running >= 4) break; const r = el.getBoundingClientRect(); if (r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
       const s = st[el.dataset.k] || {}; if (s.busy || (s.at && Date.now() - s.at < every)) continue; running++; pull(el); }
     const vals = Object.values(st), ig = vals.filter(s => s.app === 'Instagram').length, sl = vals.filter(s => s.app === 'asleep').length, live = vals.filter(s => s.live).length;
-    $('#fmSt').textContent = `🛰 ${phones.length} phone${phones.length === 1 ? '' : 's'} · ${live} live · 📸 ${ig} on Instagram · 💤 ${sl} asleep · scroll = zoom · drag = move · click = control`; };
+    const wv = Object.values(W), warming = wv.filter(w => w.on).length, reels = wv.reduce((a, w) => a + (w.reels || 0), 0), likes = wv.reduce((a, w) => a + (w.likes || 0), 0);
+    $('#fmSt').textContent = `🛰 ${phones.length} phone${phones.length === 1 ? '' : 's'} · 🔥 ${warming} warming up · 📸 ${ig} on Instagram · ${reels} reels · ❤ ${likes} · scroll = zoom · drag = move · click = take over`; };
   requestAnimationFrame(() => { fit(); tick(); });
   window.__farmT = setInterval(tick, 500);
 }
 const phModeBar = mode => me?.role === 'admin' ? `<span class="ph-mode"><button type="button" class="btn sm ${mode === 'one' ? '' : 'ghost'}" data-phmode="one">📱 One phone</button><button type="button" class="btn sm ${mode === 'wall' ? '' : 'ghost'}" data-phmode="wall">🖥 All phones</button></span>` : '';
 const phModeWire = () => document.querySelectorAll('[data-phmode]').forEach(b => b.onclick = () => { try { localStorage.setItem('ph-mode', b.dataset.phmode); } catch(e){} show('phone'); });
 async function phoneView(){
-  if (me?.role === 'admin') { let m = ''; try { m = localStorage.getItem('ph-mode') || ''; } catch(e){} return m === 'farm' ? phoneFarmView() : phoneWallView(); }
+  if (me?.role === 'admin') return phoneWallView();
   const v = $('#view');
   let notes = ''; try { notes = localStorage.getItem('unreal-phone-notes') || ''; } catch(e){}
   // which phones this person can open: Mac phones (phone.unrealagency.ai) and/or the Montréal phone (mtl.unrealagency.ai)

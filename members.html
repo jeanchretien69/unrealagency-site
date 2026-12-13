@@ -1423,7 +1423,7 @@ document.querySelectorAll('#side button').forEach(b => b.onclick = () => b.datas
   });
 })();
 const AI_SUBS = [['train','🧠 Train AI',() => me?.role === 'admin'],['brains','⚡ AI brains',() => me?.role === 'admin'],['personas','🎀 Personas',() => can('personas')]];
-const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], farm:['Farm','Instagram warm-up on every phone, live. Zoom out to see them all, click one to take over.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
+const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], farm:['Farm','Instagram warm-up on every phone, live. Zoom out to see them all.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
 
 function mnavClose(){ document.body.classList.remove('mopen'); $('#mnav').setAttribute('aria-expanded', 'false'); }
 $('#mnav').onclick = () => { const o = document.body.classList.toggle('mopen'); $('#mnav').setAttribute('aria-expanded', String(o)); };
@@ -4378,51 +4378,101 @@ async function phoneWallView(){
       renderOff(); setCount(); size();
     }, 10000); }
 }
-// 🎬 Farm showcase (Dec 13, 2026): 30 phones scrolling reels in a loop, made for filming reels of the farm. Watch-only.
-// Videos = Gael's own reels from 🗄 Mega (Reels/TikTok folders). One <video> per clip, 30 small canvases draw from them.
+// 🎬 Farm showcase (Dec 13, 2026): 30 phones scrolling Reels in a loop, made for filming reels of the farm. Watch-only.
+// Clips = free stock videos (Mixkit license) in /farm-reels/. 21 <video>s, 30 small canvases draw from them with a Reels-style screen.
+const FARM_CLIPS = [
+  ['100174', 'hidden.trails', 'Found this waterfall 2h off the main road and nobody was there 🌿 worth every step', 'Original audio'],
+  ['100343', 'slowcoffee.co', 'Morning ritual ☕ pour-over > everything else. What\'s your go-to?', 'Coffee shop vibes'],
+  ['1164', 'saltwater.days', 'The ocean doesn\'t care about your problems and that\'s why I love it 🌊', 'Original audio'],
+  ['1168', 'bloom.diaries', 'Bougainvillea season is back 💗 tag someone who needs this color today', 'Spring mood'],
+  ['1170', 'sunset.chasers', 'Golden hour hits different on the island 🌴🌅', 'Original audio'],
+  ['1173', 'quiet.mornings', 'Spring is loading… 🌸 slow down for a second', 'Soft piano'],
+  ['1181', 'island.notes', 'Frangipani everywhere 🌼 this smell is my whole personality', 'Original audio'],
+  ['1183', 'lake.life.mtl', 'Last light on the lake before winter hits ❄️', 'Chill evening'],
+  ['1187', 'petals.and.sky', 'POV: you finally took a day off 🤍', 'Original audio'],
+  ['1191', 'palmtree.ph', 'Sunsets like this are free therapy 🌴 save it for later', 'Island sounds'],
+  ['1197', 'dock.days', 'Boat day? Boat day. ⛵', 'Original audio'],
+  ['1214', 'nomad.soul', 'Walk towards the light, even on hard days ☀️', 'Motivation'],
+  ['1280', 'pool.mood', 'Pool water ASMR 💧 turn the sound on', 'Original audio'],
+  ['1364', 'skate.city', 'Morning session before the crowd shows up 🛹 #skatelife', 'Street beats'],
+  ['1544', 'cat.and.me', 'He only lets me hold him for 10 seconds a day 😹', 'Original audio'],
+  ['50800', 'fresh.daily', 'Vitamin C overload 🍊 who else eats 3 a day?', 'Summer pop'],
+  ['51339', 'xmas.feels', 'Santa checking the list one last time 🎅 have you been good?', 'Holiday classics'],
+  ['51500', 'drone.diaries', 'Drone shots never get old 🏝️ guess the country', 'Original audio'],
+  ['51501', 'river.escape', 'No signal, no problem 🌲', 'Nature sounds'],
+  ['52278', 'style.edit', 'Red boots season ❤️ would you wear this?', 'Runway mix'],
+  ['99841', 'night.glow', 'City lights after midnight ✨', 'Lofi night'],
+];
 async function farmShowcase(wrap, world, setSt){
   const N = (() => { try { return +localStorage.getItem('fm-slots') || 30; } catch(e){ return 30; } })();
   setSt('Loading the reels…');
-  let files = [];
-  try { files = await fetch('/api/mega', { headers: await megaAuth() }).then(r => r.json()); } catch(e){}
-  const vids = (files || []).filter(f => /\.(mp4|mov|m4v|webm)$/i.test(f.key) && f.size < 60e6);
-  const pick = [...vids.filter(f => /\/reels\//i.test(f.key)), ...vids.filter(f => /\/tiktok\//i.test(f.key)), ...vids].filter((f, i, a) => a.findIndex(x => x.key === f.key) === i).slice(0, 8);
-  const clips = [];
-  for (const f of pick) { try { const j = await fetch('/api/mega', { method: 'POST', headers: { ...(await megaAuth()), 'Content-Type': 'application/json' }, body: JSON.stringify({ key: f.key }) }).then(r => r.json());
-    if (!j?.url) continue; const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous'; v.src = j.url + '&inline'; v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); v.play().catch(() => {}); clips.push(v); } catch(e){} }
-  if (!clips.length) { setSt('No videos found in 🗄 Mega (put reels in a Reels folder).'); return () => {}; }
-  const names = ['@kaya.bianchi', '@nami.daily', '@hakura.ai', '@jade.vibes', '@papagael', '@sunset.club', '@daily.reels', '@moto.thai', '@beach.mood', '@late.night'];
+  const clips = FARM_CLIPS.map(([id, user, cap, song]) => { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = `/farm-reels/${id}.mp4`;
+    v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); v.play().catch(() => {}); return { v, user, cap, song }; });
   const DPR = 2, CW = 200, CH = 412;
-  world.innerHTML = Array.from({ length: N }, (_, i) => `<div class="fm-t live warm"><div class="fm-sc"><canvas width="${CW * DPR}" height="${CH * DPR}" style="width:100%;height:100%;display:block"></canvas></div><div class="fm-n"><i></i>Phone ${String(i + 1).padStart(2, '0')}</div><div class="fm-w"><span class="fm-ws">🔥 warming</span></div></div>`).join('');
-  const P = [...world.children].map((el, i) => ({ el, cv: el.querySelector('canvas'), ws: el.querySelector('.fm-ws'), cur: i % clips.length, nxt: (i + 1) % clips.length, off: Math.random() * 6, swipeAt: performance.now() + 1500 + Math.random() * 8000, swipe: -1, reels: Math.floor(Math.random() * 40), likes: Math.floor(Math.random() * 4), heart: -1, name: names[i % names.length], hx: 0, hy: 0 }));
+  world.innerHTML = Array.from({ length: N }, (_, i) => `<div class="fm-t live warm"><div class="fm-sc"><canvas width="${CW * DPR}" height="${CH * DPR}" style="width:100%;height:100%;display:block"></canvas></div><div class="fm-n"><i></i>Phone ${i + 1}</div><div class="fm-w"><span class="fm-ws">🔥 warming</span></div></div>`).join('');
+  const K = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
+  const stats = clips.map(() => ({ likes: K(Math.floor(800 + Math.random() * 240000)), com: K(Math.floor(20 + Math.random() * 3000)), sh: K(Math.floor(10 + Math.random() * 9000)) }));
+  const P = [...world.children].map((el, i) => ({ el, cv: el.querySelector('canvas'), ws: el.querySelector('.fm-ws'), cur: Math.floor(Math.random() * clips.length), nxt: 0, swipeAt: performance.now() + 1500 + Math.random() * 9000, swipe: -1, reels: Math.floor(Math.random() * 40), likes: Math.floor(Math.random() * 4), heart: -1, liked: false, hx: 0, hy: 0 }));
   const cover = (x, v, dx, dy, w, h) => { const vw = v.videoWidth || 9, vh = v.videoHeight || 16, s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s; try { x.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, dx, dy, w, h); } catch(e){} };
-  const icon = (x, t, cx, cy, sz) => { x.font = `${sz}px system-ui, "Apple Color Emoji", "Segoe UI Emoji"`; x.textAlign = 'center'; x.fillText(t, cx, cy); };
+  // icons drawn as simple outlines, Reels-style
+  const heart = (x, cx, cy, s, fill) => { x.beginPath(); x.moveTo(cx, cy + s * .35); x.bezierCurveTo(cx - s * .9, cy - s * .2, cx - s * .45, cy - s * .75, cx, cy - s * .3); x.bezierCurveTo(cx + s * .45, cy - s * .75, cx + s * .9, cy - s * .2, cx, cy + s * .35); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } else x.stroke(); };
+  const bubble = (x, cx, cy, s) => { x.beginPath(); x.arc(cx, cy - 1, s * .45, Math.PI * .75, Math.PI * 2.55); x.lineTo(cx - s * .45, cy + s * .42); x.closePath(); x.stroke(); };
+  const plane = (x, cx, cy, s) => { x.beginPath(); x.moveTo(cx - s * .5, cy - s * .35); x.lineTo(cx + s * .5, cy - s * .45); x.lineTo(cx, cy + s * .5); x.lineTo(cx - s * .08, cy - s * .02); x.closePath(); x.stroke(); x.beginPath(); x.moveTo(cx - s * .08, cy - s * .02); x.lineTo(cx + s * .5, cy - s * .45); x.stroke(); };
+  const wrapText = (x, t, maxW, lines) => { const w = t.split(' '), out = []; let l = ''; for (const word of w) { const tst = l ? l + ' ' + word : word; if (x.measureText(tst).width > maxW && l) { out.push(l); l = word; if (out.length === lines) break; } else l = tst; } if (out.length < lines && l) out.push(l); return out; };
   let raf = 0, stop = false, last = 0;
   const frame = now => { if (stop) return; raf = requestAnimationFrame(frame); if (now - last < 33) return; last = now; // ~30 fps
-    const R = wrap.getBoundingClientRect();
+    const R = wrap.getBoundingClientRect(), clock = new Date().toTimeString().slice(0, 5);
     for (const p of P) { const r = p.el.getBoundingClientRect(); if (r.right < R.left || r.left > R.right || r.bottom < R.top || r.top > R.bottom) continue;
       const x = p.cv.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0);
-      if (p.swipe < 0 && now > p.swipeAt) { p.swipe = now; p.nxt = (p.cur + 1 + Math.floor(Math.random() * (clips.length - 1 || 1))) % clips.length; }
-      let t = 0; if (p.swipe >= 0) { t = Math.min(1, (now - p.swipe) / 420); if (t >= 1) { p.cur = p.nxt; p.swipe = -1; p.swipeAt = now + 3500 + Math.random() * 10000; p.reels++; if (Math.random() < 0.12) { p.heart = now; p.likes++; p.hx = CW * (0.35 + Math.random() * 0.3); p.hy = CH * (0.35 + Math.random() * 0.2); } t = 0; } }
-      const e = t * t * (3 - 2 * t), y = -e * CH;
+      if (p.swipe < 0 && now > p.swipeAt) { p.swipe = now; p.nxt = (p.cur + 1 + Math.floor(Math.random() * (clips.length - 1))) % clips.length; }
+      let t = 0; if (p.swipe >= 0) { t = Math.min(1, (now - p.swipe) / 420); if (t >= 1) { p.cur = p.nxt; p.swipe = -1; p.liked = false; p.swipeAt = now + 3500 + Math.random() * 10000; p.reels++; if (Math.random() < 0.15) { p.heart = now; p.liked = true; p.likes++; p.hx = CW * (0.35 + Math.random() * 0.3); p.hy = CH * (0.35 + Math.random() * 0.2); } t = 0; } }
+      const e = t * t * (3 - 2 * t), y = -e * (CH - 34);
       x.fillStyle = '#000'; x.fillRect(0, 0, CW, CH);
-      cover(x, clips[p.cur], 0, y, CW, CH); if (t > 0) cover(x, clips[p.nxt], 0, y + CH, CW, CH);
-      // overlay: top shade, side icons, name, progress bar
-      let g = x.createLinearGradient(0, CH - 120, 0, CH); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = g; x.fillRect(0, CH - 120, CW, 120);
-      x.fillStyle = '#fff'; x.font = '600 9px system-ui'; x.textAlign = 'left'; x.fillText(new Date().toTimeString().slice(0, 5), 14, 14);
-      x.font = '700 12px system-ui'; x.fillStyle = '#fff'; x.fillText('Reels', 14, 34);
-      icon(x, '♡', CW - 18, CH - 150, 18); icon(x, '💬', CW - 18, CH - 118, 14); icon(x, '➤', CW - 18, CH - 88, 15);
-      x.textAlign = 'left'; x.font = '700 11px system-ui'; x.fillText(p.name, 12, CH - 34);
-      x.font = '10px system-ui'; x.globalAlpha = .85; x.fillText('Follow · Original audio', 12, CH - 20); x.globalAlpha = 1;
-      const v = clips[p.cur], pr = v.duration ? ((v.currentTime + p.off) % v.duration) / v.duration : 0; x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(0, CH - 3, CW, 3); x.fillStyle = '#fff'; x.fillRect(0, CH - 3, CW * pr, 3);
-      if (p.heart >= 0) { const k = (now - p.heart) / 900; if (k >= 1) p.heart = -1; else { x.globalAlpha = 1 - k; icon(x, '❤️', p.hx, p.hy - k * 30, 40 + 30 * Math.sin(Math.min(1, k * 3) * Math.PI / 2)); x.globalAlpha = 1; } }
+      x.save(); x.beginPath(); x.rect(0, 0, CW, CH - 34); x.clip();
+      const drawReel = (ci, oy, liked) => { const c = clips[ci], st = stats[ci], H = CH - 34;
+        cover(x, c.v, 0, oy, CW, H);
+        let g = x.createLinearGradient(0, oy, 0, oy + 70); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, oy, CW, 70);
+        g = x.createLinearGradient(0, oy + H - 130, 0, oy + H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); x.fillStyle = g; x.fillRect(0, oy + H - 130, CW, 130);
+        x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.lineWidth = 1.6; x.lineJoin = 'round';
+        x.font = '800 13px system-ui, -apple-system, sans-serif'; x.textAlign = 'left'; x.fillText('Reels', 12, oy + 38); x.font = '700 10px system-ui'; x.fillText('⌄', 52, oy + 37);
+        x.beginPath(); x.rect(CW - 26, oy + 27, 14, 11); x.stroke(); x.beginPath(); x.arc(CW - 19, oy + 32.5, 3, 0, 7); x.stroke(); // camera
+        // right column
+        const rx = CW - 18; x.textAlign = 'center'; x.font = '600 8.5px system-ui';
+        if (liked) heart(x, rx, oy + H - 152, 16, '#ff3040'); else heart(x, rx, oy + H - 152, 16); x.fillStyle = '#fff'; x.fillText(st.likes, rx, oy + H - 133);
+        bubble(x, rx, oy + H - 112, 15); x.fillText(st.com, rx, oy + H - 94);
+        plane(x, rx, oy + H - 75, 15); x.fillText(st.sh, rx, oy + H - 57);
+        x.font = '800 11px system-ui'; x.fillText('⋯', rx, oy + H - 38);
+        x.fillStyle = '#444'; x.fillRect(rx - 8, oy + H - 28, 16, 16); x.strokeRect(rx - 8, oy + H - 28, 16, 16); x.fillStyle = '#fff';
+        // user + follow + caption + audio
+        x.textAlign = 'left'; const by = oy + H - 62;
+        x.beginPath(); x.arc(22, by, 9, 0, 7); x.fillStyle = `hsl(${(ci * 47) % 360},55%,55%)`; x.fill(); x.lineWidth = 1.2; x.strokeStyle = '#fff'; x.stroke();
+        x.fillStyle = '#fff'; x.font = '700 9.5px system-ui'; x.fillText(c.user, 36, by + 3); const uw = x.measureText(c.user).width;
+        x.lineWidth = 1; x.beginPath(); x.roundRect ? x.roundRect(42 + uw, by - 7, 36, 14, 4) : x.rect(42 + uw, by - 7, 36, 14); x.stroke(); x.font = '700 8px system-ui'; x.fillText('Follow', 46 + uw, by + 3);
+        x.font = '400 8.5px system-ui'; const ln = wrapText(x, c.cap, CW - 52, 2); ln.forEach((l, i) => x.fillText(i === 1 && ln.length === 2 ? (l.length > 26 ? l.slice(0, 24) : l) + '… more' : l, 12, by + 20 + i * 11));
+        x.font = '400 8px system-ui'; x.fillText('♫ ' + c.user + ' · ' + c.song, 12, by + 45);
+      };
+      drawReel(p.cur, y, p.liked); if (t > 0) drawReel(p.nxt, y + CH - 34, false);
+      x.restore();
+      // bottom nav bar
+      x.fillStyle = '#000'; x.fillRect(0, CH - 34, CW, 34); x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineWidth = 1.5;
+      const ny = CH - 17, xs = [24, 62, 100, 138, 176];
+      x.beginPath(); x.moveTo(xs[0] - 7, ny + 6); x.lineTo(xs[0] - 7, ny - 2); x.lineTo(xs[0], ny - 8); x.lineTo(xs[0] + 7, ny - 2); x.lineTo(xs[0] + 7, ny + 6); x.closePath(); x.stroke();
+      x.beginPath(); x.arc(xs[1] - 1, ny - 1, 5.5, 0, 7); x.stroke(); x.beginPath(); x.moveTo(xs[1] + 3, ny + 3); x.lineTo(xs[1] + 7, ny + 7); x.stroke();
+      x.strokeRect(xs[2] - 7, ny - 7, 14, 14); x.beginPath(); x.moveTo(xs[2], ny - 4); x.lineTo(xs[2], ny + 4); x.moveTo(xs[2] - 4, ny); x.lineTo(xs[2] + 4, ny); x.stroke();
+      x.fillRect(xs[3] - 7, ny - 7, 14, 14); x.fillStyle = '#000'; x.beginPath(); x.moveTo(xs[3] - 2, ny - 3); x.lineTo(xs[3] + 3, ny); x.lineTo(xs[3] - 2, ny + 3); x.closePath(); x.fill(); x.fillStyle = '#fff';
+      x.beginPath(); x.arc(xs[4], ny, 7, 0, 7); x.fillStyle = '#777'; x.fill(); x.fillStyle = '#fff';
+      // status bar
+      x.font = '700 8.5px system-ui'; x.textAlign = 'left'; x.fillText(clock, 14, 13); x.textAlign = 'right'; x.fillText('▮▮▮ 5G ▬', CW - 12, 13);
+      // progress line
+      const v = clips[p.cur].v, pr = v.duration ? v.currentTime / v.duration : 0; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, CH - 35, CW, 1.5); x.fillStyle = '#fff'; x.fillRect(0, CH - 35, CW * pr, 1.5);
+      if (p.heart >= 0) { const k = (now - p.heart) / 900; if (k >= 1) p.heart = -1; else { x.globalAlpha = 1 - k; const s = 34 + 20 * Math.sin(Math.min(1, k * 3) * Math.PI / 2); heart(x, p.hx, p.hy - k * 26, s, '#fff'); x.globalAlpha = 1; } }
       p.ws.textContent = `🔥 ${p.reels} reels · ❤ ${p.likes}`;
     }
     const tr = P.reduce((a, p) => a + p.reels, 0), tl = P.reduce((a, p) => a + p.likes, 0);
     setSt(`🛰 ${N} phones · 🔥 ${N} warming up · ${tr} reels · ❤ ${tl} · scroll = zoom · drag = move`);
   };
   raf = requestAnimationFrame(frame);
-  return () => { stop = true; cancelAnimationFrame(raf); clips.forEach(v => { v.pause(); v.remove(); }); };
+  return () => { stop = true; cancelAnimationFrame(raf); clips.forEach(c => { c.v.pause(); c.v.remove(); }); };
 }
 // 🛰 Farm tab (Dec 13, 2026): the Android phones warming up Instagram accounts, live thumbnails on a zoomable board
 // (wheel/pinch = zoom, drag = move), click one = take over in a big window, 📺 TV mode = clean full screen for a TV.

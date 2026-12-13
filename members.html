@@ -4379,29 +4379,29 @@ async function phoneWallView(){
     }, 10000); }
 }
 // 🎬 Farm showcase (Dec 13, 2026): 30 phones scrolling Reels in a loop, made for filming reels of the farm. Watch-only.
-// Clips = free stock videos (Mixkit license) in /farm-reels/. 21 <video>s, 30 small canvases draw from them with a Reels-style screen.
+// Clips = free stock videos (Mixkit license) in /farm-reels/. Usernames use a hyphen, which Instagram doesn't allow, so none of them can be a real account. 21 <video>s, 30 small canvases draw from them with a Reels-style screen.
 const FARM_CLIPS = [
-  ['100174', 'hidden.trails', 'Found this waterfall 2h off the main road and nobody was there 🌿 worth every step', 'Original audio'],
-  ['100343', 'slowcoffee.co', 'Morning ritual ☕ pour-over > everything else. What\'s your go-to?', 'Coffee shop vibes'],
-  ['1164', 'saltwater.days', 'The ocean doesn\'t care about your problems and that\'s why I love it 🌊', 'Original audio'],
-  ['1168', 'bloom.diaries', 'Bougainvillea season is back 💗 tag someone who needs this color today', 'Spring mood'],
-  ['1170', 'sunset.chasers', 'Golden hour hits different on the island 🌴🌅', 'Original audio'],
-  ['1173', 'quiet.mornings', 'Spring is loading… 🌸 slow down for a second', 'Soft piano'],
-  ['1181', 'island.notes', 'Frangipani everywhere 🌼 this smell is my whole personality', 'Original audio'],
-  ['1183', 'lake.life.mtl', 'Last light on the lake before winter hits ❄️', 'Chill evening'],
-  ['1187', 'petals.and.sky', 'POV: you finally took a day off 🤍', 'Original audio'],
-  ['1191', 'palmtree.ph', 'Sunsets like this are free therapy 🌴 save it for later', 'Island sounds'],
-  ['1197', 'dock.days', 'Boat day? Boat day. ⛵', 'Original audio'],
-  ['1214', 'nomad.soul', 'Walk towards the light, even on hard days ☀️', 'Motivation'],
-  ['1280', 'pool.mood', 'Pool water ASMR 💧 turn the sound on', 'Original audio'],
-  ['1364', 'skate.city', 'Morning session before the crowd shows up 🛹 #skatelife', 'Street beats'],
-  ['1544', 'cat.and.me', 'He only lets me hold him for 10 seconds a day 😹', 'Original audio'],
-  ['50800', 'fresh.daily', 'Vitamin C overload 🍊 who else eats 3 a day?', 'Summer pop'],
-  ['51339', 'xmas.feels', 'Santa checking the list one last time 🎅 have you been good?', 'Holiday classics'],
-  ['51500', 'drone.diaries', 'Drone shots never get old 🏝️ guess the country', 'Original audio'],
-  ['51501', 'river.escape', 'No signal, no problem 🌲', 'Nature sounds'],
-  ['52278', 'style.edit', 'Red boots season ❤️ would you wear this?', 'Runway mix'],
-  ['99841', 'night.glow', 'City lights after midnight ✨', 'Lofi night'],
+  ['100174', 'hidden-trails', 'Found this waterfall 2h off the main road and nobody was there 🌿 worth every step', 'Original audio'],
+  ['100343', 'slowcoffee-co', 'Morning ritual ☕ pour-over > everything else. What\'s your go-to?', 'Coffee shop vibes'],
+  ['1164', 'saltwater-days', 'The ocean doesn\'t care about your problems and that\'s why I love it 🌊', 'Original audio'],
+  ['1168', 'bloom-diaries', 'Bougainvillea season is back 💗 tag someone who needs this color today', 'Spring mood'],
+  ['1170', 'sunset-chasers', 'Golden hour hits different on the island 🌴🌅', 'Original audio'],
+  ['1173', 'quiet-mornings', 'Spring is loading… 🌸 slow down for a second', 'Soft piano'],
+  ['1181', 'island-notes', 'Frangipani everywhere 🌼 this smell is my whole personality', 'Original audio'],
+  ['1183', 'lake-life-mtl', 'Last light on the lake before winter hits ❄️', 'Chill evening'],
+  ['1187', 'petals-and-sky', 'POV: you finally took a day off 🤍', 'Original audio'],
+  ['1191', 'palmtree-ph', 'Sunsets like this are free therapy 🌴 save it for later', 'Island sounds'],
+  ['1197', 'dock-days', 'Boat day? Boat day. ⛵', 'Original audio'],
+  ['1214', 'nomad-soul', 'Walk towards the light, even on hard days ☀️', 'Motivation'],
+  ['1280', 'pool-mood', 'Pool water ASMR 💧 turn the sound on', 'Original audio'],
+  ['1364', 'skate-city', 'Morning session before the crowd shows up 🛹 #skatelife', 'Street beats'],
+  ['1544', 'cat-and-me', 'He only lets me hold him for 10 seconds a day 😹', 'Original audio'],
+  ['50800', 'fresh-daily', 'Vitamin C overload 🍊 who else eats 3 a day?', 'Summer pop'],
+  ['51339', 'xmas-feels', 'Santa checking the list one last time 🎅 have you been good?', 'Holiday classics'],
+  ['51500', 'drone-diaries', 'Drone shots never get old 🏝️ guess the country', 'Original audio'],
+  ['51501', 'river-escape', 'No signal, no problem 🌲', 'Nature sounds'],
+  ['52278', 'style-edit', 'Red boots season ❤️ would you wear this?', 'Runway mix'],
+  ['99841', 'night-glow', 'City lights after midnight ✨', 'Lofi night'],
 ];
 async function farmShowcase(wrap, world, setSt){
   const N = (() => { try { return +localStorage.getItem('fm-slots') || 30; } catch(e){ return 30; } })();

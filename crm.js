@@ -157,7 +157,8 @@ export async function crmView(sb) {
   v.innerHTML = '<p class="cr-mut">Chargement…</p>';
   const { data, error } = await sb.from('snap_crm').select('*').order('next_at', { ascending: true, nullsFirst: false });
   if (error) { v.innerHTML = `<p>Erreur : ${esc(error.message)}</p>`; return; }
-  L = data || [];
+  const isJ = c => c.phone === 'johnny';
+  L = (data || []).filter(c => VIEW === 'johnny' ? isJ(c) : !isJ(c));
   const won = L.filter(c => c.stage === 'won' || +c.paid > 0);
   const k = [
     [L.filter(c => !['won', 'lost'].includes(c.stage)).length, 'Prospects actifs'],
@@ -170,14 +171,14 @@ export async function crmView(sb) {
   v.innerHTML = `
     <div class="cr-k">${k.map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>
     <div class="cr-bar">
-      ${[['agenda', '📅 À texter'], ['board', '🗂 Pipeline'], ['table', '📋 Tableau'], ['comm', '🤝 Commissions'], ['play', '📖 Playbook']].map(([k2, t]) => `<button type="button" class="cr-tab${VIEW === k2 ? ' on' : ''}" data-v="${k2}">${t}</button>`).join('')}
+      ${[['agenda', '📅 À texter'], ['board', '🗂 Pipeline'], ['table', '📋 Tableau'], ['comm', '🤝 Commissions'], ['play', '📖 Playbook'], ['johnny', '🎤 Johnny']].map(([k2, t]) => `<button type="button" class="cr-tab${VIEW === k2 ? ' on' : ''}" data-v="${k2}">${t}</button>`).join('')}
       <button type="button" class="cr-add" id="crAdd">＋ Prospect</button>
     </div>
     <div id="crBody"></div>`;
   v.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { VIEW = b.dataset.v; try { localStorage.setItem('cr-view', VIEW); } catch (e) {} crmView(sb); });
   v.querySelector('#crAdd').onclick = () => openCard(sb, null);
   const body = v.querySelector('#crBody');
-  ({ agenda, board, table, comm, play })[VIEW] ? ({ agenda, board, table, comm, play })[VIEW](sb, body) : agenda(sb, body);
+  VIEW === 'johnny' ? agenda(sb, body) : ({ agenda, board, table, comm, play })[VIEW] ? ({ agenda, board, table, comm, play })[VIEW](sb, body) : agenda(sb, body);
 }
 
 /* ---------- 📅 agenda + month calendar ---------- */
@@ -318,7 +319,7 @@ function play(sb, body) { body.innerHTML = `<div class="cr-play">${PLAY}</div>`;
 
 /* ---------- prospect card (drawer) ---------- */
 async function openCard(sb, c) {
-  const isNew = !c; c = c || { name: '', phone: 'gael', stage: 'new', heat: 2, price: 0, paid: 0, ai_ok: false };
+  const isNew = !c; c = c || { name: '', phone: VIEW === 'johnny' ? 'johnny' : 'gael', stage: 'new', heat: 2, price: 0, paid: 0, ai_ok: false };
   const ov = document.createElement('div'); ov.className = 'cr-ov';
   ov.innerHTML = `<div class="cr-dw">
     <div class="top"><h2>${isNew ? '＋ Nouveau prospect' : esc(c.name)}</h2><button type="button" class="cr-btn" data-x>✕</button></div>

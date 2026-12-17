@@ -842,6 +842,13 @@ if("scrollRestoration" in history)history.scrollRestoration="manual";if(!locatio
   .hero .below{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:-6px}
   .hero .below .tagline{max-width:46ch;font-size:16px}
   .hero .below .row{justify-content:center}
+  /* Home fills the screen exactly (toolbar shown or hidden): footer sits at the bottom, model grows with the screen height */
+  #v-home.on{display:flex;flex-direction:column;min-height:calc(100dvh - 70px)}
+  #v-home .hero{flex:1;align-content:center}
+  @media (min-width:900px){
+    .hero .stage{max-width:none;width:clamp(300px,calc((100dvh - 350px - min(7.2vw,108px)) * .75),640px)}
+    .hero .below{margin-top:34px}
+  }
 </style>
 
 <script>

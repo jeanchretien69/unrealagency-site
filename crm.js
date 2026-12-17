@@ -11,7 +11,7 @@ export const STAGES = [
   ['won', '✅ Client'], ['later', '⏳ Plus tard'], ['lost', '❌ Perdu'],
 ];
 const ST = Object.fromEntries(STAGES);
-export const PHONES = { gael: '📱 Phone Gaël', phil: '📱 Phone Phil', samsung: '📱 Samsung', johnny: '🎤 Snap Johnny', other: '📱 Autre' };
+export const PHONES = { gael: '📱 Phone Gaël', iphone14: '📱 iPhone 14 Gaël', phil: '📱 Phone Phil', samsung: '📱 Samsung', johnny: '🎤 Snap Johnny', other: '📱 Autre' };
 export const OFFERS = { premium: ['Premium', 3949], normal: ['Normal', 2449], nego: ['Négo 1200 $ + 10 %', 1200], custom: ['Autre prix', 0] };
 const HEAT = ['💀 Mort', '🧊 Froid', '🙂 Tiède', '😏 Intéressé', '🔥 Chaud', '🔥🔥 Prêt à payer'];
 const KIND = { in: '⬅️ Il a écrit', out: '➡️ Texté', call: '☎️ Call', pay: '💵 Paiement', note: '📝 Note', stage: '🔀 Étape' };

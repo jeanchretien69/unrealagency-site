@@ -4494,7 +4494,7 @@ const FARM_CLIPS = [
 ];
 const FARM_PAIRS = [["51186", "1544"], ["1178", "1224"], ["100174", "51340"], ["1235", "51090"], ["50812", "1191"], ["1186", "1965"], ["51086", "1231"], ["2923", "1261"], ["52295", "50811"], ["51339", "100276"], ["1259", "51377"], ["50810", "1181"], ["51506", "1487"], ["1208", "52082"], ["100343", "1165"], ["51569", "1938"], ["1223", "51500"], ["1546", "1188"], ["50782", "51631"], ["51085", "1232"], ["52287", "1185"], ["51187", "1200"], ["1280", "1222"], ["51252", "1547"], ["51183", "1468"], ["1202", "1230"], ["100511", "1194"], ["51230", "51255"], ["1793", "1543"], ["51257", "51342"], ["49097", "1870"], ["1258", "1187"], ["1227", "47330"], ["52079", "1220"], ["51185", "2381"], ["1214", "1276"], ["1164", "49094"], ["51571", "52281"], ["47332", "1321"], ["50793", "51336"], ["47351", "47334"], ["1273", "1197"], ["1293", "51260"], ["52285", "1275"], ["51229", "1364"], ["1170", "52278"], ["99841", "1183"], ["100626", "1272"], ["1213", "1168"], ["1482", "51263"], ["1184", "1240"], ["1173", "1166"], ["49096", "51501"], ["1221", "50800"]]; // each file in /farm-reels2/pNN.mp4 holds two reels side by side (left, right): one video player shows two phones, so 100 phones stay under the browser limit
 async function farmShowcase(wrap, world, setSt){
-  const N = (() => { try { return +localStorage.getItem('fm-slots2') || 100; } catch(e){ return 100; } })();
+  const N = (() => { try { return +localStorage.getItem('fm-slots3') || 89; } catch(e){ return 89; } })();
   setSt('Loading the reels…');
   const players = FARM_PAIRS.map((_, n) => { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = `/farm-reels2/p${String(n).padStart(2, '0')}.mp4`;
     v.style.cssText = 'position:fixed;width:2px;height:2px;opacity:0;pointer-events:none;left:-10px;top:-10px'; document.body.appendChild(v); return v; });
@@ -4651,7 +4651,7 @@ async function phoneFarmView(){
   const controlUrl = n => { const b = baseOf(n); if (!b) return ''; const u = new URL(b); if (/^ios-\d+$/.test(n.serial)) { u.pathname = '/iphone.html'; u.searchParams.set('p', n.serial.slice(4)); } else if (n.serial !== 'mtl' && n.serial !== 'phone2') u.searchParams.set('d', n.serial); return u.toString(); };
   const phones = list.filter(n => isOn(n.serial) && !/^ios-/.test(n.serial) && n.serial !== 'mtl');
   // the rack: 30 slots (25 or 30, your pick), real phones first, empty slots fill by themselves when a phone is plugged in
-  let SLOTS = 100; try { SLOTS = +localStorage.getItem('fm-slots2') || 100; } catch(e){}
+  let SLOTS = 89; try { SLOTS = +localStorage.getItem('fm-slots3') || 89; } catch(e){}
   const nSlots = Math.max(SLOTS, phones.length);
   // columns that best fill this screen's shape (also a TV)
   const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.6; if (s < bs) { bs = s; best = c; } } return best; };
@@ -4694,10 +4694,13 @@ async function phoneFarmView(){
   wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
   addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { fillH(); fit(); } });
   if (MODE === 'show') {
-    $('#fmSlots').textContent = `▦ ${SLOTS} phones`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots2', SLOTS === 100 ? '30' : '100'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
+    $('#fmSlots').textContent = `▦ ${SLOTS} phones`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots3', SLOTS === 89 ? '30' : '89'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
     const setSt = t => { const e = document.getElementById('fmSt'); if (e) e.textContent = t; };
-    world.style.gridTemplateColumns = `repeat(${bestColsN(SLOTS)}, 200px)`;
+    const sc = bestColsN(SLOTS); world.style.gridTemplateColumns = `repeat(${sc}, 200px)`;
+    // a last row that isn't full is centred, so the board never shows a hole
+    if (SLOTS % sc) { world.style.display = 'flex'; world.style.flexWrap = 'wrap'; world.style.justifyContent = 'center'; world.style.boxSizing = 'border-box'; world.style.width = (sc * 200 + (sc - 1) * 26 + 60) + 'px'; }
     window.__fmShowStop = await farmShowcase(wrap, world, setSt);
+    if (SLOTS % sc) world.querySelectorAll('.fm-t').forEach(t => { t.style.width = '200px'; t.style.flex = 'none'; });
     requestAnimationFrame(fit);
     window.__farmT = setInterval(() => { if (tab !== 'farm' || !document.body.contains(wrap)) { clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } } }, 1000);
     return;
@@ -4730,7 +4733,7 @@ async function phoneFarmView(){
       const left = w && w.until ? Math.max(0, Math.round((w.until - Date.now()) / 60000)) : 0;
       s.textContent = !w ? 'Idle' : on ? (w.state === 'warming' ? `🔥 ${w.reels} reels · ❤ ${w.likes} · ${left}m left` : w.state === 'starting' ? '🔥 Starting…' : '⏸ ' + w.state) : w.state === 'done' ? `✅ Done · ${w.reels} reels · ❤ ${w.likes}` : w.state === 'error' ? '⚠ ' + (w.note || 'error') : 'Idle';
       b.textContent = on ? '⏸ Stop' : '▶ Warm up'; b.dataset.on = on ? '1' : ''; el.classList.toggle('warm', on); } };
-  $('#fmSlots').textContent = `▦ ${SLOTS} slots`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots2', SLOTS === 100 ? '30' : '100'); } catch(e){} clearInterval(window.__farmT); show('farm'); };
+  $('#fmSlots').textContent = `▦ ${SLOTS} slots`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots3', SLOTS === 89 ? '30' : '89'); } catch(e){} clearInterval(window.__farmT); show('farm'); };
   $('#fmAll').onclick = async () => { for (const n of phones) if (!(W[n.serial] && W[n.serial].on)) await warmSet(n.serial, 'start'); };
   $('#fmStop').onclick = async () => { for (const n of phones) if (W[n.serial] && W[n.serial].on) await warmSet(n.serial, 'stop'); };
   let wt = 0;

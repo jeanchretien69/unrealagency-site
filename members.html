@@ -4657,7 +4657,7 @@ body.fm-cover{overflow:hidden}
   let SLOTS = 89; try { SLOTS = +localStorage.getItem('fm-slots3') || 89; } catch(e){}
   const nSlots = Math.max(SLOTS, phones.length);
   // columns that best fill this screen's shape (also a TV)
-  const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.6; if (s < bs) { bs = s; best = c; } } return best; };
+  const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - (wrap.classList.contains('tv') ? 0 : 60))), gapPen = MODE === 'show' ? 0.02 : 0.6; let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * gapPen; if (s < bs) { bs = s; best = c; } } return best; };
   const cols = bestColsN(nSlots);
   world.style.gridTemplateColumns = `repeat(${cols}, 200px)`;
   world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div><div class="fm-w"><span class="fm-ws">Idle</span><button type="button" class="fm-wb">▶ Warm up</button></div></div>`).join('')
@@ -4704,11 +4704,13 @@ body.fm-cover{overflow:hidden}
   if (MODE === 'show') {
     $('#fmSlots').textContent = `▦ ${SLOTS} phones`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots3', SLOTS === 89 ? '30' : '89'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
     const setSt = t => { const e = document.getElementById('fmSt'); if (e) e.textContent = t; };
-    const sc = bestColsN(SLOTS); world.style.gridTemplateColumns = `repeat(${sc}, 200px)`;
-    // a last row that isn't full is centred, so the board never shows a hole
-    if (SLOTS % sc) { world.style.display = 'flex'; world.style.flexWrap = 'wrap'; world.style.justifyContent = 'center'; world.style.boxSizing = 'border-box'; world.style.width = (sc * 200 + (sc - 1) * 26 + 60) + 'px'; }
+    // columns follow the screen shape (re-done on full screen / resize); a last row that isn't full is centred, so the board never shows a hole
+    const layout = () => { const c = bestColsN(SLOTS); world.style.gridTemplateColumns = `repeat(${c}, 200px)`; world.style.display = 'flex'; world.style.flexWrap = 'wrap'; world.style.justifyContent = 'center'; world.style.boxSizing = 'border-box'; world.style.width = (c * 200 + (c - 1) * 26 + 60) + 'px'; };
+    layout(); window.__fmLayout = layout;
+    addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) setTimeout(() => { layout(); fit(); }, 60); });
+    document.addEventListener('fullscreenchange', () => { if (document.getElementById('fmWrap') === wrap) setTimeout(() => { layout(); fit(); }, 120); });
     window.__fmShowStop = await farmShowcase(wrap, world, setSt);
-    if (SLOTS % sc) world.querySelectorAll('.fm-t').forEach(t => { t.style.width = '200px'; t.style.flex = 'none'; });
+    world.querySelectorAll('.fm-t').forEach(t => { t.style.width = '200px'; t.style.flex = 'none'; });
     requestAnimationFrame(fit);
     window.__farmT = setInterval(() => { if (tab !== 'farm' || !document.body.contains(wrap)) { clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } } }, 1000);
     return;

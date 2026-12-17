@@ -1431,6 +1431,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') mnavClose();
 // menus are drawn by CSS (::before), so the browser's Cmd+F only finds text on the page itself
 function noFind(root){ if (!root) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.data.trim() && !(n.parentElement && n.parentElement.closest('.nf,script,style,input,textarea,[contenteditable]')) ? 1 : 2 }); const list = []; while (w.nextNode()) list.push(w.currentNode); list.forEach(n => { const sp = document.createElement('span'); sp.className = 'nf'; sp.dataset.label = n.data; n.replaceWith(sp); }); }
 function show(t){
+  document.body.classList.remove('fm-cover');
   if (t === 'sms') t = 'supervision';
   noFind(document.getElementById('side')); noFind(document.querySelector('header.nav')); noFind(document.getElementById('mnav'));
   if (t !== 'sms') document.body.classList.remove('smsopen');
@@ -4615,6 +4616,8 @@ async function phoneFarmView(){
 .fm-bt button{background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;border:1px solid #333;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .fm-bt button:hover{background:#ff4d94;border-color:#ff4d94}
 .fm-wrap.tv{border-radius:0;height:100vh}
+.fm-wrap.cover{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:9000;margin:0!important;border-radius:0}
+body.fm-cover{overflow:hidden}
 .fm-wrap.tv .fm-hud{opacity:0;transition:opacity .4s}
 .fm-wrap.tv.wake .fm-hud{opacity:1}
 .fm-wrap.tv.idle{cursor:none}
@@ -4663,7 +4666,7 @@ async function phoneFarmView(){
   let sc = 1, tx = 0, ty = 0, raf = 0;
   const apply = () => { raf = 0; world.style.transform = `translate3d(${tx}px,${ty}px,0) scale(${sc})`; };
   const draw = () => { if (!raf) raf = requestAnimationFrame(apply); };
-  const fit = () => { const W = wrap.clientWidth, H = wrap.clientHeight - 60, w = world.offsetWidth, h = world.offsetHeight; sc = Math.max(0.05, Math.min(1.6, Math.min(W / w, H / h) * 0.96)); tx = (W - w * sc) / 2; ty = 60 + (H - h * sc) / 2; draw(); };
+  const fit = () => { const clean = wrap.classList.contains('tv'), top = clean ? 0 : 60, W = wrap.clientWidth, H = wrap.clientHeight - top, w = world.offsetWidth, h = world.offsetHeight; sc = Math.max(0.05, Math.min(1.6, Math.min(W / w, H / h) * (clean ? 1 : 0.96))); tx = (W - w * sc) / 2; ty = top + (H - h * sc) / 2; draw(); };
   const zoomAt = (f, cx, cy) => { const n = Math.max(0.05, Math.min(3, sc * f)); tx = cx - (cx - tx) * (n / sc); ty = cy - (cy - ty) * (n / sc); sc = n; draw(); };
   wrap.addEventListener('wheel', e => { e.preventDefault(); const r = wrap.getBoundingClientRect(); zoomAt(Math.max(0.8, Math.min(1.25, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)))), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   const pts = new Map(); let moved = 0, pinch = 0;
@@ -4692,7 +4695,12 @@ async function phoneFarmView(){
   if (!window.__fmFsWired) { window.__fmFsWired = true; document.addEventListener('fullscreenchange', () => { const w = document.getElementById('fmWrap'); if (!w) return; const on = document.fullscreenElement === w; w.classList.toggle('tv', on); const b = document.getElementById('fmTv'); if (b) b.textContent = on ? '✕ Exit TV' : '📺 TV mode'; setTimeout(() => { if (!on && w) { const top = w.getBoundingClientRect().top + scrollY; w.style.height = Math.max(560, innerHeight - top - 14) + 'px'; } else if (w) w.style.height = ''; window.__fmFit && window.__fmFit(); }, 120); }); }
   window.__fmFit = fit;
   wrap.addEventListener('pointermove', () => { if (wrap.classList.contains('tv')) wake(); });
-  addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { fillH(); fit(); } });
+  // Mac full screen (green button / ⌃⌘F): the farm takes the whole screen, clean, zoom + drag still work
+  const macFull = () => !document.fullscreenElement && outerWidth >= screen.width - 4 && outerHeight >= screen.height - 4;
+  const coverChk = () => { const on = macFull(); if (on === wrap.classList.contains('cover')) return false; wrap.classList.toggle('cover', on); wrap.classList.toggle('tv', on); document.body.classList.toggle('fm-cover', on); if (on) wake(); return true; };
+  coverChk();
+  addEventListener('resize', () => { if (document.getElementById('fmWrap') === wrap) { coverChk(); fillH(); fit(); } else document.body.classList.remove('fm-cover'); });
+  addEventListener('keydown', e => { if (e.key === 'f' && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.getElementById('fmWrap') === wrap) $('#fmTv').click(); });
   if (MODE === 'show') {
     $('#fmSlots').textContent = `▦ ${SLOTS} phones`; $('#fmSlots').onclick = () => { try { localStorage.setItem('fm-slots3', SLOTS === 89 ? '30' : '89'); } catch(e){} clearInterval(window.__farmT); if (window.__fmShowStop) { window.__fmShowStop(); window.__fmShowStop = null; } show('farm'); };
     const setSt = t => { const e = document.getElementById('fmSt'); if (e) e.textContent = t; };

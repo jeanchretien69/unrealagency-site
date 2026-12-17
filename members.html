@@ -4654,7 +4654,7 @@ async function phoneFarmView(){
   let SLOTS = 100; try { SLOTS = +localStorage.getItem('fm-slots2') || 100; } catch(e){}
   const nSlots = Math.max(SLOTS, phones.length);
   // columns that best fill this screen's shape (also a TV)
-  const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.06; if (s < bs) { bs = s; best = c; } } return best; };
+  const bestColsN = nn => { const n = Math.max(1, nn), A = Math.max(0.5, wrap.clientWidth / Math.max(1, wrap.clientHeight - 60)); let best = 1, bs = 1e9; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = c * 226 + 34, h = r * 495 + 34, s = Math.abs(Math.log((w / h) / A)) + (c * r - n) * 0.6; if (s < bs) { bs = s; best = c; } } return best; };
   const cols = bestColsN(nSlots);
   world.style.gridTemplateColumns = `repeat(${cols}, 200px)`;
   world.innerHTML = phones.map(n => `<div class="fm-t" data-k="${esc(n.serial)}"><div class="fm-sc"><img alt=""><div class="ph">${n.serial === 'mtl' ? 'Live view on click' : 'Loading…'}</div><span class="fm-app" hidden></span></div><div class="fm-n"><i></i>${esc(n.name || n.serial)}</div><div class="fm-w"><span class="fm-ws">Idle</span><button type="button" class="fm-wb">▶ Warm up</button></div></div>`).join('')

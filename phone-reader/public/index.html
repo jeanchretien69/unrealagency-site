@@ -229,10 +229,13 @@ cv.addEventListener('wheel', e => {
   b.setInt16(13, f(e.deltaX)); b.setInt16(15, f(e.deltaY)); b.setInt32(17, 0); send(b.buffer);
 }, { passive: false });
 const KEYS = { Enter: 66, Backspace: 67, Tab: 61, Escape: 4, Delete: 112, ArrowUp: 19, ArrowDown: 20, ArrowLeft: 21, ArrowRight: 22, Home: 122, End: 123, PageUp: 92, PageDown: 93, ' ': 62 };
+// fast typing: letters (and spaces) are grouped and sent as one piece of text, in order, so the phone keyboard never drops letters
+let kbuf = '', kT = 0;
+const kflush = () => { clearTimeout(kT); kT = 0; if (kbuf) { const s = kbuf; kbuf = ''; for (let i = 0; i < s.length; i += 90) text(s.slice(i, i + 90)); } };
 cv.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey) return;               // Cmd+V is handled by the paste event
-  if (e.key.length === 1 && e.key !== ' ') { text(e.key); e.preventDefault(); }
-  else if (KEYS[e.key]) { tap(KEYS[e.key]); e.preventDefault(); }
+  if (e.key.length === 1) { kbuf += e.key; clearTimeout(kT); kT = setTimeout(kflush, kbuf.length > 40 ? 0 : 60); e.preventDefault(); }
+  else if (KEYS[e.key]) { kflush(); const k = KEYS[e.key]; setTimeout(() => tap(k), 30); e.preventDefault(); }
 });
 cv.addEventListener('paste', e => { const t = e.clipboardData?.getData('text'); if (t) { clip(t); e.preventDefault(); } });
 function clip(t) { const e = new TextEncoder().encode(t.slice(0, 20000)); const b = new DataView(new ArrayBuffer(14 + e.length)); b.setUint8(0, 9); b.setBigInt64(1, 0n); b.setUint8(9, 1); b.setUint32(10, e.length); new Uint8Array(b.buffer, 14).set(e); send(b.buffer); toast('Pasted'); }

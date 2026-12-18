@@ -7,7 +7,7 @@ const QC = 'America/Toronto', TH = 'Asia/Bangkok';
 const money = n => (Math.round((+n || 0) * 100) / 100).toLocaleString('fr-CA', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' $';
 
 export const STAGES = [
-  ['new', '🆕 Nouveau'], ['talking', '💬 En jase'], ['call', '☎️ Call booké'], ['offer', '💰 Offre faite'],
+  ['new', '🆕 Nouveau'], ['talking', '💬 En jase'], ['ready', '🔥 Ready pour call'], ['call', '☎️ Call booké'], ['offer', '💰 Offre faite'],
   ['won', '✅ Client'], ['later', '⏳ Plus tard'], ['lost', '❌ Perdu'],
 ];
 const ST = Object.fromEntries(STAGES);
@@ -162,6 +162,7 @@ export async function crmView(sb) {
   const won = L.filter(c => c.stage === 'won' || +c.paid > 0);
   const k = [
     [L.filter(c => !['won', 'lost'].includes(c.stage)).length, 'Prospects actifs'],
+    [L.filter(c => c.stage === 'ready').length, '🔥 Ready pour call'],
     [L.filter(c => c.heat >= 4 && !['won', 'lost'].includes(c.stage)).length, '🔥 Chauds'],
     [L.filter(c => c.next_at && new Date(c.next_at) < Date.now() && active(c)).length, '🔴 Relances en retard'],
     [money(won.reduce((a, c) => a + (+c.price || 0), 0)), '💰 Vendu'],

@@ -1017,7 +1017,8 @@
   .mg-snd{margin-left:auto}.mg-snd.on{background:#111!important;border-color:#111!important;color:#fff!important}
   .mg-th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}.mg-th .pp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-size:18px;pointer-events:none;opacity:0;transition:opacity .15s}.mg-card:hover .mg-th .pp,.mg-th.paused .pp{opacity:1}.mg-th.isvid .pp{opacity:1}.mg-th.isvid.playing .pp{opacity:0!important}.mg-th .zm{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center;font-size:13px;pointer-events:none}.mg-th.isimg{cursor:zoom-in}.mg-th.playing .pp{opacity:0!important}.mg-th b,.mg-th .mg-ca{z-index:2}
   .mg-lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:grid;place-items:center;padding:16px}.mg-lb video{max-height:92vh;max-width:96vw;border-radius:12px;background:#000}.mg-lb .x{position:absolute;top:14px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
-  @media (hover:none){.mg-ca{opacity:.9}}
+  @media (hover:none){.mg-ca{opacity:.9}.mg-tph{display:none}}
+  .mg-phm{position:fixed;z-index:9998;background:var(--card,#fff);color:var(--ink,#111);border:1.5px solid var(--line,#f3c6d8);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);min-width:190px}.mg-phm button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:700;color:inherit;background:none;border:0;border-radius:9px;padding:10px 12px;cursor:pointer}.mg-phm button:hover{background:rgba(255,77,148,.12)}
   @media (max-width:640px){.mg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.mg-card .mg-pls{gap:3px}.mg-card .mg-pl{width:20px;height:20px;border-radius:6px}.mg-card .mg-pl svg{width:12px;height:12px}.mg-ca button{width:26px;height:26px;font-size:12px}}
   .mg-num{display:inline-block;background:var(--pink,#ff4d94);color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:1px 7px;margin-right:6px;vertical-align:2px}
   .mg-pls{display:flex;gap:6px;margin-top:8px}.mg-pl{width:28px;height:28px;border-radius:8px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;filter:grayscale(1);opacity:.45;transition:.15s;position:relative}.mg-pl.on{filter:none;opacity:1}.mg-pl.on::after{content:'✓';position:absolute;right:-4px;bottom:-4px;width:13px;height:13px;border-radius:50%;background:#22c55e;color:#fff;font-size:9px;font-weight:900;line-height:13px;text-align:center}.mg-pl svg{width:17px;height:17px;display:block}
@@ -3203,7 +3204,7 @@ async function megaList(){
   const plsHtml = (k) => { const on = marks[k] || []; return `<div class="mg-pls">${PL.map(([p, t, ic]) => `<button class="mg-pl${on.includes(p) ? ' on' : ''}" data-p="${p}" title="${t}: ${on.includes(p) ? 'posted' : 'not posted yet'} (click to switch)">${ic}</button>`).join('')}</div>`; };
   const vids = files.filter(f => isMed(megaName(f.key))).sort((a, b) => (num[b.key] || 0) - (num[a.key] || 0)), others = files.filter(f => !isMed(megaName(f.key)));
   box.innerHTML = `<div class="mg-sub" style="margin-bottom:10px">${files.length} file${files.length === 1 ? '' : 's'} · ${megaFmt(total)}</div>`
-    + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th ${isVid(megaName(f.key)) ? 'isvid paused' : 'isimg'}" data-a="view" title="${isVid(megaName(f.key)) ? 'Play' : 'Enlarge'} #${num[f.key]}"><i>…</i>${isVid(megaName(f.key)) ? '<span class="pp">▶</span>' : '<span class="zm">🔍</span>'}<b>#${num[f.key]}</b><span class="mg-ca"><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
+    + (vids.length ? `<div class="mg-grid">${vids.map(f => `<div class="mg-row mg-card" data-k="${esc(f.key)}"><div class="mg-th ${isVid(megaName(f.key)) ? 'isvid paused' : 'isimg'}" data-a="view" title="${isVid(megaName(f.key)) ? 'Play' : 'Enlarge'} #${num[f.key]}"><i>…</i>${isVid(megaName(f.key)) ? '<span class="pp">▶</span>' : '<span class="zm">🔍</span>'}<b>#${num[f.key]}</b><span class="mg-ca"><button data-a="phone" class="mg-tph" title="Send to a phone">📲</button><button data-a="dl" title="Download">⬇</button><button data-a="del" title="Delete">🗑</button></span></div>${plsHtml(f.key)}</div>`).join('')}</div>` : '')
     + others.map(f => { const name = megaName(f.key), d = megaDir(f.key); return `<div class="mg-row" data-k="${esc(f.key)}">
       <div class="mg-ic">${megaIcon(name)}</div><div class="mg-main"><div class="mg-n">${esc(name)}</div><div class="mg-sub">${!megaFolder && d ? '📁 ' + esc(d) + ' · ' : ''}${megaFmt(f.size)} · ${new Date(f.uploaded).toLocaleDateString()}</div><div class="mg-pv"></div></div>
       <div class="mg-acts">${/\.(jpe?g|png|gif|webp|mp3|m4a|pdf)$/i.test(name) ? '<button class="btn ghost" data-a="view">▶ View</button>' : ''}<button class="btn ghost" data-a="dl">⬇</button><button class="btn ghost" data-a="del">🗑</button></div></div>`; }).join('')
@@ -3240,11 +3241,35 @@ async function megaList(){
           const img = th.querySelector('img'); if (img) v.poster = img.src; th.prepend(v); th.classList.add('playing'); v.play().catch(() => {});
           v.ondblclick = e => { e.stopPropagation(); (v.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(v); };
           return; }
+        if (a === 'phone') return megaToPhone(b, (/^phil-\d/.test(name) || !num[key] ? '' : num[key] + '-') + name, link);
         if (a === 'dl') { const u = await link(); const x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
         else if (a === 'view') { const pv = row.querySelector('.mg-pv'); if (pv.innerHTML) { pv.innerHTML = ''; return; } const u = (await link()) + '&inline';
           pv.innerHTML = /\.(mp4|mov|m4v|webm)$/i.test(name) ? `<video src="${u}" controls playsinline autoplay></video>` : /\.(mp3|m4a)$/i.test(name) ? `<audio src="${u}" controls autoplay></audio>` : /\.pdf$/i.test(name) ? `<iframe src="${u}"></iframe>` : `<img src="${u}">`; }
         else if (a === 'del') { if (!confirm(`Delete “${name}” for good?`)) return; const r = await fetch('/api/files/' + key.split('/').map(encodeURIComponent).join('/'), { method: 'DELETE', headers: await megaAuth() }); if (!r.ok) throw new Error('delete failed'); toast('Deleted'); megaList(); }
       } catch (e) { toast(e.message); } });
+  });
+}
+// Mega -> phone gallery, straight through the phone server on the Mac (album "Unreal"), no download (Dec 23, 2026)
+async function megaToPhone(btn, name, link){
+  document.querySelectorAll('.mg-phm').forEach(m => m.remove());
+  const MAC = 'http://localhost:8100'; let usb = [];
+  try { usb = (await fetch(MAC + '/health', { cache:'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.json())).usb || []; } catch(e) { return toast('Works from the Mac where the phones are plugged in'); }
+  if (!usb.length) return toast('No phone plugged in');
+  const names = {}; try { const { data } = await sb.from('phone_devices').select('serial,name'); (data || []).forEach(d => names[d.serial] = d.name); } catch(e) {}
+  const m = document.createElement('div'); m.className = 'mg-phm';
+  m.innerHTML = usb.map(d => `<button data-s="${esc(d.serial)}">📱 ${esc(names[d.serial] || d.model || d.serial)}</button>`).join('');
+  document.body.appendChild(m);
+  const r = btn.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8)) + 'px';
+  const off = e => { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off); } }; setTimeout(() => document.addEventListener('click', off));
+  m.querySelectorAll('button').forEach(p => p.onclick = async () => {
+    m.remove(); document.removeEventListener('click', off); btn.textContent = '⏳'; btn.disabled = true;
+    try {
+      const f = await fetch(await link()); if (!f.ok) throw new Error('could not read the file');
+      const j = await fetch(MAC + '/push?d=' + encodeURIComponent(p.dataset.s) + '&name=' + encodeURIComponent(name), { method:'POST', body: await f.blob() }).then(x => x.json());
+      if (!j.ok) throw new Error(j.error || 'failed');
+      toast('✅ On ' + p.textContent.trim() + ' · Gallery → Unreal');
+    } catch(e) { toast('❌ ' + e.message); }
+    btn.textContent = '📲'; btn.disabled = false;
   });
 }
 async function megaUpload(files){

@@ -11,7 +11,7 @@ local CLAUDE = "com.anthropic.claudefordesktop"
 -- REVIEW = true: your text is pasted in Claude and waits for you (fix a word, then press Enter yourself).
 -- REVIEW = false: it is sent right away and you go back to the app you were in.
 local REVIEW = true
-local WORDS = "Claude, Unreal Agency, Kaya, Gian, AdsPower, Higgsfield, Supabase, Discord, Twitter, OnlyFans."
+local WORDS = "Claude, Unreal Agency, Gian, AdsPower, Higgsfield, Supabase, Discord, Twitter, OnlyFans."
 local state, prev, bubble, tick, t0 = "idle", nil, nil, nil, 0
 local endReview
 

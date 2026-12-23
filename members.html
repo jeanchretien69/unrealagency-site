@@ -1263,7 +1263,6 @@ const PERMS = [
   { k:'phone', l:'🕹 Phone control', sub:[] },
   { k:'dropp', l:'💸 Dropp', sub:[['dropp.links','Links'],['dropp.content','Content'],['dropp.sales','Sales'],['dropp.wallet','Wallet'],['dropp.extras','Tips & wishlists']] },
   { k:'quotes', l:'💬 Quotes', sub:[] },
-  { k:'prompts', l:'🎨 Prompt studio', sub:[] },
   { k:'photos', l:'📸 Photos', sub:[] },
   { k:'personas', l:'🎀 Personas', sub:[] },
   { k:'docs', l:'📚 Docs', sub:[] },
@@ -1331,21 +1330,6 @@ function badgesStart(){
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) badges(); });
 
-
-// ---------- Kaya rule: every quote for Kaya is about her being trans ----------
-const KAYA_RULE = { id: 'kaya-trans-1', text: '🏳️‍⚧️ New rule: every quote for Kaya must be about her being trans.' };
-function kayaRuleBanner(){ return `<div class="card" style="border:2px solid var(--pink);padding:12px 16px;margin-bottom:14px;font-size:14.5px"><b>${esc(KAYA_RULE.text)}</b></div>`; }
-function kayaRulePopup(){
-  if (!me || me.role === 'admin') return;
-  try { if (localStorage.getItem('rule-' + KAYA_RULE.id)) return; } catch(e){}
-  document.querySelectorAll('.fpop').forEach(x => x.remove());
-  const el = document.createElement('div'); el.className = 'fpop'; el.setAttribute('role', 'alert');
-  el.style.cssText = 'position:fixed;top:18px;right:18px;z-index:9999;max-width:400px;background:var(--card);border:2px solid var(--pink);border-radius:14px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-size:14.5px;line-height:1.45';
-  el.innerHTML = `<b>🔔 New rule from Gael</b><div style="margin:6px 0 10px">${esc(KAYA_RULE.text)}</div><button class="btn sm">Got it</button>`;
-  el.querySelector('button').onclick = () => { try { localStorage.setItem('rule-' + KAYA_RULE.id, '1'); } catch(e){} el.remove(); };
-  document.body.appendChild(el); bell();
-  try { if ('Notification' in window && Notification.permission === 'granted') new Notification('🔔 New rule', { body: KAYA_RULE.text, tag: KAYA_RULE.id }); } catch(e){}
-}
 
 // ---------- Focus call-outs: bell sound + popup + system notification on any tab of the members area ----------
 let focusSeen = null, focusTimer = null;
@@ -1422,7 +1406,7 @@ document.querySelectorAll('#side button').forEach(b => b.onclick = () => b.datas
   });
 })();
 const AI_SUBS = [['train','🧠 Train AI',() => me?.role === 'admin'],['brains','⚡ AI brains',() => me?.role === 'admin'],['personas','🎀 Personas',() => can('personas')]];
-const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'], growth:['Growth','Kaya on Instagram, Facebook and Snapchat: what was done, the men we reached and where they\'re from, and what runs next.'], aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'], prompts:['Prompt studio','Chat with the AI to get Kaya prompts. Drop the photos here to save and schedule them.'], quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], farm:['Farm','Instagram warm-up on every phone, live. Zoom out to see them all.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
+const titles = { supervision:['Supervision AI','Everything Claude does for you, day by day.'], tinder:['Tinder','Your Tinder chats, the script and the Instagrams to add.'], dash:['Dashboard Editor','Change the look of the earnings simulator (/earnings-test) with a live preview. Save presets, restore versions, apply when approved.'], tiktok:['TikTok sound','Every video made with Construction la semaine. The TikTok rounds comment from this list.'], crm:['Snap CRM','Every Snapchat prospect: how hot he is, when to text him, what he bought, paid and still owes.'], snap:['Snapchat','Who we add on Snap and who we don\'t, the clients we reviewed, and the screen recordings.'], gym:['Gym','Exercises with a picture of the movement, the muscles they work and how to do them.'], mega:['Mega','Your private storage. Upload big files (videos, courses, zips), watch, download or delete them.'], notes:['Notes','Works like Notion: click any page and type. Press / for blocks, drag pages in the sidebar, everything saves by itself.'],  aimsgs:['AI messages','Every message your AI wrote, with what the client said before. Sent ones and the ones waiting.'], shop:['papagael.com','Visitors, orders and what stops people from buying a shirt.'], core:['Unreal Autopilot','Everything your AI is connected to and what it does for you, live.'], todo:['To-do & Plan','Your plan on top, your to-do below. Done tasks go to the Archive at the bottom.'], photos:['Photos','Every model\'s pictures in one place. Upload, sort by model, download, and pair them with a quote.'], drafts:['Saved site work','Parts of the website we built and put aside. Only you can see this.'],  quotes:['Quotes','Post captions for the models, in English and Italian. Click to copy.'], plan:['My plan','Your private business plan — only you can see this.'], personas:['Personas','Who each model is — feed this to the chatbot and chatters.'], docs:['Docs & scripts','Playbooks, scripts and guides.'], bot:['AI chatbot','How the Unreal AI chatter works.'], wallet:['Wallet','Top up your AI with crypto.'], members:['Access board','Tick what each person can see. New accounts start with nothing.'], dropp:['Dropp','Upload content, make payment links, follow sales and the wallet. Straight from here.'], team:['Team to-do','Daily posting tasks. Daily items reset every morning.'], time:['Time','Live: what you\'re working on right now, and everything since you started. Updates every 15 seconds.'], asklog:['Ask log','What the team asks the Ask helper, and the notes it knows.'], discord:['Discord bot','Every message the Unreal Bot sent on Discord. Edit or delete it here, or send a new one.'], twitter:['Twitter','Today\'s work on each X account. It checks itself from the Chrome extension while you work.'], topups:['Top-ups','Confirm crypto payments after checking the transaction.'], sales:['Sales & fees','Record AI sales — the fee comes off their wallet.'], edit:['Edit docs','Add or change personas, docs and scripts.'], train:['Train AI','Edit how each model talks, then test her right here.'], brains:['AI brains','Which AI answers on each channel, and who takes over when it can\'t.'], settings:['Settings','Wallet address and fee.'], phonewall:['All phones','Every phone live on one screen, watch only. Open it on a second screen to follow what the bots do.'], phone:['Phone control','A real phone, live on your screen. Tap, swipe and type on it from anywhere.'], farm:['Farm','Instagram warm-up on every phone, live. Zoom out to see them all.'], sms:['SMS phone','Every text on the model phone, live. Read and answer from here.'] };
 
 function mnavClose(){ document.body.classList.remove('mopen'); $('#mnav').setAttribute('aria-expanded', 'false'); }
 $('#mnav').onclick = () => { const o = document.body.classList.toggle('mopen'); $('#mnav').setAttribute('aria-expanded', String(o)); };
@@ -1452,7 +1436,7 @@ function show(t){
   // a fresh #view for every page: a slow page that finishes after you already left can't draw over (or crash) the page you're on
   const v0 = $('#view'), v = v0.cloneNode(false); v.innerHTML = '<p class="muted">Loading…</p>'; v0.replaceWith(v);
   const failed = e => { if (tab !== t || !v.isConnected) return; console.error(e); if (!/^\s*Loading…\s*$/.test(v.textContent)) return; v.innerHTML = `<div class="card empty">This page didn't load. <button class="btn sm" id="vRetry" style="margin-left:8px">Try again</button><div class="muted" style="font-size:12px;margin-top:8px">${esc((e && e.message) || String(e))}</div></div>`; const b = v.querySelector('#vRetry'); if (b) b.onclick = () => show(t); };
-  try { const r = ({ dash:()=>dashEditorView(sb, me), crm:()=>crmView(sb), tiktok:()=>tiktokView(sb), snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), supervision:()=>supervisionView(sb, () => tab === 'supervision'), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, phonewall:phoneWallView, farm:phoneFarmView, core:coreView, photos:photosView, quotes:quotesView, prompts:promptsView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, growth:growthView, asklog:askAdminView, time:timeView, dropp:droppView })[t](); if (r && r.catch) r.catch(failed); } catch (e) { failed(e); }
+  try { const r = ({ dash:()=>dashEditorView(sb, me), crm:()=>crmView(sb), tiktok:()=>tiktokView(sb), snap:()=>snapchatView(sb), tinder:()=>tinderView(sb), supervision:()=>supervisionView(sb, () => tab === 'supervision'), gym:gymView, mega:megaView, notes:notesView, aimsgs:aiMsgsView, shop:shopView, phone:phoneView, phonewall:phoneWallView, farm:phoneFarmView, core:coreView, photos:photosView, quotes:quotesView, drafts:draftsView, plan:planView, todo:todoView, personas:()=>docList(['persona']), docs:()=>docList(me.role === 'admin' ? ['contract','tool','doc','script','site'] : ['tool','doc','script','site']), members:membersView, settings:settingsView, train:trainView, brains:brainsView, sms:smsView, team:teamView, twitter:twitterView, discord:discordView, asklog:askAdminView, time:timeView, dropp:droppView })[t](); if (r && r.catch) r.catch(failed); } catch (e) { failed(e); }
 }
 
 
@@ -2351,7 +2335,7 @@ async function smsGate(body){
   if (error){ let m = error.message; try { m = (await error.context.json()).error || m; } catch(e){} return { error:m }; }
   return data || {};
 }
-const smsKayaPending = {};
+const smsPending = {};
 let smsFilter = 'all', smsQ = '';
 function smsStats(){
   const box = $('#smsStats'); if (!box) return;
@@ -2449,19 +2433,19 @@ function wireSmsAiRetry(){
     if (tab === 'sms') smsAiBar();
   };
 }
-function smsHasKayaHandoff(p){
-  return settings.sms_ai_profile === 'kaya-sms' && smsSugg[p]?.kind === 'handoff';
+function smsHasHandoff(p){
+  return settings.sms_ai_profile === 'booking-sms' && smsSugg[p]?.kind === 'handoff';
 }
 function smsSuggHtml(p, a){
   const g = smsSugg[p]; if (!g) return '';
-  const last = a[a.length - 1]; if (g.kind !== 'stop' && !smsHasKayaHandoff(p) && (!last || last.direction !== 'in')) return '';
+  const last = a[a.length - 1]; if (g.kind !== 'stop' && !smsHasHandoff(p) && (!last || last.direction !== 'in')) return '';
   const x = '<button type="button" class="btn sm ghost" id="sgNo" aria-label="Hide this">✕</button>';
-  if (g.kind === 'teaser' && settings.sms_ai_profile === 'kaya-sms') {
-    return `<div class="csugg"><span><b>📷 Kaya’s teaser photo</b>${esc(g.body)}</span><button type="button" class="btn sm" id="sgUse">Attach photo</button>${x}</div>`;
+  if (g.kind === 'teaser' && settings.sms_ai_profile === 'booking-sms') {
+    return `<div class="csugg"><span><b>📷 The teaser photo</b>${esc(g.body)}</span><button type="button" class="btn sm" id="sgUse">Attach photo</button>${x}</div>`;
   }
-  if (g.kind === 'reply') return `<div class="csugg"><span><b>💡 Kaya suggests</b>${esc(g.body)}</span><button type="button" class="btn sm" id="sgUse">Use it</button>${x}</div>`;
-  if (g.kind === 'handoff') return `<div class="csugg"><span><b>🙋 Kaya asks for a human</b>${esc(smsHasKayaHandoff(p) && g.body ? g.body : 'This conversation needs a team reply.')}</span>${x}</div>`;
-  if (g.kind === 'stop') return `<div class="csugg error"><span><b>⛔ Kaya stopped</b>He was rude, seems under 18, or asked to stop. The AI is now off for this client.</span>${x}</div>`;
+  if (g.kind === 'reply') return `<div class="csugg"><span><b>💡 The AI suggests</b>${esc(g.body)}</span><button type="button" class="btn sm" id="sgUse">Use it</button>${x}</div>`;
+  if (g.kind === 'handoff') return `<div class="csugg"><span><b>🙋 The AI asks for a human</b>${esc(smsHasHandoff(p) && g.body ? g.body : 'This conversation needs a team reply.')}</span>${x}</div>`;
+  if (g.kind === 'stop') return `<div class="csugg error"><span><b>⛔ The AI stopped</b>He was rude, seems under 18, or asked to stop. The AI is now off for this client.</span>${x}</div>`;
   return `<div class="csugg error"><span><b>⚠️ AI problem</b>${esc(g.body)}</span>${x}</div>`;
 }
 function smsSuggWire(p){
@@ -2469,10 +2453,10 @@ function smsSuggWire(p){
   if (use) use.onclick = async () => {
     const t = $('#ptext'), suggestion = smsSugg[p], body = suggestion?.body || '';
     if (suggestion?.kind === 'teaser') {
-      if (settings.sms_ai_profile !== 'kaya-sms') return;
+      if (settings.sms_ai_profile !== 'booking-sms') return;
       use.disabled = true;
       try {
-        const { photo, error } = await smsAi({action:'kaya_teaser_photo'});
+        const { photo, error } = await smsAi({action:'teaser_photo'});
         if (error || !photo?.path) throw new Error(error || 'The teaser photo is unavailable.');
         const file = await sb.storage.from('sms-media').download(photo.path);
         if (file.error || !file.data) throw new Error('The teaser photo could not be loaded.');
@@ -2489,22 +2473,22 @@ function smsSuggWire(p){
       }
       return;
     }
-    // Kaya SMS only: keep the copyable email in its own outgoing SMS.
+    // Booking SMS only: keep the copyable email in its own outgoing SMS.
     const email = 'eli-y5sen@hotmail.com';
     const pieces = body.includes(email)
       ? [body.slice(0, body.indexOf(email)).trim(), email, body.slice(body.indexOf(email) + email.length).trim()].filter(Boolean)
       : [body];
-    if (settings.sms_ai_profile === 'kaya-sms' && pieces.length > 1) {
-      smsKayaPending[p] = { current: pieces[0], remaining: pieces.slice(1) };
+    if (settings.sms_ai_profile === 'booking-sms' && pieces.length > 1) {
+      smsPending[p] = { current: pieces[0], remaining: pieces.slice(1) };
       t.value = pieces[0];
-      toast('Kaya SMS: send this text, then the next SMS will be ready separately');
+      toast('Booking SMS: send this text, then the next SMS will be ready separately');
     } else t.value = body;
     t.focus();
   };
-  if (no) no.onclick = () => { delete smsKayaPending[p]; delete smsSugg[p]; sb.from('sms_suggestions').delete().eq('phone', p).then(() => {}); smsThread(); };
+  if (no) no.onclick = () => { delete smsPending[p]; delete smsSugg[p]; sb.from('sms_suggestions').delete().eq('phone', p).then(() => {}); smsThread(); };
   if (ask) ask.onclick = async () => {
-    delete smsKayaPending[p];
-    ask.disabled = true; toast('Kaya is writing…');
+    delete smsPending[p];
+    ask.disabled = true; toast('The AI is writing…');
     const r = await smsAi({ action:'suggest', phone:p });
     if (r.error) toast(r.error); else smsSugg[p] = { phone:p, kind:r.kind, body:r.body };
     smsThread();
@@ -2564,7 +2548,7 @@ async function smsView(){
   if (jumped && matchMedia('(max-width:820px)').matches) setTimeout(() => { const m = document.querySelector('.cmain'); if (m) m.scrollIntoView({ behavior:'smooth', block:'start' }); }, 150);
 }
 async function smsLoadMessages(){
-  if (settings.sms_ai_profile !== 'kaya-sms') {
+  if (settings.sms_ai_profile !== 'booking-sms') {
     return sb.from('sms_messages').select('*').order('created_at').limit(5000);
   }
   const messages = [];
@@ -2643,7 +2627,7 @@ function smsRows(){
   const by = {}; smsMsgs.forEach(x => (by[x.phone] ||= []).push(x));
   let rows = Object.entries(by).map(([p, a]) => ({ p, a, last:a[a.length-1], unread:a.filter(x => x.direction==='in' && !x.is_read).length })).sort((a,b) => new Date(b.last.created_at) - new Date(a.last.created_at));
   if (smsFilter === 'unread') rows = rows.filter(r => r.unread);
-  if (smsFilter === 'waiting') rows = rows.filter(r => r.last.direction === 'in' || smsHasKayaHandoff(r.p));
+  if (smsFilter === 'waiting') rows = rows.filter(r => r.last.direction === 'in' || smsHasHandoff(r.p));
   if (smsQ) rows = rows.filter(r => (smsName(r.p) + ' ' + r.p).toLowerCase().includes(smsQ) || r.a.some(x => x.body.toLowerCase().includes(smsQ)));
   box.innerHTML = rows.length ? rows.map(r => `<button class="crow ${r.p===smsOpen?'on':''}" data-p="${esc(r.p)}"><span class="pav">${esc(smsName(r.p).replace(/^Test · /,'').replace(/^\+/,'').slice(0,1).toUpperCase())}</span><span class="pmeta"><b>${esc(smsName(r.p))}<span>${smsDay(r.last.created_at)==='Today'?smsTime(r.last.created_at):smsDay(r.last.created_at)}</span></b><p>${r.last.direction==='out' ? (whoSent(r.last) ? whoSent(r.last).replace(/^\S+ /,'') + ': ' : 'Sent: ') : ''}${esc(r.last.body || (r.last.media ? '📷 Photo' : ''))}</p></span>${r.unread?`<i class="cbadge">${r.unread}</i>`:''}</button>`).join('') : '<p class="pempty">No conversations here.</p>';
   box.querySelectorAll('.crow').forEach(b => b.onclick = () => { smsOpen = b.dataset.p; smsDraw(true); if (matchMedia('(max-width:820px)').matches) setTimeout(() => { const m = document.querySelector('.cmain'); if (m) m.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120); });
@@ -2716,7 +2700,7 @@ function smsThread(first){
     t.value = ''; const { data: row, error } = await sb.from('sms_messages').insert({ phone:p, direction:'out', body, media, status:'queued', is_read:true, is_test:a.some(x => x.is_test) }).select().single();
     if (error){ t.value = body; return toast(error.message); }
     if (smsSugg[p]){ delete smsSugg[p]; sb.from('sms_suggestions').delete().eq('phone', p).then(() => {}); }
-    // Kaya SMS: advance a multi-SMS suggestion only after its exact preceding
+    // Booking SMS: advance a multi-SMS suggestion only after its exact preceding
     // message has been submitted successfully. Editing it cancels the rest.
     let gateFailed = false;
     $('#ptext')?.focus();
@@ -2724,19 +2708,19 @@ function smsThread(first){
       const r = await smsGate({ action:'send', id:row.id });
       if (r.error){ gateFailed = true; toast(r.error); }
     }
-    if (settings.sms_ai_profile === 'kaya-sms' && smsKayaPending[p]){
-      const pending = smsKayaPending[p];
+    if (settings.sms_ai_profile === 'booking-sms' && smsPending[p]){
+      const pending = smsPending[p];
       if (body !== pending.current){
-        delete smsKayaPending[p];
-        toast('Edited Kaya SMS: remaining suggested messages cleared');
+        delete smsPending[p];
+        toast('Edited Booking SMS: remaining suggested messages cleared');
       } else if (!gateFailed){
         const next = pending.remaining.shift();
         if (next){
           pending.current = next;
           const box = $('#ptext');
           if (box && smsOpen === p) box.value = next;
-          toast('Next separate Kaya SMS is ready to send');
-        } else delete smsKayaPending[p];
+          toast('Next separate Booking SMS is ready to send');
+        } else delete smsPending[p];
       }
     }
     $('#ptext')?.focus();
@@ -2835,113 +2819,6 @@ async function draftsView(){
     el.querySelector('[data-view]').onclick = async () => { const box = el.querySelector('[data-frame]'); if (!box.hidden){ box.hidden = true; return; } const h = await get(id); el.querySelector('iframe').srcdoc = h.replace(/<head>/i, '<head><base href="https://unrealagency.ai/">'); box.hidden = false; };
     el.querySelector('[data-dl]').onclick = async () => { const h = await get(id); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([h], { type:'text/html' })); a.download = (el.querySelector('h2').textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'unreal-saved') + '.html'; document.body.appendChild(a); a.click(); a.remove(); };
   });
-}
-
-// ---------- 🎨 Prompt studio: a simple chat that writes Kaya prompts + saves/schedules photos ----------
-const PS_KEY = 'ua_prompt_chat_v2';
-const psLoad = () => { try { return JSON.parse(localStorage.getItem(PS_KEY) || '{}') || {}; } catch { return {}; } };
-let psTimer = null;
-const psStore = s => {
-  s.at = Date.now();
-  try { localStorage.setItem(PS_KEY, JSON.stringify(s)); } catch {}
-  clearTimeout(psTimer);
-  const msgs = (s.msgs || []).filter(m => m.where !== 'Saving…');
-  psTimer = setTimeout(() => { sb.from('member_chats').upsert({ user_id: me.id, kind: 'prompts', msgs, updated_at: new Date(s.at).toISOString() }).then(({ error }) => { if (error) console.warn('prompt chat not saved', error.message); }); }, 400);
-};
-async function psFetch(){
-  const local = psLoad();
-  try {
-    const { data } = await sb.from('member_chats').select('msgs,updated_at').eq('user_id', me.id).eq('kind', 'prompts').maybeSingle();
-    if (data && Array.isArray(data.msgs) && new Date(data.updated_at).getTime() > (local.at || 0)) return { msgs: data.msgs, at: new Date(data.updated_at).getTime() };
-  } catch(e){}
-  return local;
-}
-function psShrink(file, max = 1280, q = 0.85){
-  return new Promise((ok, bad) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', q)); };
-    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('Could not read that image')); };
-    img.src = url;
-  });
-}
-async function psSavePlace(file){
-  if (isHfFile(file)) return { where:'⛔ ' + HF_BLOCK };
-  const ids = []; await photoUpload([file], 'Kaya', 'Prompt studio', ids);
-  if (!ids.length) return { where:'Could not save this photo' };
-  const { data, error } = await sb.rpc('x_place_photo', { p_photo: ids[0] });
-  if (error) return { id:ids[0], where:'Saved in 📸 Photos' };
-  return { id:ids[0], num:data.num, where: data.account ? `𝕏 @${data.account} · ${xLabel(data.day)} · Picture ${data.slot}` : (data.full ? 'Saved (Twitter plan is full for 2 weeks)' : 'Saved in 📸 Photos') };
-}
-function psFormat(t){
-  return t.split(/```[a-zA-Z]*\n?/).map((part, i) => {
-    if (i % 2){ const p = part.trim(); return p ? `<div class="psp"><pre>${esc(p)}</pre><div class="psp-b"><button type="button" class="btn sm" data-pcopy>📋 Copy</button><button type="button" class="btn sm ghost" data-plike>⭐ Like</button></div></div>` : ''; }
-    return esc(part.trim()).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
-  }).filter(Boolean).join('');
-}
-async function promptsView(){
-  const v = $('#view'), st = await psFetch();
-  st.msgs = Array.isArray(st.msgs) ? st.msgs : [];
-  let pending = [], busy = false;
-  v.innerHTML = `<div class="card pschat">
-    <div class="pschat-h"><div><b>🎨 Kaya prompts</b><small>📎 show it pictures you like · ⬆️ save finished Kaya photos to Photos + Twitter</small></div><button type="button" class="btn ghost sm" id="psNew">New chat</button></div>
-    <div class="msgs" id="psMsgs"></div>
-    <div class="pspend" id="psPend" hidden></div>
-    <form class="pscomp" id="psForm"><label class="btn ghost psatt" title="Show the AI a picture (not saved)" aria-label="Show the AI a picture">📎<input type="file" id="psPic" accept="image/png,image/jpeg,image/webp" multiple hidden></label>${can('photos') ? '<label class="btn ghost psatt" title="Save finished Kaya photos to 📸 Photos and the Twitter task" aria-label="Save and schedule photos">⬆️<input type="file" id="psFile" accept="image/png,image/jpeg,image/webp" multiple hidden></label>' : ''}<textarea id="psIn" rows="1" placeholder="e.g. give me 3 cozy bed selfie prompts (Enter to send)" aria-label="Message"></textarea><button class="btn" id="psSend">Send</button></form>
-  </div>`;
-  const box = $('#psMsgs'), save = () => psStore(st);
-  const bubble = (m, idx) => {
-    const d = document.createElement('div'); d.className = 'bub ' + (m.role === 'user' ? 'fan' : 'bot') + ' psb'; d.dataset.i = idx;
-    if (m.photo){
-      d.innerHTML = `${m.thumb ? `<img class="psimg" src="${m.thumb}" alt="Uploaded photo">` : ''}<div class="psup">${m.undone ? 'Removed' : esc(m.where || 'Saving…')}${m.num && !m.undone ? ` <b>#${m.num}</b>` : ''}${m.id && !m.undone ? ' <button type="button" class="btn sm ghost" data-undo>Undo</button>' : ''}</div>`;
-    } else d.innerHTML = m.role === 'user' ? `${(m.pics || []).map(t => `<img class="psimg" src="${t}" alt="Picture sent to the AI">`).join('')}${esc(m.text || '').replace(/\n/g, '<br>')}` : psFormat(m.text);
-    return d;
-  };
-  const wire = d => {
-    d.querySelectorAll('[data-pcopy]').forEach(b => b.onclick = () => { const t = b.closest('.psp').querySelector('pre').textContent; navigator.clipboard.writeText(t).then(() => toast('Copied. Paste it in Higgsfield'), () => prompt('Copy this prompt:', t)); });
-    d.querySelectorAll('[data-plike]').forEach(b => b.onclick = async () => { if (b.dataset.done) return; const t = b.closest('.psp').querySelector('pre').textContent; const { error } = await sb.from('prompt_winners').insert({ model:'Kaya', prompt:t }); if (error) return toast(error.message); b.dataset.done = 1; b.textContent = '⭐ Liked'; toast('Saved. The AI will make more like this'); });
-    const u = d.querySelector('[data-undo]'); if (u) u.onclick = async () => { const m = st.msgs[+d.dataset.i]; if (!confirm('Remove this photo from 📸 Photos and the Twitter task?')) return; const { error } = await sb.rpc('x_unplace_photo', { p_photo:m.id }); if (error) return toast(error.message); m.undone = true; save(); d.replaceWith(paint(m, +d.dataset.i)); toast('Removed'); };
-  };
-  const paint = (m, i) => { const d = bubble(m, i); wire(d); return d; };
-  const draw = () => { box.innerHTML = st.msgs.length ? '' : '<p class="muted tempty">Hi! Ask me for Kaya prompts, like "3 cozy bed selfies" or "a night window pic in red lace".<br>📎 Show me a picture you like (screenshot + a few words) and I\'ll write prompts in that style.<br>⬆️ Finished a good Kaya photo on Higgsfield? Upload it there: it\'s saved in 📸 Photos and put on the 🐦 Twitter task.</p>'; st.msgs.forEach((m, i) => box.appendChild(paint(m, i))); box.scrollTop = box.scrollHeight; };
-  const add = m => { st.msgs.push(m); if (st.msgs.length > 80) st.msgs = st.msgs.slice(-80); save(); box.querySelector('.tempty')?.remove(); const d = paint(m, st.msgs.length - 1); box.appendChild(d); box.scrollTop = box.scrollHeight; return d; };
-  const showPend = () => { const p = $('#psPend'); p.hidden = !pending.length; p.innerHTML = pending.length ? `${pending.map(x => `<img src="${x.thumb}" alt="">`).join('')}<span>Goes to the AI with your message (not saved)</span><button type="button" class="btn sm ghost" id="psPendX">✕</button>` : ''; const x = $('#psPendX'); if (x) x.onclick = () => { pending = []; showPend(); }; };
-  const addPics = async fs => { fs = fs.filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)); for (const f of fs){ if (pending.length >= 3){ toast('3 pictures max per message'); break; } try { pending.push({ full: await psShrink(f), thumb: await psShrink(f, 320, .7) }); } catch(e){ toast(e.message); } } showPend(); $('#psIn').focus(); };
-  draw();
-  $('#psNew').onclick = () => { if (st.msgs.length && !confirm('Start a new chat? Photos already saved stay saved.')) return; st.msgs = []; save(); pending = []; showPend(); draw(); };
-  const file = $('#psFile');
-  const takeFiles = async fs => {
-    fs = fs.filter(f => /^image\/(png|jpeg|webp)$/.test(f.type)); if (!fs.length) return;
-    for (const f of fs){
-      let thumb = ''; try { thumb = await psShrink(f, 320, .7); } catch(e){}
-      const m = { role:'user', photo:true, thumb, where:'Saving…' }; const d = add(m);
-      const r = await psSavePlace(f); Object.assign(m, r); save(); d.replaceWith(paint(m, st.msgs.indexOf(m))); box.scrollTop = box.scrollHeight;
-    }
-  };
-  if (file) file.onchange = e => { takeFiles([...e.target.files]); e.target.value = ''; };
-  $('#psPic').onchange = e => { addPics([...e.target.files]); e.target.value = ''; };
-  v.querySelector('.pschat').ondragover = e => e.preventDefault();
-  v.querySelector('.pschat').ondrop = e => { e.preventDefault(); addPics([...e.dataTransfer.files]); };
-  $('#psIn').onpaste = e => { const fs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/')); if (fs.length){ e.preventDefault(); addPics(fs); } };
-  const inp = $('#psIn'); inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(160, inp.scrollHeight) + 'px'; };
-  inp.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); $('#psForm').requestSubmit(); } };
-  $('#psForm').onsubmit = async e => {
-    e.preventDefault(); if (busy) return;
-    const q = inp.value.trim(); if (!q && !pending.length) return;
-    const history = st.msgs.filter(m => !m.photo && m.text && !m.err).slice(-12).map(m => ({ role:m.role, content:(m.pics && m.pics.length ? `[sent ${m.pics.length} picture${m.pics.length > 1 ? 's' : ''}] ` : '') + m.text }));
-    const imgs = pending.map(x => x.full);
-    add({ role:'user', text:q, pics: pending.map(x => x.thumb) });
-    inp.value = ''; inp.oninput();
-    pending = []; showPend();
-    busy = true; $('#psSend').disabled = true;
-    const wait = document.createElement('div'); wait.className = 'bub bot'; wait.textContent = '…'; box.appendChild(wait); box.scrollTop = box.scrollHeight;
-    try {
-      const { data, error } = await sb.functions.invoke('prompt-ai', { body:{ q, images:imgs, history } });
-      let msg = data?.error; if (error){ msg = error.message; try { msg = (await error.context.json()).error || msg; } catch(_){} }
-      wait.remove();
-      if (msg) add({ role:'assistant', text:'⚠️ ' + msg, err:true }); else add({ role:'assistant', text:data.a });
-    } catch(err){ wait.remove(); add({ role:'assistant', text:'⚠️ ' + err.message, err:true }); }
-    busy = false; $('#psSend').disabled = false; inp.focus();
-  };
 }
 
 // ---------- Dropp (through its API, key stays on the server) ----------
@@ -3493,7 +3370,7 @@ function xSlot(D, a, i){
   h += ph ? `<img src="${esc(D.urls(ph.thumb || ph.path))}" alt="" data-open="${esc(ph.path)}"><div class="xs-b"><button class="btn sm ghost" data-dl="${esc(ph.path)}">⬇ Download</button></div>`
           : `<div class="xs-none">${q ? 'No picture yet' : 'Not ready yet'}</div>`;
   if (q) {
-    // Kaya posts in Italian: the Italian quote is the one to copy; English is only there to understand it
+    // Italian accounts: the Italian quote is the one to copy; English is only there to understand it
     if (q.it) h += `<div class="xq"><small class="muted">🇮🇹 Suggested quote, please modify if needed to make it better</small><p>${esc(q.it)}</p><button class="btn sm" data-cp="${esc(q.it)}">Copy</button></div>`;
     h += `<div class="xq" style="opacity:.7"><small class="muted">🇬🇧 Meaning (don't post this)</small><p style="font-size:13px">${esc(q.en)}</p></div>`;
   }
@@ -3564,8 +3441,7 @@ function xTodo(D){
   const act = D.accounts.filter(a => a.active);
   const withS = new Set(D.sess.map(r => r.account));
   return `${xRules(D)}
-    ${kayaRuleBanner()}
-    ${D.admin ? `<div style="margin-bottom:14px"><button class="btn sm" id="xFill">✨ Fill the 3 pictures for every account</button> <span class="muted" style="font-size:13px">uses the next unused quotes + Kaya photos, never the same on two accounts</span></div>` : ''}
+    ${D.admin ? `<div style="margin-bottom:14px"><button class="btn sm" id="xFill">✨ Fill the 3 pictures for every account</button> <span class="muted" style="font-size:13px">uses the next unused quotes + photos, never the same on two accounts</span></div>` : ''}
     <div class="xstack">${act.filter(a => withS.has(a.handle)).map(a => xSessCard(D, a)).join('')}</div>
     ${act.some(a => !withS.has(a.handle)) ? `<h2 style="margin:18px 0 10px">Other accounts (no sessions yet)</h2><div class="xgrid">${act.filter(a => !withS.has(a.handle)).map(a => xCard(D, a)).join('')}</div>` : ''}
     ${act.length ? '' : '<div class="card empty">No accounts yet.</div>'}
@@ -3760,7 +3636,6 @@ async function xRefresh(){
 async function twitterView(){
   clearInterval(xTimer);
   await xRefresh();
-  kayaRulePopup();
   xTimer = setInterval(() => {
     if (tab !== 'twitter') return clearInterval(xTimer);
     if (document.hidden || xMode === 'sched') return;
@@ -4133,7 +4008,7 @@ async function editView(selected){
     <div class="row">
       <div style="flex:2"><label for="eTitle">Title</label><input id="eTitle" required value="${esc(d.title)}"></div>
       <div><label for="eCat">Type</label><select id="eCat">${['persona','doc','script','site'].map(c=>`<option ${c===d.category?'selected':''}>${c}</option>`).join('')}</select></div>
-      <div><label for="eModel">Model</label><input id="eModel" value="${esc(d.model||'')}" placeholder="kaya"></div>
+      <div><label for="eModel">Model</label><input id="eModel" value="${esc(d.model||'')}" placeholder="nami"></div>
       <div style="max-width:100px"><label for="eSort">Order</label><input id="eSort" type="number" value="${d.sort ?? 100}"></div>
     </div>
     <label for="eBody">Content <span class="muted" style="font-weight:400">— ## heading · - bullet · **bold**</span></label>
@@ -4155,109 +4030,6 @@ async function editView(selected){
 
 // ---------- phone control ----------
 // ---- papagael.com shop data (admin) ----
-// ---------- 🌱 Growth (admin): Kaya's IG / FB / Snap work, the men we reach, what's next ----------
-const GW_PLAT = { instagram:['📸','Instagram'], facebook:['📘','Facebook'], snapchat:['👻','Snapchat'], threads:['🧵','Threads'] };
-const GW_KIND = { ig_client_hunt:'Client hunt', fb_session:'Facebook session', snap_spotlight:'Spotlight + Quick Add', snap_replies:'Replies + Quick Add', ali_warmup:'ALI warm-up (auto)', setup:'Setup' };
-const GW_ACC = [
-  { p:'instagram', u:'kayabianchi', url:'https://instagram.com/kayabianchi', what:'Client hunt 3×/day + ALI warm-up 3×/day' },
-  { p:'facebook', u:'Kaya Bianchi', url:'', what:'2 sessions/day, likes on men\'s comments' },
-  { p:'snapchat', u:'kaya_tsofficial', url:'https://snapchat.com/add/kaya_tsofficial', what:'1 Spotlight + 2 Quick Add/reply sessions a day' },
-  { p:'threads', u:'kayabianchi', url:'https://threads.net/@kayabianchi', what:'Linked to IG · nothing automatic yet' } ];
-// every day, in the time zone the job runs on
-const GW_PLAN = [
-  { tz:'Asia/Bangkok', h:13, m:41, p:'snapchat', k:'snap_spotlight', t:'Spotlight + Quick Add', d:'1 Spotlight video from a Kaya photo, up to 25 Quick Adds, replies' },
-  { tz:'Europe/Rome', h:8, m:37, p:'instagram', k:'ig_client_hunt', t:'Client hunt #1', d:'40 likes on men\'s comments · 15 post likes · 5 comments · 8 follows · DMs' },
-  { tz:'Europe/Rome', h:9, m:22, p:'facebook', k:'fb_session', t:'Facebook #1', d:'15–20 likes on men\'s comments · 10 post likes · 2–3 comments' },
-  { tz:'Europe/Rome', h:10, m:0, p:'instagram', k:'ali_warmup', t:'ALI warm-up (3 sessions until 23:00)', d:'Automatic: feed + reels, ~8 likes, 2 comments, 2 follows each', auto:true },
-  { tz:'Europe/Rome', h:18, m:26, p:'facebook', k:'fb_session', t:'Facebook #2', d:'15–20 likes on men\'s comments · 10 post likes · 2–3 comments' },
-  { tz:'Europe/Rome', h:19, m:57, p:'instagram', k:'ig_client_hunt', t:'Client hunt #2', d:'40 likes on men\'s comments · 15 post likes · 5 comments · 8 follows · DMs' },
-  { tz:'Europe/Rome', h:20, m:53, p:'snapchat', k:'snap_replies', t:'Replies + Quick Add', d:'Answer every snap in Italian · up to 25 Quick Adds' },
-  { tz:'Europe/Rome', h:22, m:24, p:'instagram', k:'ig_client_hunt', t:'Client hunt #3', d:'Same as #1 + saves the day\'s ALI warm-up numbers' } ];
-let gwF = { p:'all', q:'', city:false }, gwData = null;
-const gwOff = (tz, d) => (new Date(d.toLocaleString('en-US', { timeZone:tz })) - new Date(d.toLocaleString('en-US', { timeZone:'UTC' }))) / 6e4;
-function gwAt(s, dayShift){ // the next/this occurrence of a plan slot, as a Date
-  const now = new Date(Date.now() + (dayShift || 0) * 864e5);
-  const [y, mo, d] = new Intl.DateTimeFormat('en-CA', { timeZone:s.tz }).format(now).split('-').map(Number);
-  const noon = new Date(Date.UTC(y, mo - 1, d, 12));
-  return new Date(Date.UTC(y, mo - 1, d, s.h, s.m) - gwOff(s.tz, noon) * 6e4);
-}
-const gwT = (d, tz) => d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone:tz });
-const gwAgo = iso => { const m = Math.round((Date.now() - new Date(iso)) / 6e4); return m < 1 ? 'now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
-function gwLink(x){
-  const u = encodeURIComponent(String(x.username).replace(/^@/, ''));
-  return x.platform === 'instagram' ? `https://instagram.com/${u}` : x.platform === 'snapchat' ? `https://snapchat.com/add/${u}` : x.platform === 'threads' ? `https://threads.net/@${u}` : `https://www.facebook.com/search/top?q=${u}`;
-}
-async function growthView(){
-  const v = $('#view');
-  const since = new Date(Date.now() - 30 * 864e5).toISOString();
-  const [s, p, t] = await Promise.all([
-    sb.from('growth_sessions').select('*').gte('started_at', since).order('started_at', { ascending:false }).limit(500),
-    sb.from('growth_people').select('*').order('last_seen', { ascending:false }).limit(2000),
-    sb.from('my_todos').select('title,done_at,proof').eq('done', true).like('title', '👻 Snap Spotlight%').gte('done_at', since) ]);
-  if (tab !== 'growth') return;
-  if (s.error || p.error) { v.innerHTML = `<div class="card empty">${esc((s.error || p.error).message)}</div>`; return; }
-  // Spotlights logged only in the to-do (before the Growth log existed)
-  const sess = s.data || [];
-  (t.data || []).forEach(x => { if (!sess.some(y => y.kind === 'snap_spotlight' && Math.abs(new Date(y.started_at) - new Date(x.done_at)) < 36e5)) sess.push({ platform:'snapchat', account:'kaya_tsofficial', kind:'snap_spotlight', started_at:x.done_at, status:'done', posts:1, note:x.proof || x.title }); });
-  sess.sort((a, b) => new Date(b.started_at) - new Date(a.started_at));
-  gwData = { sess, people: p.data || [] };
-  gwRender();
-}
-function gwRender(){
-  const v = $('#view'), { sess, people } = gwData, P = gwF.p;
-  const inP = x => P === 'all' || x.platform === P;
-  const dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-  const today = sess.filter(x => inP(x) && new Date(x.started_at) >= dayStart);
-  const sum = (a, k) => a.reduce((n, x) => n + (Number(x[k]) || 0), 0);
-  const clients = people.filter(x => x.role === 'client' && inP(x)), creators = people.filter(x => x.role === 'creator' && inP(x));
-  const newToday = clients.filter(x => new Date(x.first_seen) >= dayStart).length;
-  // schedule: next run of each slot (today or tomorrow), done-today check
-  const now = Date.now(), lt = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const slots = GW_PLAN.filter(inP).map(sl => {
-    const at = gwAt(sl, 0), done = sess.find(x => x.kind === sl.k && Math.abs(new Date(x.started_at) - at) < (sl.auto ? 13 : 2) * 36e5 && new Date(x.started_at) >= at - 9e5);
-    return { ...sl, at, next: at.getTime() > now ? at : gwAt(sl, 1), done };
-  });
-  const upcoming = slots.slice().sort((a, b) => a.next - b.next);
-  const nx = upcoming[0];
-  const mins = nx ? Math.round((nx.next - now) / 6e4) : 0;
-  const days = [...Array(14)].map((_, i) => { const d = new Date(dayStart.getTime() - (13 - i) * 864e5), e = new Date(d.getTime() + 864e5); const a = sess.filter(x => inP(x) && new Date(x.started_at) >= d && new Date(x.started_at) < e); return { d, cl:sum(a, 'comment_likes'), all:sum(a, 'comment_likes') + sum(a, 'likes') + sum(a, 'comments') + sum(a, 'follows') + sum(a, 'quick_adds') }; });
-  const maxD = Math.max(1, ...days.map(x => x.all));
-  let list = clients;
-  if (gwF.q) { const q = gwF.q.toLowerCase(); list = list.filter(x => [x.username, x.display_name, x.location, x.source, x.last_comment].some(f => String(f || '').toLowerCase().includes(q))); }
-  if (gwF.city) list = list.filter(x => x.location);
-  const cities = {}; clients.forEach(x => { if (x.location) { const c = x.location.trim(); cities[c] = (cities[c] || 0) + 1; } });
-  const topCities = Object.entries(cities).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const stPill = x => x.status === 'done' ? '<span class="pill yes">done</span>' : x.status === 'blocked' ? '<span class="pill red">blocked</span>' : x.status === 'skipped' ? '<span class="pill gray">skipped</span>' : '<span class="pill wait">partial</span>';
-  const nums = x => [['comment_likes','comment likes'],['likes','likes'],['comments','comments'],['follows','follows'],['quick_adds','quick adds'],['dms','DMs'],['posts','posted']].filter(([k]) => Number(x[k])).map(([k, l]) => `<b>${x[k]}</b> ${l}`).join(' · ') || '<span class="muted">—</span>';
-  v.innerHTML = `
-    <div class="cfilt" id="gwP" style="padding:0;border:0;margin-bottom:14px">${[['all','All'],['instagram','📸 Instagram'],['facebook','📘 Facebook'],['snapchat','👻 Snapchat']].map(([k, l]) => `<button data-v="${k}" class="${P === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-    ${nx ? `<div class="card" style="margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:26px">${GW_PLAT[nx.p][0]}</span><div style="flex:1;min-width:200px"><div class="muted" style="font-size:12px">Next up · in ${mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min'}</div><b>${esc(nx.t)}</b> <span class="muted">· ${gwT(nx.next, lt)} your time · ${gwT(nx.next, 'Europe/Rome')} Rome</span><div class="muted" style="font-size:13px">${esc(nx.d)}</div></div></div>` : ''}
-    <div class="tiles">
-      <div class="card tile"><span>Comment likes today</span><b class="pink">${sum(today, 'comment_likes')}</b></div>
-      <div class="card tile"><span>Post likes · comments today</span><b>${sum(today, 'likes')} · ${sum(today, 'comments')}</b></div>
-      <div class="card tile"><span>Follows + Quick Adds today</span><b>${sum(today, 'follows') + sum(today, 'quick_adds')}</b></div>
-      <div class="card tile"><span>DMs answered today</span><b>${sum(today, 'dms')}</b></div>
-      <div class="card tile"><span>Men tracked${newToday ? ` · +${newToday} today` : ''}</span><b>${clients.length}</b></div>
-    </div>
-    <div class="two" style="margin-bottom:14px">
-      <div class="card"><h2>Our accounts</h2>${GW_ACC.filter(a => P === 'all' || a.p === P).map(a => { const n7 = sess.filter(x => x.platform === a.p && new Date(x.started_at) >= new Date(now - 7 * 864e5) && x.status === 'done').length; return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><span style="font-size:20px">${GW_PLAT[a.p][0]}</span><div style="flex:1;min-width:0"><b>${a.url ? `<a href="${a.url}" target="_blank" rel="noopener">${esc(a.u)}</a>` : esc(a.u)}</b> <span class="muted" style="font-size:12px">${GW_PLAT[a.p][1]} · phone 2820</span><div class="muted" style="font-size:12px">${esc(a.what)}</div></div><span class="pill ${n7 ? 'yes' : 'gray'}">${n7} sessions · 7 d</span></div>`; }).join('')}</div>
-      <div class="card"><h2>Last 14 days</h2><div class="shbars">${days.map(x => `<div class="shday" title="${x.d.toLocaleDateString('en-CA', { month:'short', day:'numeric' })} · ${x.all} actions · ${x.cl} comment likes"><i style="height:${Math.round(x.all / maxD * 100)}%"></i>${x.cl ? `<em style="height:${Math.round(x.cl / maxD * 100)}%"></em>` : ''}</div>`).join('')}</div><div class="shleg"><span><i></i>All actions</span><span><em></em>Comment likes</span></div>
-      ${topCities.length ? `<h2 style="margin-top:14px">Where the men are from</h2><div style="display:flex;flex-wrap:wrap;gap:6px">${topCities.map(([c, n]) => `<span class="pill gray">${esc(c)} · ${n}</span>`).join('')}</div>` : ''}</div>
-    </div>
-    <div class="card tbl" style="margin-bottom:14px"><h2>Every day · the menu</h2><table><thead><tr><th>Your time</th><th>Rome</th><th>App</th><th>Job</th><th>Today</th></tr></thead><tbody>${slots.sort((a, b) => a.at - b.at).map(sl => `<tr><td><b>${gwT(sl.at, lt)}</b></td><td class="muted">${gwT(sl.at, 'Europe/Rome')}</td><td>${GW_PLAT[sl.p][0]}</td><td><b>${esc(sl.t)}</b><div class="muted" style="font-size:12px">${esc(sl.d)}</div></td><td>${sl.done ? stPill(sl.done) : sl.at.getTime() > now ? `<span class="pill gray">${sl === nx ? 'next' : 'later'}</span>` : '<span class="pill wait">no log yet</span>'}</td></tr>`).join('')}</tbody></table>
-      <p class="muted" style="font-size:12px;margin-top:8px">Every job checks the phone is free first (the ALI warm-up has priority) and stops at once on any Instagram/Facebook/Snapchat warning.</p></div>
-    <div class="card tbl" style="margin-bottom:14px"><h2>Men we reached <span class="muted" style="font-weight:400;font-size:13px">· ${list.length}</span></h2>
-      <div class="row" style="gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap"><input id="gwQ" type="search" placeholder="Search a name, a city, a creator" value="${esc(gwF.q)}" style="max-width:280px;margin:0"><label class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center;flex:0 0 auto"><input type="checkbox" id="gwC" ${gwF.city ? 'checked' : ''} style="width:auto;margin:0"> City known only</label></div>
-      ${list.length ? `<div style="overflow-x:auto"><table><thead><tr><th>Who</th><th>From</th><th>Found under</th><th>His comment</th><th>What we did</th><th>Seen</th></tr></thead><tbody>${list.slice(0, 400).map(x => `<tr><td>${GW_PLAT[x.platform][0]} <a href="${gwLink(x)}" target="_blank" rel="noopener"><b>${esc(x.username)}</b></a>${x.display_name && x.display_name !== x.username ? `<div class="muted" style="font-size:12px">${esc(x.display_name)}</div>` : ''}</td><td>${x.location ? esc(x.location) : '<span class="muted">—</span>'}</td><td class="muted">${esc(x.source || '')}</td><td style="font-size:13px;max-width:260px">${esc(x.last_comment || '')}</td><td>${[x.liked_comment && '<span class="pill yes">comment liked</span>', x.followed && `<span class="pill yes">${x.platform === 'snapchat' ? 'added' : 'followed'}</span>`, x.followed_back && '<span class="pill yes">followed back</span>', x.dm_status && `<span class="pill wait">${esc(x.dm_status)}</span>`].filter(Boolean).join(' ')}</td><td class="muted" style="font-size:12px;white-space:nowrap">${x.times_seen > 1 ? x.times_seen + '× · ' : ''}${gwAgo(x.last_seen)}</td></tr>`).join('')}</tbody></table></div>` : `<p class="muted">${clients.length ? 'Nobody matches.' : 'Nobody yet. The first client hunt fills this in.'}</p>`}</div>
-    <div class="two" style="margin-bottom:14px">
-      <div class="card tbl"><h2>Work done</h2>${sess.filter(inP).length ? `<table><tbody>${sess.filter(inP).slice(0, 80).map(x => `<tr><td style="white-space:nowrap">${GW_PLAT[x.platform][0]} <span class="muted" style="font-size:12px">${new Date(x.started_at).toLocaleString('en-CA', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' })}</span></td><td><b>${esc(GW_KIND[x.kind] || x.kind)}</b> ${stPill(x)}<div style="font-size:13px">${nums(x)}</div>${x.note ? `<div class="muted" style="font-size:12px">${esc(x.note)}</div>` : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nothing logged yet.</p>'}</div>
-      <div class="card tbl"><h2>Creators we work under</h2>${creators.length ? `<table><tbody>${creators.slice(0, 80).map(x => `<tr><td>${GW_PLAT[x.platform][0]} <a href="${gwLink(x)}" target="_blank" rel="noopener"><b>${esc(x.username)}</b></a></td><td>${x.location ? esc(x.location) : '<span class="muted">—</span>'}</td><td class="muted" style="font-size:12px;white-space:nowrap">${x.times_seen}× · ${gwAgo(x.last_seen)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">The Italian trans creators whose comment sections we work show up here.</p>'}</div>
-    </div>`;
-  v.querySelectorAll('#gwP button').forEach(b => b.onclick = () => { gwF.p = b.dataset.v; gwRender(); });
-  const q = $('#gwQ'); q.oninput = () => { gwF.q = q.value; clearTimeout(q._t); q._t = setTimeout(() => { const pos = q.selectionStart; gwRender(); const n = $('#gwQ'); n.focus(); n.setSelectionRange(pos, pos); }, 250); };
-  $('#gwC').onchange = e => { gwF.city = e.target.checked; gwRender(); };
-}
-
 async function shopView(){
   const v = $('#view');
   v.innerHTML = '<div class="card muted">Loading papagael.com…</div>';
@@ -4915,7 +4687,7 @@ async function quotesView(){
     ${posted.map(x => { const t = (x.body || '').trim(), same = t && sugg[t.toLowerCase()]; return `<tr><td class="muted" style="white-space:nowrap">${new Date(x.ts).toLocaleString('en-GB', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok' })}</td><td>@${esc(x.account)}</td><td>${esc(t || '(picture only)')}${x.has_media ? ' 🖼' : ''}</td><td style="white-space:nowrap"><span class="pill ${same ? '' : 'yes'}">${!t ? 'no text' : same ? 'as suggested' : '✏️ his own edit'}</span></td></tr>`; }).join('')}
     </tbody></table></div></details>` : '';
   const copy = t => navigator.clipboard.writeText(t).then(() => toast('Copied'), () => prompt('Copy this:', t));
-  v.innerHTML = `${kayaRuleBanner()}${postedHtml}
+  v.innerHTML = `${postedHtml}
     <div class="smstop" style="margin-top:14px"><div class="cfilt" id="qFilt" style="padding:0;border:0"><button data-f="all">All (${all.length})</button><button data-f="new">Not used yet (${all.filter(x => !x.used_at).length})</button><button data-f="used">Used (${all.filter(x => x.used_at).length})</button></div><input id="qSearch" type="search" placeholder="Search or #22" value="${esc(quoteQ)}" style="width:220px;margin:0"></div>
     <div id="qList" style="display:grid;gap:10px"></div>`;
   const draw = () => {
@@ -4944,7 +4716,7 @@ async function quotesView(){
     const en = $('#qEn').value.trim(); let it = $('#qIt').value.trim(); if (!en && !it) return toast('Write the quote first');
     const ab = $('#qAdd'); ab.disabled = true;
     if (en && !it) { ab.textContent = 'Translating…'; it = await translateIt(en); if (!it) toast('Could not translate, saved without Italian'); }
-    const { error } = await sb.from('quotes').insert({ en: en || it, it: it || null, photo: $('#qPhoto').value.trim() || null, photo_id: ($('#qPhotoId') || {}).value || null, model: $('#qModel').value.trim() || 'Kaya' });
+    const { error } = await sb.from('quotes').insert({ en: en || it, it: it || null, photo: $('#qPhoto').value.trim() || null, photo_id: ($('#qPhotoId') || {}).value || null, model: $('#qModel').value.trim() || 'Nami' });
     if (error) { ab.disabled = false; ab.textContent = 'Add'; return toast(error.message); } toast('Quote added'); quotesView();
   };
   if ($('#qTr')) $('#qTr').onclick = async () => { const en = $('#qEn').value.trim(); if (!en) return toast('Write the English first'); const b = $('#qTr'); b.disabled = true; b.textContent = '…'; const it = await translateIt(en); b.disabled = false; b.textContent = '✨ Translate'; if (it) $('#qIt').value = it; else toast('Translation failed, try again'); };
@@ -5015,12 +4787,12 @@ async function photosView(){
   const qBlock = x => { const l = (qFor[x.id] || []).slice().sort((a, b) => (!!a.used_at - !!b.used_at)); const more = l.length - 1; return l.slice(0, 1).map(q => `<div style="border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px">
       ${q.it ? `<div style="display:flex;gap:6px;align-items:flex-start"><span style="flex:1;font-size:13px">🇮🇹 ${esc(q.it)}</span><button class="btn sm" data-cp="${esc(q.it)}">Copy</button></div>` : ''}
       ${q.en ? `<div style="display:flex;gap:6px;align-items:flex-start"><span style="flex:1;font-size:13px" class="muted">🇬🇧 ${esc(q.en)}</span><button class="btn sm ghost" data-cp="${esc(q.en)}">Copy</button></div>` : ''}${more > 0 ? `<small class="muted">+${more} other quote${more > 1 ? "s" : ""}</small>` : ''}</div>`).join(''); };
-  const models = [...new Set([...all.map(x => x.model), 'Kaya', 'Nami', 'Hakura', 'Jade'])].sort((a, b) => a === 'Unassigned' ? -1 : b === 'Unassigned' ? 1 : a.localeCompare(b));
+  const models = [...new Set([...all.map(x => x.model), 'Nami', 'Hakura', 'Jade'])].sort((a, b) => a === 'Unassigned' ? -1 : b === 'Unassigned' ? 1 : a.localeCompare(b));
   const url = await photoUrls(all.map(x => x.thumb || x.path));
   const count = m => all.filter(x => m === 'all' || x.model === m).length;
   v.innerHTML = `<div class="card" id="pDrop"><h2>Add photos</h2>
       <p class="muted" style="margin:-6px 0 10px;font-size:13.5px">Pick files or drop them here. Photos are private: only people with the Photos box ticked can see them.</p>
-      <div class="row" style="align-items:flex-end;gap:10px"><div style="flex:0 0 170px"><label for="pModel">Model</label><input id="pModel" list="pModels" value="${photoModel !== 'all' ? esc(photoModel) : ''}" placeholder="Kaya, Nami…"><datalist id="pModels">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
+      <div class="row" style="align-items:flex-end;gap:10px"><div style="flex:0 0 170px"><label for="pModel">Model</label><input id="pModel" list="pModels" value="${photoModel !== 'all' ? esc(photoModel) : ''}" placeholder="Nami, Jade…"><datalist id="pModels">${models.map(m => `<option value="${esc(m)}">`).join('')}</datalist></div>
       <div><label for="pCap">Caption (optional)</label><input id="pCap" placeholder="e.g. cozy bed selfie, black lace"></div>
       <input type="file" id="pFiles" accept="image/png,image/jpeg,image/webp" multiple hidden><button class="btn" id="pPick">Choose photos</button></div></div>
     <div class="smstop" style="margin-top:14px"><div class="cfilt" id="pModels2" style="padding:0;border:0"><button data-m="all">All (${count('all')})</button>${models.filter(m => count(m)).map(m => `<button data-m="${esc(m)}">${esc(m)} (${count(m)})</button>`).join('')}</div>
@@ -5611,10 +5383,10 @@ const BRAINS = [
 ];
 const brainInfo = id => { const b = BRAINS.find(x => x[0] === id); return b ? { ico:b[1], name:b[2], d:b[3] } : { ico:'⚙️', name:id, d:'An engine you picked from the full list.' }; };
 const CHAN = {
-  sms: { ico:'📱', t:'SMS phone', pre:'sms_ai_', eng:DOLPHIN, bak:'', prof:'kaya-fans-sms', who:'client',
+  sms: { ico:'📱', t:'SMS phone', pre:'sms_ai_', eng:DOLPHIN, bak:'', prof:'', who:'client',
     d:'Texts on the model phone. Her job here: chat, build the connection, and move him to OnlyFans.',
     send:'The site sends the texts through the phone. The Off / Suggest / Auto switch is on the 📱 SMS phone page.' },
-  of: { ico:'💗', t:'OnlyFans', pre:'of_ai_', eng:CLAUDE, bak:DOLPHIN, prof:'kaya', who:'fan',
+  of: { ico:'💗', t:'OnlyFans', pre:'of_ai_', eng:CLAUDE, bak:DOLPHIN, prof:'', who:'fan',
     d:'Messages with fans on OnlyFans. Her job here: a sexual, girlfriend-style chat that sells PPV.',
     send:'Messages inside OnlyFans are sent by your n8n workflow. This page decides which brain writes them.' },
 };
@@ -5665,7 +5437,7 @@ async function brainsView(){
     <ol>
       <li><b>A brain</b> is the AI engine that writes the messages. Each channel has its own.</li>
       <li><b>The main brain</b> answers first. <b>The backup brain</b> answers only when the main one refuses the message or is down.</li>
-      <li><b>The script</b> is what she knows and how she talks. Same Kaya, one script per channel.</li>
+      <li><b>The script</b> is what she knows and how she talks. Same model, one script per channel.</li>
       <li>Change a brain in the list, try it in <b>Test it here</b>, then press <b>Save</b>.</li>
     </ol>
     <p style="margin:12px 0 0;font-size:13.5px">AI key (OpenRouter): <span class="pill ${hasKey ? 'yes' : 'no'}">${hasKey ? 'Saved' : 'Missing'}</span> ${hasKey ? '<span class="muted">One key pays for every brain.</span>' : '<button type="button" class="btn sm" id="bKey">Add the key</button> <span class="muted">Nothing can answer without it.</span>'}</p>
@@ -5744,7 +5516,7 @@ const TSEC = [
   [/^FORBIDDEN WORDS/, 'Words she must never write', 'If he brings one up, she changes the subject.', ''],
 ];
 function tsecInfo(key){
-  if (!key) return { t:'The situation', d:'One or two sentences that set the scene: who she is, where she is texting, and with whom.', ex:'Example:  You are Kaya, texting 1-on-1 by SMS with a guy who got your number from your socials.' };
+  if (!key) return { t:'The situation', d:'One or two sentences that set the scene: who she is, where she is texting, and with whom.', ex:'Example:  You are Nami, texting 1-on-1 by SMS with a guy who got your number from your socials.' };
   const f = TSEC.find(x => x[0].test(key));
   return f ? { t:f[1], d:f[2], ex:f[3] } : { t:key.charAt(0) + key.slice(1).toLowerCase(), d:'Your own box.', ex:'' };
 }
@@ -5775,12 +5547,12 @@ async function trainView(){
   if (!trainModel || !data.find(x=>x.model===trainModel)) trainModel = data[0]?.model || null;
   const c = data.find(x=>x.model===trainModel) || { model:'', display_name:'', system_prompt:'', examples:'' };
   const name = c.display_name || c.model, owner = me.role === 'admin', hasKey = smsAiState.hasKey;
-  const smsProf = settings.sms_ai_profile || 'kaya-fans-sms', ofProf = brainCfg('of').profile;
+  const smsProf = settings.sms_ai_profile || '', ofProf = brainCfg('of').profile;
   const model = trainModel, st = tLoad(model) || {};
   let session = st.session || 'train-' + Math.random().toString(36).slice(2); let hist = Array.isArray(st.hist) ? st.hist : [];
   let msgs = Array.isArray(st.msgs) ? st.msgs : [], archive = Array.isArray(st.archive) ? st.archive : [], started = st.started || null;
-  // Kaya SMS only: cancel a running timed test when a new conversation starts.
-  let kayaTestRun = 0;
+  // Booking SMS only: cancel a running timed test when a new conversation starts.
+  let testRun = 0;
   trainSecs = st.dirty && Array.isArray(st.secs) ? st.secs : trainSplit(c.system_prompt);
   let examples = st.dirty && typeof st.examples === 'string' ? st.examples : (c.examples || ''), dirty = !!st.dirty;
   if (typeof st.sel === 'number') trainSel = st.sel;
@@ -5810,7 +5582,7 @@ async function trainView(){
     <section class="card tchat" aria-label="Test chat">
       <div class="tch"><div><b>Test ${esc(name)}</b><small>${esc(engine.ico)} ${esc(engine.name)}${hasKey ? '' : ' · free test engine'}</small></div><div class="tchb"><button type="button" class="btn ghost sm" id="tCopy" title="Copy this conversation">📋 Copy</button><button type="button" class="btn ghost sm" id="tExp" title="Download every test conversation of this profile">⬇️ Export all</button><button type="button" class="btn ghost sm" id="tReset">New convo</button></div></div>
       <div class="msgs" id="tMsgs"><p class="muted tempty">Text her like a client would.<br>Unsaved changes are not used, so press Save first.</p></div>
-      <form class="tcomp" id="tChat">${hasKey ? '<div class="tpic" id="tPicPrev" hidden></div><label class="tplus" title="Add a picture (or paste one with Ctrl+V)">＋<input type="file" id="tKayaImage" accept="image/*" aria-label="Add a picture" hidden></label>' : ''}<textarea id="trIn" rows="1" placeholder="Message ${esc(name)}… (Ctrl+V for a pic)" aria-label="Message"></textarea><button class="btn">Send</button></form>
+      <form class="tcomp" id="tChat">${hasKey ? '<div class="tpic" id="tPicPrev" hidden></div><label class="tplus" title="Add a picture (or paste one with Ctrl+V)">＋<input type="file" id="tTestImage" accept="image/*" aria-label="Add a picture" hidden></label>' : ''}<textarea id="trIn" rows="1" placeholder="Message ${esc(name)}… (Ctrl+V for a pic)" aria-label="Message"></textarea><button class="btn">Send</button></form>
     </section>
   </div>
   <details class="card tguide" id="tGuide" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">📖 How to train her</summary>
@@ -5899,15 +5671,15 @@ async function trainView(){
     const a = document.createElement('a'); a.href = url; a.download = `${model}-test-convos-${new Date().toISOString().slice(0,10)}.txt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
     toast(`Exported ${all.length} conversation${all.length > 1 ? 's' : ''}`);
   };
-  $('#tReset').onclick = () => { testImg = null; showPic(); ++kayaTestRun; $('#tChat button').disabled = false; if (msgs.length){ archive.push({ at:started, msgs }); if (archive.length > 200) archive = archive.slice(-200); } started = null; session = 'train-' + Math.random().toString(36).slice(2); hist = []; msgs = []; persist(); $('#tMsgs').innerHTML = '<p class="muted tempty">New convo. Text her like a client would.</p>'; };
+  $('#tReset').onclick = () => { testImg = null; showPic(); ++testRun; $('#tChat button').disabled = false; if (msgs.length){ archive.push({ at:started, msgs }); if (archive.length > 200) archive = archive.slice(-200); } started = null; session = 'train-' + Math.random().toString(36).slice(2); hist = []; msgs = []; persist(); $('#tMsgs').innerHTML = '<p class="muted tempty">New convo. Text her like a client would.</p>'; };
   const addB = (cls, text) => { const m = $('#tMsgs'); m.querySelector('.tempty')?.remove(); const b = document.createElement('div'); b.className = 'bub ' + cls; b.textContent = text; m.appendChild(b); m.scrollTop = m.scrollHeight; return b; };
   const showReply = (wait, m, alreadyRenderedTail = null) => {
-    if (model === 'kaya-sms' && m.stopped) {
+    if (model === 'booking-sms' && m.stopped) {
       wait.className = 'bby';
       wait.textContent = 'Opted out · no reply sent';
       return;
     }
-    const parts = model === 'kaya-sms' && Array.isArray(m.parts) && m.parts.length > 1 ? m.parts : [m.out];
+    const parts = model === 'booking-sms' && Array.isArray(m.parts) && m.parts.length > 1 ? m.parts : [m.out];
     let tail = alreadyRenderedTail || wait;
     if (!alreadyRenderedTail) {
       wait.textContent = parts[0];
@@ -5919,17 +5691,17 @@ async function trainView(){
         tail = bubble;
       }
     }
-    if (model === 'kaya-sms' && m.teaser?.path) {
+    if (model === 'booking-sms' && m.teaser?.path) {
       wait.insertAdjacentHTML('beforeend', smsMediaHtml({media:[m.teaser]}));
-      wait.querySelector('img')?.setAttribute('alt','Kaya teaser photo preview');
+      wait.querySelector('img')?.setAttribute('alt','Teaser photo preview');
       smsMediaFill(wait);
     }
     if (m.out.includes('[HANDOFF]')) wait.classList.add('handoff');
     const fix = document.createElement('button');
-    const isFixedKaya = model === 'kaya-sms' && String(m.by || '').includes('fixed-kaya-sms');
-    fix.className = 'fix'; fix.type = 'button'; fix.textContent = isFixedKaya ? '🔒 Fixed Kaya SMS rule' : (m.learned ? '✓ Learned' : '✏️ Fix this reply');
+    const isFixedRule = model === 'booking-sms' && String(m.by || '').includes('fixed-booking-sms');
+    fix.className = 'fix'; fix.type = 'button'; fix.textContent = isFixedRule ? '🔒 Fixed Booking SMS rule' : (m.learned ? '✓ Learned' : '✏️ Fix this reply');
     fix.onclick = async () => {
-      if (isFixedKaya) return toast('This reply is enforced by the Kaya SMS backend. Training examples cannot override it. Update the Kaya SMS booking workflow to change this template.');
+      if (isFixedRule) return toast('This reply is enforced by the Booking SMS backend. Training examples cannot override it. Update the Booking SMS booking workflow to change this template.');
       const better = prompt(`What should ${name} have said?`, m.out); if (!better || better === m.out) return;
       readCur(); examples = (examples.trim() ? examples.trim() + '\n\n' : '') + `Fan: ${m.fan}\n${name}: ${better}`;
       const { error } = await sb.from('bot_config').update({ examples, updated_at:new Date().toISOString() }).eq('model', model);
@@ -5943,8 +5715,8 @@ async function trainView(){
   if (st.draft) $('#trIn').value = st.draft;
   let testImg = null;
   const showPic = () => { const b = $('#tPicPrev'); if (!b) return; b.hidden = !testImg; if (!testImg) { b.innerHTML = ''; return; } b.innerHTML = `<img alt="" src="${URL.createObjectURL(testImg)}"><span>Picture goes with your next message</span><button type="button" aria-label="Remove picture">✕</button>`; b.querySelector('button').onclick = () => { testImg = null; showPic(); }; };
-  if ($('#tKayaImage')) {
-    $('#tKayaImage').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && f.type.startsWith('image/')) { testImg = f; showPic(); $('#trIn').focus(); } };
+  if ($('#tTestImage')) {
+    $('#tTestImage').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f && f.type.startsWith('image/')) { testImg = f; showPic(); $('#trIn').focus(); } };
     $('#trIn').onpaste = e => { const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); testImg = f; showPic(); } };
   }
   $('#trIn').oninput = () => { const t = $('#trIn'); t.style.height = 'auto'; t.style.height = Math.min(140, t.scrollHeight) + 'px'; persist(); };
@@ -5955,10 +5727,10 @@ async function trainView(){
     const image = testImg;
     if (image && !image.type.startsWith('image/')) return toast('Select an image for the test chat.');
     if (image) text = [text, '[he sent a photo]'].filter(Boolean).join('\n');
-    if (!text || (model === 'kaya-sms' && $('#tChat button').disabled)) return;
+    if (!text || (model === 'booking-sms' && $('#tChat button').disabled)) return;
     if (image) { testImg = null; showPic(); }
-    const run = ++kayaTestRun;
-    if (model === 'kaya-sms') $('#tChat button').disabled = true;
+    const run = ++testRun;
+    if (model === 'booking-sms') $('#tChat button').disabled = true;
     $('#trIn').value = ''; addB('fan', text); lastFan = text; if (!started) started = Date.now(); persist();
     const wait = addB('bot', '…');
     hist.push({ role:'user', content:text, ...(image ? {hasImage:true} : {}) });
@@ -5967,15 +5739,15 @@ async function trainView(){
       if (hasKey){
         const r = await smsAi({ action:'chat', channel: trainModel === ofProf && trainModel !== smsProf ? 'of' : 'sms', profile:trainModel, history:hist });
         if (r.error) throw new Error(r.error);
-        if (model === 'kaya-sms' && r.kind === 'stop') {
-          if (run !== kayaTestRun || trainModel !== model) return;
+        if (model === 'booking-sms' && r.kind === 'stop') {
+          if (run !== testRun || trainModel !== model) return;
           const entry = {fan:text, out:'', stopped:true};
           msgs.push(entry); persist(); showReply(wait, entry);
           return;
         }
         out = (r.output || '').trim(); by = r.by ? `${brainInfo(r.by).ico} ${brainInfo(r.by).name}${r.backup ? ' · backup' : ''}` : '';
-        if (model === 'kaya-sms') teaser = r.teaser || null;
-        if (model === 'kaya-sms' && Array.isArray(r.messages) && r.messages.length > 1) {
+        if (model === 'booking-sms') teaser = r.teaser || null;
+        if (model === 'booking-sms' && Array.isArray(r.messages) && r.messages.length > 1) {
           parts = r.messages.map(p => String(p));
           out = parts.join('\n\n');
         }
@@ -5984,12 +5756,12 @@ async function trainView(){
         const d = await r.json();
         out = (d.output || d.text || '').trim();
       }
-      if (model === 'kaya-sms' && (run !== kayaTestRun || trainModel !== model)) return;
+      if (model === 'booking-sms' && (run !== testRun || trainModel !== model)) return;
       out = out || '(no reply — the AI engine may be busy, try again)';
       const m = { fan:text, out, by, ...(teaser ? {teaser} : {}) };
       if (parts) {
         m.parts = parts;
-        // Kaya SMS Train AI: render all three separate bubbles immediately.
+        // Booking SMS Train AI: render all three separate bubbles immediately.
         // Real SMS timing is controlled only by the Supabase sending function.
         wait.textContent = parts[0];
         let tail = wait;
@@ -6000,11 +5772,11 @@ async function trainView(){
       }
       $('#tMsgs').scrollTop = 1e9;
     } catch(err){
-      if (model !== 'kaya-sms' || (run === kayaTestRun && trainModel === model)) {
+      if (model !== 'booking-sms' || (run === testRun && trainModel === model)) {
         hist.pop(); wait.textContent = 'Error: ' + err.message; wait.classList.add('handoff');
       }
     } finally {
-      if (model === 'kaya-sms' && run === kayaTestRun && trainModel === model) $('#tChat button').disabled = false;
+      if (model === 'booking-sms' && run === testRun && trainModel === model) $('#tChat button').disabled = false;
     }
   };
   if (!owner) return;
